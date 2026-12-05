@@ -1,0 +1,5 @@
+# Root entry point so "docker compose up" works from the repository root. The stack lives in infra/.
+name: gridsense
+include:
+  - path: infra/docker-compose.yml
+    env_file: .env

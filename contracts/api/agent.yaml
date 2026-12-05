@@ -1,0 +1,296 @@
+openapi: 3.0.3
+info:
+  title: GridSense Operations Agent API
+  version: 1.0.0
+  description: STARTER CONTRACT. The owning squad may add endpoints and fields (additive changes only)
+    and must keep what is here.
+paths:
+  /api/v1/triage:
+    post:
+      summary: Start a triage run
+      description: 'Roles: operator'
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+  /api/v1/runs:
+    get:
+      summary: List runs
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunList'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+        description: ''
+  /api/v1/runs/{run_id}:
+    get:
+      summary: Full step trace of one run
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunDetail'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/runs/{run_id}/approve:
+    post:
+      summary: Approve or reject a proposed plan
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+  /api/v1/briefing:
+    post:
+      summary: Morning briefing
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Briefing'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: alive
+  /ready:
+    get:
+      summary: Readiness (dependencies usable)
+      responses:
+        '200':
+          description: ready
+        '503':
+          description: not ready
+  /model-info:
+    get:
+      summary: Model or index version and training metadata
+      responses:
+        '200':
+          description: info
+components:
+  schemas:
+    Complaint:
+      type: object
+      properties:
+        text: &id001
+          type: string
+        consumer_ref: *id001
+        area_text: *id001
+        channel: *id001
+    Run:
+      type: object
+      properties:
+        run_id: *id001
+        status:
+          type: string
+          enum:
+          - running
+          - pending_approval
+          - approved
+          - rejected
+          - escalated
+          - failed
+        priority_score:
+          type: number
+    RunList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Run'
+    RunDetail:
+      type: object
+      properties:
+        run_id: *id001
+        status: *id001
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              step_no:
+                type: integer
+              tool: *id001
+              args:
+                type: object
+              result:
+                type: object
+              ts:
+                type: string
+                format: date-time
+        plan:
+          type: object
+        priority_breakdown:
+          type: object
+    Decision:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+        approved_by: *id001
+        notes: *id001
+    Briefing:
+      type: object
+      properties:
+        text: *id001
+        sources:
+          type: array
+          items: *id001
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearer: []

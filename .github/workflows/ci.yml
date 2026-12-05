@@ -1,0 +1,119 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            platform:  ['services/platform/**']
+            anomaly:   ['services/anomaly/**']
+            forecast:  ['services/forecast/**']
+            knowledge: ['services/knowledge/**']
+            agent:     ['services/agent/**']
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: pip install ruff==0.17.6
+      - run: ruff check services tests --select E,F,W --ignore E501
+
+  # Only the services whose folder changed are tested (unit tests + the contract test against contracts/api).
+  service-tests:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  compose-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: |
+          cp .env.example .env
+          sed -i 's/^\(DB_PASSWORD\|PIPELINE_DB_PASSWORD\|APP_DB_PASSWORD\)=$/\1=ci/' .env
+          docker compose config --quiet
+      - name: Build images tagged with the commit
+        run: GIT_SHA=${GITHUB_SHA::7} docker compose build
+
+  # Full stack: build, load the data, run the integration scenarios, then a smoke check on every service.
+  integration:
+    needs: [lint, compose-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          sed -i 's/^\(DB_PASSWORD\|PIPELINE_DB_PASSWORD\|APP_DB_PASSWORD\|JWT_SECRET\|DEMO_PASSWORD\)=$/\1=ci-${{ github.run_id }}/' .env
+          GIT_SHA=${GITHUB_SHA::7} docker compose up -d --build --wait
+          docker compose run --rm pipeline
+      - name: Smoke test
+        run: ./scripts/smoke.sh http://localhost:8080
+      - name: Integration scenarios
+        run: |
+          pip install httpx pytest
+          INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200
+
+
+  # Release images: only from main, only after the full stack passed. Tagged with the commit, never "latest",
+  # so a deploy (scripts/deploy.sh) names exactly what it runs and a rollback is "deploy the previous sha".
+  publish:
+    needs: [integration, service-tests]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.integration.result == 'success' && needs.service-tests.result != 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          cp .env.example .env
+          sed -i 's/^\(DB_PASSWORD\|PIPELINE_DB_PASSWORD\|APP_DB_PASSWORD\)=$/\1=ci/' .env
+          SHA=${GITHUB_SHA::7}
+          GIT_SHA=$SHA docker compose build
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          for svc in platform anomaly forecast knowledge agent gateway; do
+            docker tag gridsense/$svc:$SHA ghcr.io/$OWNER/gridsense-$svc:$SHA
+            docker push ghcr.io/$OWNER/gridsense-$svc:$SHA
+          done

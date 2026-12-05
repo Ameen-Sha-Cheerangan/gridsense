@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: GridSense Forecast API
+  version: 1.0.0
+  description: STARTER CONTRACT. The owning squad may add endpoints and fields (additive changes only)
+    and must keep what is here.
+paths:
+  /api/v1/forecast/{feeder_id}:
+    get:
+      summary: Hourly forecast
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: feeder_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: horizon
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: ''
+  /api/v1/forecast/summary:
+    get:
+      summary: Tomorrow's peak and energy for all feeders
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastSummary'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/forecast/{feeder_id}/accuracy:
+    get:
+      summary: Error metrics against actuals and baselines
+      description: 'Roles: operator, planner'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accuracy'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: feeder_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: window
+        in: query
+        required: false
+        schema:
+          type: string
+        description: ''
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: alive
+  /ready:
+    get:
+      summary: Readiness (dependencies usable)
+      responses:
+        '200':
+          description: ready
+        '503':
+          description: not ready
+  /model-info:
+    get:
+      summary: Model or index version and training metadata
+      responses:
+        '200':
+          description: info
+components:
+  schemas:
+    Point:
+      type: object
+      properties:
+        target_ts: &id003
+          type: string
+          format: date-time
+        predicted_kw: &id002
+          type: number
+    Forecast:
+      type: object
+      properties:
+        feeder_id: &id001
+          type: string
+        model_version: *id001
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+    ForecastSummary:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              feeder_id: *id001
+              peak_kw: *id002
+              peak_ts: *id003
+              energy_kwh: *id002
+        model_version: *id001
+    Accuracy:
+      type: object
+      properties:
+        feeder_id: *id001
+        window: *id001
+        wape: *id002
+        rmse: *id002
+        baselines:
+          type: object
+        model_version: *id001
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearer: []

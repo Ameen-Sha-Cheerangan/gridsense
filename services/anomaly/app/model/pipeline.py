@@ -1,0 +1,246 @@
+"""Anomaly pipeline, brief Figure 8.
+
+readings -> daily aggregates -> windowed features -> unlabelled detector per category (Isolation Forest)
+                                                  -> labelled classifier (inspection outcomes)
+         -> blend by rank -> top-k + reasons -> anomaly_scores -> API -> inspector outcome -> new labels
+
+Leakage control: a labelled meter's features are computed from the WINDOW BEFORE its inspection date,
+so the classifier never sees what happened after the inspector visited. Evaluation uses out-of-fold
+predictions. Selection bias: labelled meters were chosen by the old process, so metrics on them are
+not metrics on the whole population.
+"""
+import json
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import IsolationForest
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+
+log = logging.getLogger("anomaly.pipeline")
+
+WINDOW_DAYS = 60
+FEATURES = ["mean_daily_kwh", "load_factor", "night_day_ratio", "zero_share", "zero_day_streak",
+            "trend_ratio", "peer_z", "feeder_gap_change"]
+READABLE = {
+    "mean_daily_kwh": ("uses much less energy than similar meters", "uses much more energy than similar meters"),
+    "load_factor": ("very peaky use (low load factor)", "unusually flat use (high load factor)"),
+    "night_day_ratio": ("night use unusually low against day use", "night use unusually high against day use"),
+    "zero_share": (None, "many hours read zero"),
+    "zero_day_streak": (None, "long run of days reading zero"),
+    "trend_ratio": ("use dropped sharply against the previous period", "use rose sharply against the previous period"),
+    "peer_z": ("far below other meters of the same category", "far above other meters of the same category"),
+    "feeder_gap_change": ("feeder losses fell", "feeder losses (feeder energy minus metered energy) rose"),
+}
+DAILY_SQL = """
+SELECT r.meter_id, (r.ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day,
+       sum(r.kwh)::float8 AS kwh, max(r.kwh)::float8 AS peak, count(r.kwh)::int AS n,
+       sum((r.kwh = 0)::int)::int AS zero_h,
+       (sum(r.kwh) FILTER (WHERE extract(hour FROM r.ts_start AT TIME ZONE 'Asia/Kolkata') < 6))::float8 AS night,
+       (sum(r.kwh) FILTER (WHERE extract(hour FROM r.ts_start AT TIME ZONE 'Asia/Kolkata') BETWEEN 10 AND 17))::float8 AS dayk
+FROM meter_readings r WHERE r.kwh IS NOT NULL GROUP BY 1, 2"""
+FEEDER_SQL = """
+SELECT feeder_id, (ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day, sum(load_kw)::float8 AS kwh
+FROM clean_load WHERE load_kw IS NOT NULL GROUP BY 1, 2"""
+
+
+@dataclass
+class Data:
+    daily: pd.DataFrame        # meter_id, day, kwh, peak, n, zero_h, night, dayk
+    meters: pd.DataFrame       # meter_id, feeder_id, category
+    feeder_gap: pd.DataFrame   # feeder_id, day, gap (share of feeder energy not seen by these meters)
+    labels: pd.DataFrame       # meter_id, inspected_on, y
+
+
+def load(conn) -> Data:
+    daily = pd.DataFrame(conn.execute(DAILY_SQL).fetchall())
+    daily["day"] = pd.to_datetime(daily["day"])
+    meters = pd.DataFrame(conn.execute("SELECT meter_id, feeder_id, category FROM meters").fetchall())
+    fe = pd.DataFrame(conn.execute(FEEDER_SQL).fetchall())
+    fe["day"] = pd.to_datetime(fe["day"])
+    metered = daily.merge(meters, on="meter_id").groupby(["feeder_id", "day"], as_index=False)["kwh"].sum()
+    gap = fe.merge(metered, on=["feeder_id", "day"], suffixes=("_feeder", "_meters"))
+    gap["gap"] = (gap["kwh_feeder"] - gap["kwh_meters"]) / gap["kwh_feeder"].where(gap["kwh_feeder"] > 0)
+    labels = pd.DataFrame(conn.execute(
+        "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'").fetchall())
+    if len(labels):
+        labels["inspected_on"] = pd.to_datetime(labels["inspected_on"])
+        labels["y"] = (labels["outcome"] == "confirmed").astype(int)
+    return Data(daily, meters, gap[["feeder_id", "day", "gap"]], labels)
+
+
+def robust_z(x: pd.Series) -> pd.Series:
+    med = x.median()
+    mad = (x - med).abs().median() * 1.4826
+    return (x - med) / mad if mad > 0 else x * 0.0
+
+
+def features_at(d: Data, end: pd.Timestamp, window: int = WINDOW_DAYS) -> pd.DataFrame:
+    """Features for every meter from the `window` days ending the day before `end` (nothing after it)."""
+    start, prev = end - pd.Timedelta(days=window), end - pd.Timedelta(days=2 * window)
+    cur = d.daily[(d.daily.day >= start) & (d.daily.day < end)]
+    old = d.daily[(d.daily.day >= prev) & (d.daily.day < start)]
+    g = cur.groupby("meter_id")
+    f = pd.DataFrame({
+        "mean_daily_kwh": g["kwh"].mean(),
+        "load_factor": (g["kwh"].sum() / g["n"].sum()) / g["peak"].max().where(g["peak"].max() > 0),
+        "night_day_ratio": g["night"].sum() / g["dayk"].sum().where(g["dayk"].sum() > 0),
+        "zero_share": g["zero_h"].sum() / g["n"].sum(),
+    })
+    zero_days = cur.assign(z=cur.zero_h >= 20).sort_values("day")
+    f["zero_day_streak"] = zero_days.groupby("meter_id")["z"].apply(
+        lambda s: s.groupby((~s).cumsum()).sum().max()).astype(float)
+    recent = cur[cur.day >= end - pd.Timedelta(days=30)].groupby("meter_id")["kwh"].mean()
+    f["trend_ratio"] = recent / old.groupby("meter_id")["kwh"].mean().where(lambda s: s > 0)
+    f = f.join(d.meters.set_index("meter_id"), how="inner")
+    f["peer_z"] = f.groupby("category")["mean_daily_kwh"].transform(robust_z)
+    gc = d.feeder_gap[(d.feeder_gap.day >= start) & (d.feeder_gap.day < end)].groupby("feeder_id")["gap"].mean()
+    gp = d.feeder_gap[(d.feeder_gap.day >= prev) & (d.feeder_gap.day < start)].groupby("feeder_id")["gap"].mean()
+    f["feeder_gap_change"] = f["feeder_id"].map((gc - gp).fillna(0.0))
+    f[FEATURES] = f[FEATURES].replace([np.inf, -np.inf], np.nan)
+    f[FEATURES] = f.groupby("category")[FEATURES].transform(lambda c: c.fillna(c.median())).fillna(0.0)
+    return f
+
+
+def unsupervised_scores(pop: pd.DataFrame, rows: pd.DataFrame | None = None, seed: int = 7) -> pd.Series:
+    """Isolation Forest per category, fitted on the population; higher = more unusual."""
+    rows = pop if rows is None else rows
+    out = pd.Series(index=rows.index, dtype=float)
+    for cat, part in pop.groupby("category"):
+        sc = StandardScaler().fit(part[FEATURES])
+        iso = IsolationForest(n_estimators=300, random_state=seed).fit(sc.transform(part[FEATURES]))
+        sel = rows["category"] == cat
+        if sel.any():
+            out[sel] = -iso.decision_function(sc.transform(rows.loc[sel, FEATURES]))
+    return out
+
+
+def baseline_scores(rows: pd.DataFrame) -> pd.Series:
+    """The previous starter's rule, kept as the bar to beat."""
+    return (-rows["peer_z"]).clip(lower=0) + 4 * rows["zero_share"] + rows["night_day_ratio"].clip(upper=5) * 0.0
+
+
+def pct(s: pd.Series) -> pd.Series:
+    return s.rank(pct=True)
+
+
+def at_k(y: np.ndarray, score: np.ndarray, k: int) -> dict:
+    order = np.argsort(-score)[:k]
+    hits = int(y[order].sum())
+    base = y.mean() if len(y) else 0
+    return {"precision": hits / k, "recall": hits / max(int(y.sum()), 1),
+            "lift": (hits / k) / base if base else None}
+
+
+def labelled_rows(d: Data, pop_now: pd.DataFrame) -> pd.DataFrame:
+    """Features for each labelled meter as of its inspection date (latest inspection per meter)."""
+    rows = []
+    # A label recorded after the newest reading (console feedback on today's list) is described by the newest
+    # data there is, not by an empty window.
+    data_end = pd.Timestamp(d.daily.day.max()) + pd.Timedelta(days=1)
+    for end, part in d.labels.sort_values("inspected_on").groupby("inspected_on"):
+        part = part.drop_duplicates("meter_id", keep="last")      # the same meter reported twice on one day
+        f = features_at(d, min(pd.Timestamp(end), data_end))
+        if f.empty:
+            continue
+        rows.append(f.loc[f.index.intersection(part["meter_id"])].assign(
+            y=part.set_index("meter_id")["y"], inspected_on=end))
+    if not rows:
+        return pd.DataFrame(columns=[*FEATURES, "y", "inspected_on"])
+    lab = pd.concat(rows)
+    lab = lab[~lab.index.duplicated(keep="last")]
+    return lab.dropna(subset=FEATURES)            # meters with no readings before their inspection
+
+
+# Fixed, versioned holdout (brief Figure 6 gate): the meters inspected up to this date. Labels recorded later
+# (console feedback) only ever join the training folds, so every nightly run is scored on the same meters.
+HOLDOUT_CUTOFF = pd.Timestamp("2024-09-30")
+HOLDOUT_VERSION = "anomaly-holdout-v1: labels inspected on or before 2024-09-30"
+
+
+def run(conn, top_reasons: int = 3, seed: int = 7) -> dict:
+    d = load(conn)
+    end = d.daily["day"].max() + pd.Timedelta(days=1)
+    pop = features_at(d, end)
+
+    # Unlabelled detector, fitted on today's population.
+    unsup_now = unsupervised_scores(pop, seed=seed)
+
+    # Labelled classifier on features as of each inspection; evaluation out of fold.
+    metrics, sup_now = {}, pd.Series(0.5, index=pop.index)
+    if len(d.labels) and d.labels["y"].sum() >= 4:
+        lab_all = labelled_rows(d, pop)
+        in_hold = pd.to_datetime(lab_all["inspected_on"]) <= HOLDOUT_CUTOFF
+        lab, extra = lab_all[in_hold], lab_all[~in_hold]
+        X, y = lab[FEATURES].to_numpy(), lab["y"].to_numpy()
+        Xe, ye = extra[FEATURES].to_numpy(), extra["y"].to_numpy()
+        oof = np.zeros(len(lab))
+        skf = StratifiedKFold(n_splits=min(5, int(y.sum())), shuffle=True, random_state=seed)
+        for tr, te in skf.split(X, y):
+            Xtr, ytr = np.vstack([X[tr], Xe]), np.concatenate([y[tr], ye])     # newer labels: training only
+            sc = StandardScaler().fit(Xtr)
+            clf = LogisticRegression(class_weight="balanced", C=0.5, max_iter=2000).fit(sc.transform(Xtr), ytr)
+            oof[te] = clf.predict_proba(sc.transform(X[te]))[:, 1]
+        u_lab = unsupervised_scores(pop, lab, seed=seed).to_numpy()
+        blend_lab = 0.5 * pd.Series(u_lab).rank(pct=True).to_numpy() + 0.5 * pd.Series(oof).rank(pct=True).to_numpy()
+        base_lab = baseline_scores(lab).to_numpy()
+        k = 10
+        for name, s in {"baseline": base_lab, "unsupervised": u_lab, "supervised": oof, "blend": blend_lab}.items():
+            m = at_k(y, s, k)
+            metrics.update({f"{name}_precision_at_{k}": m["precision"], f"{name}_recall_at_{k}": m["recall"],
+                            f"{name}_lift_at_{k}": m["lift"], f"{name}_pr_auc": average_precision_score(y, s)})
+        metrics.update({"labelled_meters": len(lab), "labelled_positives": int(y.sum()),
+                        "training_only_labels": len(extra)})
+        Xa, ya = lab_all[FEATURES].to_numpy(), lab_all["y"].to_numpy()          # final model: every label
+        sc = StandardScaler().fit(Xa)
+        clf = LogisticRegression(class_weight="balanced", C=0.5, max_iter=2000).fit(sc.transform(Xa), ya)
+        sup_now = pd.Series(clf.predict_proba(sc.transform(pop[FEATURES]))[:, 1], index=pop.index)
+        metrics["coefficients"] = dict(zip(FEATURES, np.round(clf.coef_[0], 4).tolist()))
+
+    score = 0.5 * pct(unsup_now) + 0.5 * pct(sup_now)
+    z = pop.groupby("category")[FEATURES].transform(robust_z)
+    ranked = score.sort_values(ascending=False)
+    out_rows = []
+    for rank, (meter, s) in enumerate(ranked.items(), 1):
+        reasons = []
+        for feat, val in z.loc[meter].abs().sort_values(ascending=False).items():
+            if val < 2 or len(reasons) >= top_reasons:
+                break
+            text = READABLE[feat][0 if z.loc[meter, feat] < 0 else 1]
+            if text:
+                zv = z.loc[meter, feat]
+                size = f"{zv:+.1f} robust SD" if abs(zv) < 10 else ("over 10 robust SD" if zv > 0 else "below -10 robust SD")
+                reasons.append(f"{text} ({size})")
+        out_rows.append({"meter_id": meter, "score": round(float(s), 4), "rank": rank, "reasons": reasons})
+    return {"rows": out_rows, "metrics": metrics, "as_of": str(end.date()), "features": FEATURES,
+            "n_meters": len(pop), "window_days": WINDOW_DAYS}
+
+
+def save(conn, result: dict, model_version: str) -> str:
+    run_id = f"AN-{datetime.now(timezone.utc):%Y%m%d%H%M}-{uuid.uuid4().hex[:4]}"
+    with conn.cursor() as cur:
+        cur.executemany("INSERT INTO anomaly_scores (run_id, meter_id, score, rank, reasons, model_version) "
+                        "VALUES (%s, %s, %s, %s, %s, %s)",
+                        [(run_id, r["meter_id"], r["score"], r["rank"], json.dumps(r["reasons"]), model_version)
+                         for r in result["rows"]])
+    return run_id
+
+
+def sanity(result: dict, n_meters: int) -> dict:
+    """Release checks the gate requires: correct shape, no missing or out-of-range values, a usable ranking."""
+    rows = result["rows"]
+    scores = np.array([r["score"] for r in rows], dtype=float)
+    ranks = [r["rank"] for r in rows]
+    checks = {
+        "one_row_per_meter": len(rows) == n_meters and len({r["meter_id"] for r in rows}) == len(rows),
+        "scores_finite_0_1": bool(len(scores)) and bool(np.all(np.isfinite(scores)) and scores.min() >= 0 and scores.max() <= 1),
+        "ranks_1_to_n": ranks == list(range(1, len(rows) + 1)),
+        "not_constant": bool(len(scores)) and float(np.ptp(scores)) > 0,
+    }
+    return {"passed": all(checks.values()), "checks": checks}

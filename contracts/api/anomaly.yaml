@@ -1,0 +1,229 @@
+openapi: 3.0.3
+info:
+  title: GridSense Anomaly API
+  version: 1.0.0
+  description: STARTER CONTRACT. The owning squad may add endpoints and fields (additive changes only)
+    and must keep what is here.
+paths:
+  /api/v1/anomalies:
+    get:
+      summary: Ranked suspicious meters
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyList'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: feeder_id
+        in: query
+        required: false
+        schema:
+          type: string
+        description: ''
+      - name: top_k
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: ''
+      - name: since
+        in: query
+        required: false
+        schema:
+          type: string
+        description: ISO date
+  /api/v1/anomalies/{meter_id}:
+    get:
+      summary: Meter history, features and peer comparison
+      description: 'Roles: operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyDetail'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: meter_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/anomalies/{meter_id}/feedback:
+    post:
+      summary: Record an inspection outcome (creates a label)
+      description: 'Roles: operator'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: meter_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackIn'
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: alive
+  /ready:
+    get:
+      summary: Readiness (dependencies usable)
+      responses:
+        '200':
+          description: ready
+        '503':
+          description: not ready
+  /model-info:
+    get:
+      summary: Model or index version and training metadata
+      responses:
+        '200':
+          description: info
+components:
+  schemas:
+    Anomaly:
+      type: object
+      properties:
+        meter_id: &id001
+          type: string
+        score: &id002
+          type: number
+        rank:
+          type: integer
+        reasons:
+          type: array
+          items: *id001
+        model_version: *id001
+        run_id: *id001
+        scored_at:
+          type: string
+          format: date-time
+    AnomalyList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Anomaly'
+        model_version: *id001
+    AnomalyDetail:
+      type: object
+      properties:
+        meter_id: *id001
+        feeder_id: *id001
+        category: *id001
+        history_kwh:
+          type: array
+          items: *id002
+        peer_band_kwh:
+          type: array
+          items: *id002
+        features:
+          type: object
+    FeedbackIn:
+      type: object
+      properties:
+        outcome:
+          type: string
+          enum:
+          - confirmed
+          - false_positive
+          - no_issue
+          - access_denied
+        inspector: *id001
+        notes: *id001
+    Feedback:
+      type: object
+      properties:
+        inspection_id: *id001
+        status: *id001
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearer: []

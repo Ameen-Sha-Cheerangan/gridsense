@@ -1,0 +1,21 @@
+# Prometheus scrapes every service's /metrics (brief Figure 7, monitoring).
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files: [/etc/prometheus/alerts.yml]
+
+scrape_configs:
+  - job_name: gridsense
+    metrics_path: /metrics
+    static_configs:
+      - targets: [platform-api:8000]
+        labels: {service: platform}
+      - targets: [anomaly-api:8000]
+        labels: {service: anomaly}
+      - targets: [forecast-api:8000]
+        labels: {service: forecast}
+      - targets: [knowledge-api:8000]
+        labels: {service: knowledge}
+      - targets: [agent-api:8000]
+        labels: {service: agent}

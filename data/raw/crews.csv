@@ -1,0 +1,25 @@
+crew_id,zone,skill,status,base
+C01,Z1,line,off_duty,Coastal depot
+C02,Z1,line,off_duty,Coastal depot
+C03,Z1,transformer,available,Coastal depot
+C04,Z1,transformer,available,Coastal depot
+C05,Z1,meter,available,Coastal depot
+C06,Z1,line,available,Coastal depot
+C07,Z2,line,available,Hills depot
+C08,Z2,line,busy,Hills depot
+C09,Z2,transformer,available,Hills depot
+C10,Z2,transformer,off_duty,Hills depot
+C11,Z2,meter,busy,Hills depot
+C12,Z2,line,available,Hills depot
+C13,Z3,line,available,Urban Core depot
+C14,Z3,line,available,Urban Core depot
+C15,Z3,transformer,busy,Urban Core depot
+C16,Z3,transformer,busy,Urban Core depot
+C17,Z3,meter,busy,Urban Core depot
+C18,Z3,line,available,Urban Core depot
+C19,Z4,line,available,Industrial Belt depot
+C20,Z4,line,off_duty,Industrial Belt depot
+C21,Z4,transformer,available,Industrial Belt depot
+C22,Z4,transformer,available,Industrial Belt depot
+C23,Z4,meter,busy,Industrial Belt depot
+C24,Z4,line,busy,Industrial Belt depot

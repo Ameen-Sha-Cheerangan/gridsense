@@ -1,0 +1,1603 @@
+complaint_id,received_ts,channel,consumer_ref,area_text,text
+C00001,2023-01-01T20:55:00+05:30,app,M000396,Palm Grove Colony,"fuse keeps tripping at my place, Palm Grove Colony. no power inside only"
+C00002,2023-01-02T03:11:00+05:30,whatsapp,M000547,Mosque Road,Bill is double this month although I used the same. Consumer M000547.
+C00003,2023-01-02T12:51:00+05:30,call_center,M000568,Cooperative Colony,"Voltage fluctuation at Cooperative Colony, my fridge compressor is cutting off."
+C00004,2023-01-05T02:00:00+05:30,call_center,M000459,Granite Yard,Pole is leaning dangerously after the rain at Granite Yard.
+C00005,2023-01-06T06:55:00+05:30,call_center,,Church Street,"Voltage fluctuation at Church Street, my fridge compressor is cutting off."
+C00006,2023-01-07T05:11:00+05:30,call_center,,Harbour Road,"Only my connection is off at Harbour Road, rest of the street is fine. Consumer unknown."
+C00007,2023-01-07T12:22:00+05:30,call_center,M000331,Orchard Lane,"fuse keeps tripping at my place, Orchard Lane. no power inside only"
+C00008,2023-01-07T12:32:00+05:30,app,M000148,College Road,"My meter M000148 is running very fast, units are going up quickly."
+C00009,2023-01-07T22:14:00+05:30,email,M000534,Mosque Road,How do I apply for a new connection?
+C00010,2023-01-08T13:29:00+05:30,call_center,M000359,Stadium Road,My house has no power but my neighbours have supply. Meter number M000359.
+C00011,2023-01-09T02:01:00+05:30,call_center,,Mosque Road,"Voltage fluctuation at Mosque Road, my fridge compressor is cutting off."
+C00012,2023-01-10T17:06:00+05:30,call_center,M000086,Railway Colony,My house has no power but my neighbours have supply. Meter number M000086.
+C00013,2023-01-11T17:49:00+05:30,call_center,M000420,Highway Service Road,Bill is double this month although I used the same. Consumer M000420.
+C00014,2023-01-12T23:12:00+05:30,whatsapp,,Bus Stand Circle,Transformer near Bus Stand Circle is sparking and smoking.
+C00015,2023-01-13T13:47:00+05:30,app,,Central Market,"fuse keeps tripping at my place, Central Market. no power inside only"
+C00016,2023-01-13T16:32:00+05:30,call_center,,Orchard Lane,Bill is double this month although I used the same. Consumer unknown.
+C00017,2023-01-14T01:04:00+05:30,app,M000369,Palm Grove Colony,Meter display is blank at M000369.
+C00018,2023-01-14T11:08:00+05:30,whatsapp,M000225,Mill Road,Thank you for restoring the power.
+C00019,2023-01-17T09:52:00+05:30,app,M000264,Fort Street,My house has no power but my neighbours have supply. Meter number M000264.
+C00020,2023-01-20T15:47:00+05:30,app,M000479,School Street,"My meter M000479 is running very fast, units are going up quickly."
+C00021,2023-01-21T14:31:00+05:30,call_center,,Station Road,"Wrong bill received for unknown, please check the reading."
+C00022,2023-01-21T18:00:44+05:30,call_center,M000134,Hospital Road,"light went off, Hospital Road. whole colony dark"
+C00023,2023-01-21T18:01:45+05:30,call_center,,Hospital Road,"Power cut at Hospital Road, the whole street is affected."
+C00024,2023-01-21T18:03:06+05:30,whatsapp,,College Road,supply failed College Road - facotry machines stopped
+C00025,2023-01-21T18:05:32+05:30,call_center,,College Road,"bijli nahi hai College Road mein, kab aayegi?"
+C00026,2023-01-21T18:06:28+05:30,call_center,M000105,Harbour Road,Is there a shutdown at Harbour Road? everything is off
+C00027,2023-01-21T18:09:36+05:30,whatsapp,,Harbour Road,"light went off, Harbour Road. whole colony dark"
+C00028,2023-01-21T18:15:47+05:30,call_center,,Harbour Road,supply failed Harbour Road - factory machines stopped
+C00029,2023-01-21T18:28:55+05:30,app,,Hospital Road,"light went off, Hospital Road. whole colony dark"
+C00030,2023-01-21T18:38:55+05:30,whatsapp,,Harbour Road,"Harbour Road alli current illa, yaavaga baruttade?"
+C00031,2023-01-21T18:46:14+05:30,call_center,M000113,College Road,Power cut? College Road dark for 51 mins now
+C00032,2023-01-21T19:35:24+05:30,email,M000141,Hospital Road,supply failed Hospital Road - factory machines stopped
+C00033,2023-01-22T07:04:00+05:30,call_center,M000444,Court Road,Lights keep flickering and voltage is very low at Court Road since evening.
+C00034,2023-01-23T05:30:00+05:30,call_center,M000284,Cross Road 4th Main,Pole is leaning dangerously after the rain at Cross Road 4th Main.
+C00035,2023-01-23T10:38:00+05:30,call_center,,College Road,Bill is double this month although I used the same. Consumer unknown.
+C00036,2023-01-23T18:13:00+05:30,call_center,,Sunrise Layout,pls callm e
+C00037,2023-01-24T12:20:00+05:30,email,M000171,Airport Road,Bill is doublet his month although I used the same. Consumer M000171.
+C00038,2023-01-25T10:04:00+05:30,app,,Central Market,"Sparks coming from the junction box at Central Market, ubrning smell."
+C00039,2023-01-28T01:23:00+05:30,email,,Central Market,"Wrong bill received for unknown, please check the reading."
+C00040,2023-01-28T10:38:00+05:30,app,M000004,Temple Road,Transformer near Temple Road is sparking and smoking.
+C00041,2023-01-28T16:58:00+05:30,call_center,M000021,Temple Road,"Live wire hanging low across th elane at Temple Road, please hurry"
+C00042,2023-01-29T16:19:00+05:30,app,M000156,Fish Market Lane,"Only my connection is off at Fish Market Lane, rest of the street is fine. Consumer M000156."
+C00043,2023-01-29T21:55:00+05:30,call_center,M000074,Railway Colony,"fuse keeps tripping at my place, Railway Colony. no power inside only"
+C00044,2023-01-30T20:02:00+05:30,call_center,M000368,Palm Grove Colony,My house has no power but my neighbours have supply. Meter number M000368.
+C00045,2023-01-30T22:48:00+05:30,app,M000004,Lake View Layout,Transformer near Lake View Layout is sparking and smoking.
+C00046,2023-02-02T17:46:00+05:30,whatsapp,M000345,Station Road,I paid last month but it shows pending. M000345
+C00047,2023-02-03T12:00:17+05:30,call_center,,Quarry Road,Is there a shutdown at Quarry Road? everything is off
+C00048,2023-02-03T12:00:37+05:30,call_center,M000440,Quarry Road,There is no power supply in Quarry Road since 9 minutes. Please restore it.
+C00049,2023-02-03T12:00:59+05:30,app,,Quarry Road,no current in Quarry Road pls fix fast
+C00050,2023-02-03T12:02:13+05:30,whatsapp,,Quarry Road,powr gone again at Quarry Road!!
+C00051,2023-02-03T12:03:18+05:30,whatsapp,,Quarry Road,no current in Quarry Road pls fix fast
+C00052,2023-02-03T12:11:42+05:30,email,M000439,Highway Service Road,No electricity at my house in Highway Service Road for the past 17 minutes.
+C00053,2023-02-03T12:13:26+05:30,whatsapp,M000406,Court Road,No electricity at my house in Court Road for the past 19 minutes.
+C00054,2023-02-03T12:17:39+05:30,whatsapp,M000421,Court Road,supply failed Court Road - factory machines stopped
+C00055,2023-02-03T12:17:44+05:30,whatsapp,,Court Road,Is there a shutdown at Court Road? everything is off
+C00056,2023-02-03T12:22:25+05:30,call_center,,Highway Service Road,Power cut? Highway Service Road dark for 29 mins now
+C00057,2023-02-03T12:24:53+05:30,app,M000405,Court Road,"Court Road alli current illa, yaavaga baruttade?"
+C00058,2023-02-03T12:25:52+05:30,call_center,M000441,Quarry Road,Complaint: supply interrupted at Quarry Road. Neighbours also have no power.
+C00059,2023-02-03T12:27:11+05:30,app,M000410,Highway Service Road,"light went off, Highway Service Road. whole colony dark"
+C00060,2023-02-03T12:56:54+05:30,whatsapp,M000433,Court Road,"Power cut at Court Road, the whole street is affected."
+C00061,2023-02-03T12:59:20+05:30,call_center,M000430,Court Road,"bijli nahi hai Court Road mein, kab aayegi?"
+C00062,2023-02-03T13:01:54+05:30,app,,Court Road,Complaint: supply interrupted at Court Road. Neighbours also have no power.
+C00063,2023-02-03T13:02:49+05:30,whatsapp,,Court Road,powr gone again at Court Road!!
+C00064,2023-02-03T13:19:46+05:30,app,M000432,Highway Service Road,Complaint: supply interrupted at Highway Service Road. Neighbours also have no power.
+C00065,2023-02-04T13:00:18+05:30,call_center,M000389,Stadium Road,"bijli nahi hai Stadium Road mein, kab aayegi?"
+C00066,2023-02-04T13:01:08+05:30,call_center,M000361,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 8 minutes.
+C00067,2023-02-04T13:02:03+05:30,whatsapp,M000358,Central Market,"Central Market alli current illa, yaavaga baruttade?"
+C00068,2023-02-04T13:06:03+05:30,whatsapp,M000396,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C00069,2023-02-04T13:08:44+05:30,call_center,M000372,Palm Grove Colony,Power cut? Palm Grove Colony dark for 16 mins now
+C00070,2023-02-04T13:09:16+05:30,call_center,,Central Market,Power cut? Central Market dark for 12 mins now
+C00071,2023-02-04T13:13:51+05:30,whatsapp,M000365,Central Market,Power cut? Central Market dark for 14 mins now
+C00072,2023-02-04T13:21:59+05:30,app,M000358,Stadium Road,powr gone again at Stadium Road!!
+C00073,2023-02-04T13:44:56+05:30,whatsapp,,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C00074,2023-02-04T13:47:52+05:30,call_center,M000375,Central Market,"bijli nahi hai Central Market mein, kab aayegi?"
+C00075,2023-02-04T13:49:40+05:30,app,M000374,Palm Grove Colony,Complaint: supply interrupted at Palm Grove Colony. Neighbours also have no power.
+C00076,2023-02-04T13:49:50+05:30,whatsapp,M000382,Palm Grove Colony,"Palm Grove Colony alli current illa, yaavaga baruttade?"
+C00077,2023-02-04T13:58:45+05:30,call_center,M000360,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 60 minutes.
+C00078,2023-02-04T14:01:44+05:30,call_center,M000372,Palm Grove Colony,Power cut? Palm Grove Colony dark for 62 mins now
+C00079,2023-02-04T14:12:29+05:30,call_center,,Central Market,"Power cut at Central Market, the whole street is affected."
+C00080,2023-02-04T14:15:36+05:30,call_center,,Central Market,There is no power supply in Central Market since 78 minutes. Please restore it.
+C00081,2023-02-04T14:15:36+05:30,call_center,M000381,Palm Grove Colony,Is there a shutdown at Palm Grove Colony? everything is off
+C00082,2023-02-05T01:14:00+05:30,call_center,M000352,Stadium Road,"Voltage fluctuation at StadiumR oad, my fridge compressor is cutting off."
+C00083,2023-02-06T09:52:00+05:30,whatsapp,M000318,Water Works Road,"Only my connection is off at Water Works Road, rest of the street is fine. Consumer M000318."
+C00084,2023-02-08T14:41:00+05:30,whatsapp,M000124,Hospital Road,power problem
+C00085,2023-02-09T14:51:00+05:30,whatsapp,M000170,Airport Road,meter box at Airport Road is open and wires are visible
+C00086,2023-02-10T01:40:00+05:30,app,,Bus Stand Circle,"Wrong bill received for unknown, please check the reading."
+C00087,2023-02-10T12:47:00+05:30,app,M000536,Beach Road,"Sparks coming from the junction box at Beach Road, burning smell."
+C00088,2023-02-10T21:21:00+05:30,app,M000400,Stadium Road,My house has no power but my neighbours have supply. Meter number M000400.
+C00089,2023-02-11T12:46:00+05:30,app,M000519,Church Street,My house has no power but my neighbours have supply. Meter number M000519.
+C00090,2023-02-11T15:58:00+05:30,app,M000519,Church Street,Complaint again - my house has no power but my neighbours have supply. meter number m000519.
+C00091,2023-02-14T00:01:00+05:30,app,M000479,Granite Yard,"My meter M000479 is running very fast, units are going up quickly."
+C00092,2023-02-14T01:39:00+05:30,app,M000479,Granite Yard,"Complaint again - my meter m000479i s running very fast, units are going up quickly."
+C00093,2023-02-14T04:10:00+05:30,app,M000476,School Street,I paid last month but it shows pending. M000476
+C00094,2023-02-14T18:05:00+05:30,call_center,M000226,Garden Street,low voltage in Garden Street every night after 8 pm
+C00095,2023-02-14T18:56:00+05:30,whatsapp,M000347,Water Works Road,"Only my connection is off at Water Works Road, rest of the street is fine. Consumer M000347."
+C00096,2023-02-14T23:19:00+05:30,call_center,M000345,Water Works Road,"Sparks coming from the junction box at Water Works Road, burning smell."
+C00097,2023-02-15T04:01:00+05:30,whatsapp,,Mill Road,"My meter unknown is running very fast, units are going up quickly."
+C00098,2023-02-16T16:50:00+05:30,call_center,M000534,Church Street,complaint
+C00099,2023-02-18T12:52:00+05:30,call_center,,Market Yard,My house has no power but my neighbours have supply. Meter number unknown.
+C00100,2023-02-20T14:05:38+05:30,call_center,M000073,Bus Stand Circle,supply failed Bus Stand Circle - factory machines stopped
+C00101,2023-02-20T14:06:32+05:30,whatsapp,,Industrial Estate Phase 1,"bijli nahi hai Industrial Estate Phase 1 mein, kab aayegi?"
+C00102,2023-02-20T14:06:34+05:30,whatsapp,,Railway Colony,No electricity at my house in Railway Colony for the past 8 minutes.
+C00103,2023-02-20T14:06:44+05:30,app,,Bus Stand Circle,Complaint: supply interrupted at Bus Stand Circle. Neighbours also have no power.
+C00104,2023-02-20T14:08:22+05:30,call_center,,Bus Stand Circle,"light went off, Bus Stand Circle. whole colony dark"
+C00105,2023-02-20T14:11:21+05:30,whatsapp,,Bus Stand Circle,No electricity at my house in Bus Stand Circle for the past 13 minutes.
+C00106,2023-02-20T14:21:53+05:30,whatsapp,M000063,Bus Stand Circle,Complaint: supply interrupted at Bus Stand Circle. Nieghbours also have no power.
+C00107,2023-02-20T14:23:13+05:30,call_center,,Railway Colony,powr gone again at Railway Colony!!
+C00108,2023-02-20T14:23:46+05:30,app,M000076,Industrial Estate Phase 1,"Power cut at Industrial Estate Phase 1, th ewhole street is affected."
+C00109,2023-02-20T14:26:56+05:30,call_center,,Railway Colony,Complaint: supply interrupted at Railway Colony. Neighbours also have no power.
+C00110,2023-02-20T14:30:37+05:30,app,M000091,Bus Stand Circle,"Bus Stand Circle alli current illa, yaavaga baruttade?"
+C00111,2023-02-20T14:34:11+05:30,whatsapp,M000089,Railway Colony,There is no power supply in Railway Colony since 36 minutes. Please restore it.
+C00112,2023-02-20T14:44:21+05:30,app,M000099,Bus Stand Circle,"Power cut at Bus Stand Circle, the whole street is affected."
+C00113,2023-02-20T14:56:53+05:30,whatsapp,M000063,Bus Stand Circle,Complaint again - complaint: supply interrupted at bus stand circle. neighbours also have no power.
+C00114,2023-02-20T15:34:35+05:30,call_center,M000067,Railway Colony,Power cut? Railway Colony dark for 97 mins now
+C00115,2023-02-20T15:35:45+05:30,call_center,M000053,Bus Stand Circle,"light went off, Bus Stand Circle. whole colony dark"
+C00116,2023-02-21T12:36:00+05:30,call_center,,Quarry Road,My house has no power but my neighbours have supply. Meter number unknown.
+C00117,2023-02-21T16:47:00+05:30,app,M000346,Orchard Lane,"fuse keeps tripping at my place, Orchard Lane. no power inside only"
+C00118,2023-02-21T17:02:00+05:30,call_center,M000424,Court Road,Transformer near Court Road is sparking and smoking.
+C00119,2023-02-22T21:15:00+05:30,call_center,M000018,Temple Road,low voltage in Temple Road every night after 8 pm
+C00120,2023-02-23T06:40:00+05:30,call_center,M000384,Stadium Road,My house has no power but my neighbours have supply. Meter number M000384.
+C00121,2023-02-24T03:53:00+05:30,app,,Mill Road,I paid last month but it shows pending. unknown
+C00122,2023-02-24T11:37:00+05:30,whatsapp,M000600,Cooperative Colony,"Wrong bill received for M000600, please check the reading."
+C00123,2023-02-24T15:33:00+05:30,app,M000421,Highway Service Road,Meter display is blank at M000421.
+C00124,2023-02-26T08:28:00+05:30,app,M000037,Temple Road,Transformer near Temple Road is sparking and smoking.
+C00125,2023-02-27T23:53:00+05:30,call_center,M000300,Sunrise Layout,"fuse keeps tripping at my place, Sunrise Layout. no power inside only"
+C00126,2023-03-02T11:21:00+05:30,whatsapp,,Granite Yard,power problem
+C00127,2023-03-02T21:54:00+05:30,whatsapp,M000046,Temple Road,My house has no power but my neighbours have supply. Meter number M000046.
+C00128,2023-03-05T04:40:00+05:30,whatsapp,M000393,Stadium Road,pls call me
+C00129,2023-03-05T16:46:00+05:30,email,M000509,Church Street,"fuse keeps tripping at my place, Church Street. no power inside only"
+C00130,2023-03-06T16:00:00+05:30,call_center,M000228,Mill Road,low voltage in Mill Road every night after 8 pm
+C00131,2023-03-06T16:38:00+05:30,call_center,M000228,Mill Road,Complaint again - low voltage in mill road every night after 8 pm
+C00132,2023-03-07T01:36:00+05:30,call_center,,Palm Grove Colony,"Only my connection is off at Palm Grove Colony, rest of the street is fine. Consumer unknown."
+C00133,2023-03-07T14:16:00+05:30,app,M000256,Sunrise Layout,Transformer near Sunrise Layout is sparking and smoking.
+C00134,2023-03-08T12:36:00+05:30,call_center,M000099,Bus Stand Circle,low voltage in Bus Stand Circle every night after 8 pm
+C00135,2023-03-09T11:07:00+05:30,app,M000460,Silk Lane,"Voltage fluctuation at Silk Lane, my fridge compressor is cutting off."
+C00136,2023-03-11T05:07:00+05:30,app,M000560,Cooperative Colony,Lights keep flickering and voltage is very low at Cooperative Colony since evening.
+C00137,2023-03-11T06:30:00+05:30,app,M000560,Cooperative Colony,Complaint again - lights keep flickering and voltage is very low at cooperative colony since evening.
+C00138,2023-03-12T19:04:00+05:30,app,M000522,Mosque Road,Meter display is blank at M000522.
+C00139,2023-03-12T23:16:00+05:30,call_center,M000423,Quarry Road,I paid last month but it shows pending. M000423
+C00140,2023-03-13T08:30:00+05:30,call_center,,Tech Park Road,"fuse keeps tripping at my place, Tech Park Road. no power inside only"
+C00141,2023-03-14T03:55:00+05:30,whatsapp,M000386,Stadium Road,power problem
+C00142,2023-03-14T11:54:00+05:30,app,M000523,Mosque Road,low voltage in Mosque Road every night after 8 pm
+C00143,2023-03-17T13:14:00+05:30,email,,Beach Road,low voltage in Beach Road every night after 8 pm
+C00144,2023-03-18T04:20:00+05:30,app,M000550,Church Street,Lights keep flickering and voltage is very low at Church Street since evening.
+C00145,2023-03-18T11:52:00+05:30,whatsapp,M000103,College Road,lowv oltage in College Road every night after 8 pm
+C00146,2023-03-18T17:43:00+05:30,call_center,M000413,Highway Service Road,"Wrong bill received for M000413, please check the reading."
+C00147,2023-03-19T09:19:00+05:30,call_center,,Stadium Road,"Wrong bill received for unknown, please check the reading."
+C00148,2023-03-19T21:30:00+05:30,whatsapp,M000104,Harbour Road,not working
+C00149,2023-03-20T14:53:00+05:30,whatsapp,M000190,Fish Market Lane,"Supply is back now, thanks."
+C00150,2023-03-21T00:49:00+05:30,whatsapp,M000037,Lake View Layout,complaint
+C00151,2023-03-21T15:01:04+05:30,app,M000394,Central Market,"Power cut at Central Market, the whole street is affected."
+C00152,2023-03-21T15:03:44+05:30,app,M000399,Palm Grove Colony,There is no power suppl yin Palm Grove Colony since 10 minutes. Please restore it.
+C00153,2023-03-21T15:05:13+05:30,call_center,M000375,Stadium Road,powr gone again at Stadium Road!!
+C00154,2023-03-21T15:08:19+05:30,call_center,M000354,Stadium Road,No electricity at my house in Stadium Road for the past 15 minutes.
+C00155,2023-03-21T15:08:49+05:30,call_center,M000354,Central Market,powr gone again at Central Market!!
+C00156,2023-03-21T15:09:29+05:30,app,,Central Market,supply failed Central Market - factory machines stopped
+C00157,2023-03-21T15:10:34+05:30,call_center,,Palm Grove Colony,powr gone again at Palm Grove Colony!!
+C00158,2023-03-21T15:15:03+05:30,call_center,M000396,Palm Grove Colony,"bijli nahi hai Palm Grove Cloony mein, kab aayegi?"
+C00159,2023-03-21T15:21:27+05:30,whatsapp,M000392,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C00160,2023-03-21T15:23:22+05:30,call_center,M000363,Central Market,powr gone again at Central Market!!
+C00161,2023-03-21T15:24:54+05:30,whatsapp,,Stadium Road,There is no power supply in Stadium Road since 30 minutes. Please restore it.
+C00162,2023-03-21T15:26:47+05:30,whatsapp,M000382,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C00163,2023-03-21T15:40:36+05:30,call_center,M000390,Central Market,No electricity at my house in Central Market for the past 43 minutes.
+C00164,2023-03-21T15:42:41+05:30,call_center,,Stadium Road,Complaint: supply interrupted at Stadium Road. Neighbours also have no power.
+C00165,2023-03-21T15:43:41+05:30,whatsapp,M000367,Palm Grove Colony,"light went off, Palm Grove Colony. whole colony dark"
+C00166,2023-03-21T15:55:54+05:30,call_center,,Stadium Road,Complaint: supply interrupted at Stadium Road. Neighbours also have no power.
+C00167,2023-03-21T16:21:07+05:30,call_center,,Central Market,"light went off, Central Market. whole colony dark"
+C00168,2023-03-21T18:53:44+05:30,app,M000399,Palm Grove Colony,Complaint again - there is no power supply in palm grove colony since 10 minutes. please restore it.
+C00169,2023-03-24T04:39:00+05:30,app,M000170,Hill View Colony,Lights keep flickering and voltage is very low at Hill View Colony since evening.
+C00170,2023-03-24T11:48:00+05:30,whatsapp,M000075,Industrial Estate Phase 1,Pole is leaning dangerously after the rain at Industrial Estate Phase 1.
+C00171,2023-03-24T23:19:00+05:30,app,M000345,Station Road,Bill is double this month although I used the same. Consumer M000345.
+C00172,2023-03-25T22:21:00+05:30,whatsapp,,Market Yard,Thank you for restoring the power.
+C00173,2023-03-26T01:36:00+05:30,app,M000077,Bus Stand Circle,low voltage in Bus Stand Circle every night after 8 pm
+C00174,2023-03-26T22:33:00+05:30,email,M000502,Mosque Road,My house has no power but my neighbours have supply. Meter number M000502.
+C00175,2023-03-27T01:03:00+05:30,email,M000570,Lakeshore Drive,My house has no power but my neighbours have supply. Meter number M000570.
+C00176,2023-03-27T03:06:00+05:30,app,M000057,Bus Stand Circle,Plesae help urgent
+C00177,2023-03-27T07:40:00+05:30,app,M000151,Airport Road,Meter display is blank atM 000151.
+C00178,2023-03-27T21:03:00+05:30,whatsapp,M000559,Cooperative Colony,"My meter M000559 is running very fast, units are going up quickly."
+C00179,2023-03-28T17:21:00+05:30,call_center,M000024,Market Yard,pls call me
+C00180,2023-03-28T22:27:00+05:30,whatsapp,M000583,Tech Park Road,I paid last month but it shows pending. M000583
+C00181,2023-03-28T22:55:00+05:30,app,M000227,Mill Road,low voltage in Mill Road every night after 8 pm
+C00182,2023-03-29T06:59:00+05:30,app,,Mosque Road,Lights keep flickering and voltage is very low at Mosque Road since evening.
+C00183,2023-03-30T01:55:00+05:30,email,M000584,Lakeshore Drive,Meter display is blank at M000584.
+C00184,2023-03-30T04:08:00+05:30,email,M000584,Lakeshore Drive,Complaint again - meter display is blank at m000584.
+C00185,2023-03-30T08:24:00+05:30,call_center,M000345,Orchard Lane,"Voltage fluctuation at Orchard Lane, my fridge compressor is cutting off."
+C00186,2023-03-30T19:15:00+05:30,call_center,M000213,Canal Bank Road,"Only my connection is off at Canal Bank Road, rest of the street is fine. Consumer M000213."
+C00187,2023-04-01T19:48:00+05:30,app,M000172,Fish Market Lane,Please help urgent
+C00188,2023-04-02T12:04:00+05:30,call_center,M000246,Garden Street,"My meter M000246 is running very fast, units are going up quickly."
+C00189,2023-04-02T14:45:00+05:30,whatsapp,,Water Works Road,"Electric wire has fallen on the road near Water Works Road, children are playing close by!"
+C00190,2023-04-03T18:09:00+05:30,app,M000511,Beach Road,I paid last month but it shows pending. M000511
+C00191,2023-04-04T09:07:45+05:30,app,,Fort Street,No electricity at my house in Fort Street for the past 16 minutes.
+C00192,2023-04-04T09:09:09+05:30,call_center,M000267,Cross Road 4th Main,No electricity at my house in Cross Road 4th Main for the past 11 minutes.
+C00193,2023-04-04T09:09:42+05:30,call_center,,Cross Road 4th Main,"light went off, Cross Road 4th Main. whole colony dark"
+C00194,2023-04-04T09:10:08+05:30,app,,Sunrise Layout,No electricity at my house in Sunrise Layout for the past 11 minutes.
+C00195,2023-04-04T09:16:31+05:30,whatsapp,M000277,Sunrise Layout,no current in Sunrise Layout pls fix fast
+C00196,2023-04-04T09:21:57+05:30,call_center,,Cross Road 4th Main,Complaint: supply niterrupted at Cross Road 4th Main. Neighbours also have no power.
+C00197,2023-04-04T09:24:32+05:30,whatsapp,,Sunrise Layout,"Power cut at Sunrise Layout, the whole street is affected."
+C00198,2023-04-04T09:29:07+05:30,call_center,M000279,Sunrise Layout,"Power cut at Sunrise Layout, the whole street is affected."
+C00199,2023-04-04T10:00:32+05:30,app,M000283,Sunrise Layout,Is there a shutdown at Sunrise Layout? everything is off
+C00200,2023-04-04T10:12:14+05:30,call_center,M000285,Fort Street,pow rgone again at Fort Street!!
+C00201,2023-04-04T10:16:23+05:30,app,M000257,Sunrise Layout,"light went off, Sunrise Layout. whole colony dark"
+C00202,2023-04-04T11:44:31+05:30,whatsapp,M000277,Sunrise Layout,Complaint again - no current in sunrise layout pls fix fast
+C00203,2023-04-05T15:07:00+05:30,call_center,M000500,School Street,"Voltage fluctuation at School Street, my fridge compressor is cutting off."
+C00204,2023-04-05T20:24:00+05:30,whatsapp,,College Road,"Only my connection is off at College Road, rest of the street is fine. Consumer unknown."
+C00205,2023-04-07T19:24:00+05:30,app,,Railway Colony,"Only my connection is off at Railway Colony, rest of the street is fine. Consumer unknown."
+C00206,2023-04-07T23:01:05+05:30,app,M000254,Sunrise Layout,"Powe rcut at Sunrise Layout, the whole street is affected."
+C00207,2023-04-07T23:05:40+05:30,whatsapp,M000275,Cross Road 4th Main,supply failed Cross Road 4th Main - factory machines stopped
+C00208,2023-04-07T23:06:45+05:30,app,M000258,Cross Road 4th Main,powr gone again at Cross Road 4th Main!!
+C00209,2023-04-07T23:06:50+05:30,call_center,,Sunrise Layout,"light went off, Sunrise Layout. whole colony dark"
+C00210,2023-04-07T23:07:29+05:30,whatsapp,,Cross Road 4th Main,"Power cut at Cross Road 4th Main, the whole street is affected."
+C00211,2023-04-07T23:07:37+05:30,app,,Cross Road 4th Main,"Cross Road 4th Main alli current illa, yaavaga baruttade?"
+C00212,2023-04-07T23:07:51+05:30,app,M000290,Fort Street,"Fort Street alli current illa, yaavaga baruttade?"
+C00213,2023-04-07T23:07:52+05:30,call_center,M000292,Sunrise Layout,"bijli nahi hai Surnise Layout mein, kab aayegi?"
+C00214,2023-04-07T23:12:40+05:30,app,M000254,Cross Road 4th Main,No electricity at my house in Cross Road 4th Main for the past 13 minutes.
+C00215,2023-04-07T23:13:34+05:30,call_center,M000299,Sunrise Layout,"Sunrise Layout alli current illa, yaavaga baruttade?"
+C00216,2023-04-07T23:21:52+05:30,call_center,,Sunrise Layout,powr gone again at Sunrise Layout!!
+C00217,2023-04-07T23:22:07+05:30,whatsapp,,Cross Road 4th Main,No electricity at my house in Cross Road 4th Main for the past 31 minutes.
+C00218,2023-04-07T23:28:37+05:30,call_center,M000266,Cross Road 4th Main,Power cut? Cross Road 4th Main dark for 29 mins now
+C00219,2023-04-07T23:28:52+05:30,call_center,M000286,Sunrise Layout,"light went off, Sunrise Layout. whole colony dark"
+C00220,2023-04-07T23:42:39+05:30,app,M000263,Cross Road 4th Main,supply failed Cross Road 4th Main - factory machines stopped
+C00221,2023-04-08T15:46:00+05:30,call_center,M000377,Central Market,low voltage in Central Market every night after 8 pm
+C00222,2023-04-09T11:31:00+05:30,app,,Cooperative Colony,Meter display is blank at unknown.
+C00223,2023-04-10T16:16:00+05:30,email,M000273,Sunrise Layout,"Voltage fluctuation at Sunrise Layout, my fridge compressor is cutting off."
+C00224,2023-04-11T17:24:00+05:30,app,,Hospital Road,meter box at Hospital Road is open and wires are visible
+C00225,2023-04-12T18:41:00+05:30,app,M000074,Industrial Estate Phase 1,I paid last month but it shows pending. M000074
+C00226,2023-04-13T03:58:00+05:30,call_center,M000199,Airport Road,"Only my connection is off at Airport Road, rest of the street is fine. Consumer M000199."
+C00227,2023-04-13T06:00:00+05:30,call_center,M000199,Airport Road,"Complaint again - only my connection is off at airport road, rest of the street is fine. consumer m000199."
+C00228,2023-04-13T14:33:00+05:30,call_center,,Garden Street,"Only my connection is off at Garden Street, rest of the street is fine. Consumer unknown."
+C00229,2023-04-14T02:00:11+05:30,app,,Garden Street,"light went off, Garden Street. whole colony dark"
+C00230,2023-04-14T02:01:43+05:30,call_center,,Garden Street,"Power cut at Garden Street, the whole street is affected."
+C00231,2023-04-14T02:08:04+05:30,call_center,,Garden Street,"light went off, Garden Street. whole colony dark"
+C00232,2023-04-14T02:08:20+05:30,call_center,M000206,Garden Street,"bijli nahi hai Garden Street mein, kab aayegi?"
+C00233,2023-04-14T02:10:15+05:30,call_center,,Canal Bank Road,Pole is leaning dangerously after the rain at Canal Bank Road.
+C00234,2023-04-14T02:17:25+05:30,app,M000215,Garden Street,"bijli nahi hai Garden Street mein, kab aayegi?"
+C00235,2023-04-14T02:18:54+05:30,call_center,,Garden Street,"light went off, Garden Street. whole colony dark"
+C00236,2023-04-14T02:27:00+05:30,app,M000217,Canal Bank Road,Power cut? Canal Bank Road dark for 28 mins now
+C00237,2023-04-14T02:33:06+05:30,whatsapp,,Mill Road,"bijli nahi hai Mill Road mein, kab aayegi?"
+C00238,2023-04-14T02:34:55+05:30,whatsapp,M000234,Garden Street,"Power cut at Garden Street, the whole street is affected."
+C00239,2023-04-14T02:38:06+05:30,app,,Canal Bank Road,Complaint: supply interrupted at Canal Bank Road. Neighbours also have no power.
+C00240,2023-04-14T02:54:00+05:30,call_center,M000225,Garden Street,powr gone again at Garden Street!!
+C00241,2023-04-14T02:56:32+05:30,whatsapp,M000223,Garden Street,Complaint: supply interrupted at Garden Street. Neighbours also have no power.
+C00242,2023-04-14T03:34:54+05:30,whatsapp,,Canal Bank Road,"bijli nahi hai Canal Bank Road mein, kab aayegi?"
+C00243,2023-04-14T05:05:00+05:30,email,M000030,Lake View Layout,Lights keep flickering and voltage is very low at Lake View Layout since evening.
+C00244,2023-04-15T15:04:55+05:30,email,,Lakeshore Drive,There is no power supply in Lakeshore Drive since 13 minutes. Please restore it.
+C00245,2023-04-15T15:19:06+05:30,call_center,,Lakeshore Drive,powr gone again at Lakeshore Drive!!
+C00246,2023-04-15T15:25:04+05:30,app,,Tech Park Road,powr gone again at Tech Park Road!!
+C00247,2023-04-15T16:05:51+05:30,app,M000581,Cooperative Colony,Complaint: supply interrupted at Cooperative Colony. Neighbours also have no power.
+C00248,2023-04-15T16:09:53+05:30,call_center,M000557,Tech Park Road,There is no power supply in Tech Park Road since 75 minutes. Please restore it.
+C00249,2023-04-15T16:11:12+05:30,whatsapp,M000559,Cooperative Colony,"Power cut at Cooperative Colony, the whole street is affected."
+C00250,2023-04-15T16:14:06+05:30,call_center,M000562,Cooperative Colony,"bijli nahi hai Cooperative Colony mein, kab aayegi?"
+C00251,2023-04-15T17:15:54+05:30,whatsapp,,Cooperative Colony,"Power cut at Cooperative Colony, the whole street is affected."
+C00252,2023-04-15T22:14:00+05:30,call_center,M000420,Highway Service Road,low voltage in Highway Service Road every night after 8 pm
+C00253,2023-04-16T03:13:00+05:30,call_center,,Tech Park Road,"Voltage fluctuation at Tech Park Road, my fridge compressor is cutting off."
+C00254,2023-04-16T14:13:00+05:30,app,M000090,Bus Stand Circle,"fuse keeps tripping at my place, Bus Stand Circle. no power inside only"
+C00255,2023-04-17T00:48:00+05:30,call_center,M000246,Garden Street,"Supply is back now, thanks."
+C00256,2023-04-17T06:26:00+05:30,call_center,M000248,Mill Road,"Voltage fluctuation at Mill Road, my fridge compressor is cutting off."
+C00257,2023-04-17T09:33:00+05:30,app,M000554,Cooperative Colony,"Sparks comin gfrom the junction box at Cooperative Colony, burning smell."
+C00258,2023-04-17T11:18:00+05:30,app,M000111,Harbour Road,How do I apply for a new connection?
+C00259,2023-04-18T17:55:00+05:30,call_center,,Sunrise Layout,Transformer near Sunrise Layout is sparking and smoking.
+C00260,2023-04-19T05:42:00+05:30,email,M000435,Quarry Road,psl call me
+C00261,2023-04-19T06:04:00+05:30,whatsapp,M000063,Railway Colony,low voltage in Railway Colony every night after 8 pm
+C00262,2023-04-20T21:28:00+05:30,whatsapp,M000475,Silk Lane,"Electric wire has fallen on the road near Silk Lane, children are playing close by!"
+C00263,2023-04-21T04:45:00+05:30,app,M000176,Hill View Colony,I paid las tmonth but it shows pending. M000176
+C00264,2023-04-21T14:49:00+05:30,call_center,M000189,Hill View Colony,low voltage in Hill View Colony every night after 8 pm
+C00265,2023-04-21T23:48:00+05:30,app,M000024,Market Yard,meter box at Market Yard is open and wires are visible
+C00266,2023-04-22T22:51:00+05:30,email,M000164,Hill View Colony,My house has no power but my neighbours have supply. Meter numberM 000164.
+C00267,2023-04-24T05:04:00+05:30,call_center,M000569,Cooperative Colony,"Voltage fluctuation at Cooperative Colony, my fridge compressor is cutting off."
+C00268,2023-04-24T08:06:00+05:30,whatsapp,M000465,School Street,My house has no power but my neighbours have supply. Meter number M000465.
+C00269,2023-04-25T17:24:00+05:30,app,M000158,Fish Market Lane,Thank you for restoring the power.
+C00270,2023-04-25T23:00:12+05:30,email,M000484,School Street,"bijli nahi hai School Street mein, kab aayegi?"
+C00271,2023-04-25T23:04:11+05:30,whatsapp,M000477,Granite Yard,Power cut? Granite Yard dark for 9 mins now
+C00272,2023-04-25T23:05:31+05:30,app,,Granite Yard,"Granite Yard alli current ilal, yaavaga baruttade?"
+C00273,2023-04-25T23:06:16+05:30,whatsapp,M000477,Silk Lane,powr gone again at Sikl Lane!!
+C00274,2023-04-25T23:06:18+05:30,app,,School Street,No electricity at my house in School Street for the past 10 minutes.
+C00275,2023-04-25T23:06:43+05:30,call_center,M000494,School Street,There is no power supply in School Street since 13 minutes. Please restore it.
+C00276,2023-04-25T23:08:48+05:30,whatsapp,M000491,Silk Lane,supply failed Silk Lane - factory machines stopped
+C00277,2023-04-25T23:09:35+05:30,whatsapp,M000468,School Street,"light went off, School Street. whole colony dark"
+C00278,2023-04-25T23:09:40+05:30,app,M000493,School Street,no current in School Street pls fix fast
+C00279,2023-04-25T23:13:21+05:30,app,M000459,Granite Yard,Power cut? Granite Yard dark for 22 mins now
+C00280,2023-04-25T23:13:45+05:30,whatsapp,,Silk Lane,No electricity at my house in Silk Lane for the past 21 minutes.
+C00281,2023-04-25T23:15:11+05:30,app,,School Street,"Power cut at School Strete, the whole street is affected."
+C00282,2023-04-25T23:16:42+05:30,whatsapp,M000463,Granite Yard,"Power cut at Granite Yard, the whole street is affected."
+C00283,2023-04-25T23:19:47+05:30,call_center,M000477,School Street,no current in School Street pls fix fast
+C00284,2023-04-25T23:21:58+05:30,call_center,,Granite Yard,no current in Granite Yard pls fix fast
+C00285,2023-04-25T23:31:59+05:30,app,,School Street,"light went off, School Street. whole colony dark"
+C00286,2023-04-25T23:32:39+05:30,app,,School Street,"bijli nahi hai School Street mein, kab aayegi?"
+C00287,2023-04-25T23:35:53+05:30,email,M000458,School Street,no current in School Street pls fix fast
+C00288,2023-04-25T23:37:16+05:30,whatsapp,,School Street,No electricity at my house in School Street for the past 40 minutes.
+C00289,2023-04-26T00:19:13+05:30,call_center,M000482,Silk Lane,supply failed Silk Lane - factory machines stopped
+C00290,2023-04-26T02:37:12+05:30,email,M000484,School Street,"Complaint again - bijli nahi hai school street mein, kab aayegi?"
+C00291,2023-04-26T02:50:35+05:30,whatsapp,M000468,School Street,"Complaint again - light went off, school street. whole colony dark"
+C00292,2023-04-26T03:48:00+05:30,whatsapp,M000131,Harbour Road,"Sparks coming from the junction box at Harbour Road, burning smell."
+C00293,2023-04-26T13:42:00+05:30,call_center,M000175,Airport Road,meter box at Airport Road is open and wires are visible
+C00294,2023-04-27T10:09:00+05:30,call_center,,Palm Grove Colony,"fuse keeps tripping at my place, Palm Grove Colony. no power inside only"
+C00295,2023-04-28T00:18:00+05:30,call_center,M000277,Sunrise Layout,"Voltage fluctuation at Sunrise Layout, my fridge compressor is cutting off."
+C00296,2023-04-28T02:49:00+05:30,call_center,M000277,Sunrise Layout,"Complaint again - voltage fluctuation at sunrise layout, my fridge compressor is cutting off."
+C00297,2023-04-28T11:12:00+05:30,call_center,M000073,Industrial Estate Phase 1,pls call me
+C00298,2023-04-28T11:55:00+05:30,call_center,M000073,Industrial Estate Phase 1,Complaint again - pls call me
+C00299,2023-04-29T05:47:00+05:30,call_center,M000206,Mill Road,I paid last month but it shows pending. M000206
+C00300,2023-04-29T22:57:00+05:30,app,M000542,Mosque Road,"Voltage fluctuation at Mosque Road, my fridge compressor is cutting off."
+C00301,2023-05-01T01:08:00+05:30,email,,Market Yard,"Only my connetcion is off at Market Yard, rest of the street is fine. Consumer unknown."
+C00302,2023-05-01T03:46:00+05:30,call_center,M000388,Central Market,"Supply is back now, thanks."
+C00303,2023-05-01T11:43:00+05:30,email,M000071,Bus Stand Circle,Please help urgent
+C00304,2023-05-01T17:54:00+05:30,app,M000207,Garden Street,low voltage in Garden Street every night after 8 pm
+C00305,2023-05-02T22:48:00+05:30,call_center,M000254,Sunrise Layout,Meter display is blank at M000254.
+C00306,2023-05-05T01:08:00+05:30,whatsapp,M000444,Court Road,"My meter M000444 is running very fast, units are going up quickly."
+C00307,2023-05-05T06:57:00+05:30,whatsapp,M000155,Fish Market Lane,"Voltage fluctuation at Fish Market Lane, my fridge compressor is cutting off."
+C00308,2023-05-05T14:58:00+05:30,app,M000360,Central Market,Bill is double this month although I used the same. Consumer M000360.
+C00309,2023-05-06T09:22:00+05:30,call_center,M000189,Fish Market Lane,meter box at Fish Market Lane is open and wires are visible
+C00310,2023-05-07T02:39:00+05:30,app,M000015,Lake View Layout,"Electric wire has fallen on the road near Lake View Layout, children are playing close by!"
+C00311,2023-05-07T11:34:00+05:30,app,M000216,Canal Bank Road,Lights keep flickering and voltage is very low at Canal Bank Road since evening.
+C00312,2023-05-09T13:06:00+05:30,call_center,,Market Yard,I paid last month but it shows pending. unknown
+C00313,2023-05-10T19:46:00+05:30,call_center,M000300,Cross Road 4th Main,"Live wire hanging low across the lane at Cross Road 4th Main, please hurry"
+C00314,2023-05-11T11:15:00+05:30,whatsapp,M000502,Mosque Road,Lights keep flickering and voltage is very low at Mosque Road since evening.
+C00315,2023-05-12T05:05:00+05:30,call_center,M000033,Lake View Layout,Lights keep flickering and voltage is very low at Lake View Layout since evening.
+C00316,2023-05-12T07:03:17+05:30,app,M000338,Water Works Road,Is there a shutdown at Water Works Road? everything is off
+C00317,2023-05-12T07:05:12+05:30,whatsapp,M000304,Orchard Lane,powr gone again at Orchard Lane!!
+C00318,2023-05-12T07:06:42+05:30,call_center,M000333,Orchard Lane,"Orchard Lane alli current illa, yaavaga baruttade?"
+C00319,2023-05-12T07:13:45+05:30,call_center,M000335,Water Works Road,"light went off, Water Works Road. whole colony dark"
+C00320,2023-05-12T07:15:00+05:30,call_center,M000338,Station Road,No electricity at my house in Station Road for the past 24 minutes.
+C00321,2023-05-12T07:23:25+05:30,call_center,,Station Road,"Station Road alli current illa, yaavaga baruttade?"
+C00322,2023-05-12T07:25:21+05:30,app,M000335,Water Works Road,"Water Works Road alli current illa, yaavaga baruttade?"
+C00323,2023-05-12T07:26:00+05:30,app,,Canal Bank Road,"Live wire hanging low across the lane at Canal Bank Road, please hurry"
+C00324,2023-05-12T07:35:09+05:30,call_center,,Orchard Lane,There is no power supply in Orchard Lane since 41 minutes. Please restore it.
+C00325,2023-05-12T07:38:22+05:30,app,M000315,Orchard Lane,"Power cut at Orchard Lane, the whole street is affected."
+C00326,2023-05-12T07:51:51+05:30,call_center,M000303,Water Works Road,"light went off, Water Works Road. whole colony dark"
+C00327,2023-05-12T08:07:15+05:30,app,,Station Road,Power cut? Station Road dark for 73 mins now
+C00328,2023-05-12T21:22:00+05:30,app,,Beach Road,Transformer near Beach Road is sparking and smoking.
+C00329,2023-05-12T22:15:00+05:30,call_center,M000231,Garden Street,"My meter M000231 is running very fast, units are going up quickly."
+C00330,2023-05-13T15:38:00+05:30,whatsapp,M000467,Granite Yard,I paid last month but it shows pending. M000467
+C00331,2023-05-13T19:17:00+05:30,call_center,M000520,Beach Road,"fuse keeps tripping at my place, Beach Road. no power inside only"
+C00332,2023-05-13T22:26:00+05:30,call_center,M000520,Beach Road,"Complaint again - fuse keeps tripping at my place, beach road. no power inside only"
+C00333,2023-05-14T06:20:00+05:30,whatsapp,M000329,Station Road,"fuse keeps tripping at my place, Station Road. no power inside only"
+C00334,2023-05-14T23:22:00+05:30,call_center,M000502,Beach Road,"Only my connection is off at Beach Road, rest of the street is fine. Consumer M000502."
+C00335,2023-05-15T07:01:03+05:30,call_center,,Airport Road,No electricity at my house in Airport Road for the past 10 minutes.
+C00336,2023-05-15T07:01:24+05:30,app,M000171,Airport Road,"Airport Road alli current illa, yaavaga baruttade?"
+C00337,2023-05-15T07:03:58+05:30,whatsapp,M000171,Airport Road,No electricity at my house in Airport Road for the past 8 minutes.
+C00338,2023-05-15T07:13:11+05:30,app,M000182,Fish Market Lane,Complaint: supply interrupted at Fish Market Lane. Neighbours also have no power.
+C00339,2023-05-15T07:13:35+05:30,whatsapp,,Airport Road,no current in Airport Road pls fix fast
+C00340,2023-05-15T07:14:12+05:30,call_center,M000153,Fish Market Lane,"Fish Market Lane alli current illa, yaavaga baruttade?"
+C00341,2023-05-15T07:14:55+05:30,app,,Hill View Colony,Power cut? Hill View Colony dark for 15 mins now
+C00342,2023-05-15T07:18:02+05:30,whatsapp,M000180,Fish Market Lane,"Fish Market Lane alli current illa, yaavaga baruttade?"
+C00343,2023-05-15T07:20:36+05:30,app,M000184,Fish Market Lane,"bijli nahi hai Fish Market Lane mein, kab aayegi?"
+C00344,2023-05-15T07:28:57+05:30,whatsapp,M000164,Airport Road,"Airport Road alli current illa, yaavaga baruttade?"
+C00345,2023-05-15T07:41:53+05:30,call_center,M000151,Hill View Colony,There is no power supply in Hill View Colony since 42 minutes. Please restore it.
+C00346,2023-05-15T07:49:16+05:30,call_center,M000198,Airport Road,"Airport Road alli current illa, yaavaga baruttade?"
+C00347,2023-05-15T07:57:36+05:30,call_center,,Airport Road,powr gone again at Airport Road!!
+C00348,2023-05-15T07:57:36+05:30,app,M000198,Fish Market Lane,Complaint: supply interrupted at Fish Market Lane. Neighbours also have no power.
+C00349,2023-05-15T07:57:36+05:30,app,M000184,Airport Road,no current in Airport Road pls fix fast
+C00350,2023-05-15T09:16:00+05:30,whatsapp,M000532,Beach Road,power problem
+C00351,2023-05-15T09:30:16+05:30,call_center,M000198,Airport Road,"Complaint again - airport road alli current illa, yaavaga baruttade?"
+C00352,2023-05-15T13:17:00+05:30,call_center,M000543,Mosque Road,Lights keep flickering and voltage is very low at Mosque Road since evening.
+C00353,2023-05-15T19:05:52+05:30,call_center,,Railway Colony,Is there a shutdown at Railway Colony? everything is off
+C00354,2023-05-15T19:06:43+05:30,call_center,M000071,Railway Colony,Complaint: supply interrupted at Railway Colony. Neighbours also have no power.
+C00355,2023-05-15T19:15:14+05:30,call_center,M000069,Industrial Estate Phase 1,Complaint: supply interrupted at Industrial Estate Phase 1. Neighbours also have no power.
+C00356,2023-05-15T19:17:17+05:30,whatsapp,M000079,Bus Stand Circle,There is no power supply in Bus Stand Circle since 22 minutes. Please restore it.
+C00357,2023-05-15T19:19:47+05:30,app,,Bus Stand Circle,"light went off, Bus Stand Circle. whole colony dark"
+C00358,2023-05-15T19:23:08+05:30,app,M000073,Industrial Estate Phase 1,There is no power supply in Industrial Estate Phase 1 since 29 minutes. Please restore it.
+C00359,2023-05-15T19:32:19+05:30,app,M000065,Industrial Estate Phase 1,Complaint: supply interrupted at Industrial Estate Phase 1. Neighbours also have no power.
+C00360,2023-05-15T19:33:00+05:30,app,M000084,Bus Stand Circle,supply failedB us Stand Circle - factory machines stopped
+C00361,2023-05-15T19:38:09+05:30,app,M000075,Railway Colony,"Railway Colony alli current illa, yaavaga baruttade?"
+C00362,2023-05-15T19:41:58+05:30,app,M000089,Industrial Estate Phase 1,There is no power supply in Industrial Estate Phase 1 since 45 minutes. Please restore it.
+C00363,2023-05-15T20:07:53+05:30,whatsapp,M000099,Railway Colony,no current in Railway Colony pls fix fast
+C00364,2023-05-15T20:49:00+05:30,email,,Bus Stand Circle,No electricity at my house in Bus Stand Circle for the past 112 minutes.
+C00365,2023-05-15T21:24:09+05:30,app,M000075,Railway Colony,"Complaint again - railway colony alli current illa, yaavaga baruttade?"
+C00366,2023-05-16T00:46:00+05:30,call_center,M000140,Hospital Road,"Supply is back now, thanks."
+C00367,2023-05-17T18:44:00+05:30,call_center,M000231,Garden Street,Please help urgent
+C00368,2023-05-20T23:02:22+05:30,call_center,,Lakeshore Drive,"light went off, Lakeshore Drive. whole colony dark"
+C00369,2023-05-20T23:03:31+05:30,app,M000587,Lakeshore Drive,supply failedL akeshore Drive - factory machines stopped
+C00370,2023-05-20T23:05:34+05:30,call_center,M000580,Lakeshore Drive,Power cut? Lakeshore Drive dark for 12 mins now
+C00371,2023-05-20T23:07:31+05:30,app,M000592,Lakeshore Drive,"bijli nahi hai Lakeshore Drive mein, kab aaygei?"
+C00372,2023-05-20T23:08:32+05:30,call_center,M000572,Lakeshore Drive,"Power cut at Lakeshore Drive, the whole street is affected."
+C00373,2023-05-20T23:13:38+05:30,call_center,M000577,Cooperative Colony,"bijli nahi hai Cooperative Colony mein, kab aayegi?"
+C00374,2023-05-20T23:20:31+05:30,whatsapp,M000570,Tech Park Road,Power cut? Tech Park Road dark for 23 mins now
+C00375,2023-05-20T23:23:17+05:30,call_center,M000581,Cooperative Colony,"Cooperative Colony alli current illa, yaavaga baruttade?"
+C00376,2023-05-20T23:26:46+05:30,app,M000594,Tech Park Road,There is no power supply in Tech Park Road since 32 minutes. Please restore it.
+C00377,2023-05-20T23:27:28+05:30,app,M000574,Cooperative Colony,powr gone agai nat Cooperative Colony!!
+C00378,2023-05-20T23:32:32+05:30,whatsapp,M000596,Cooperative Colony,Is there a shutdown at Cooperative Colony? everything is off
+C00379,2023-05-20T23:55:25+05:30,whatsapp,M000593,Lakeshore Drive,no current in Lakeshore Drive pls fix fast
+C00380,2023-05-20T23:56:34+05:30,app,,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 63 minutes.
+C00381,2023-05-21T00:02:25+05:30,whatsapp,M000563,Tech Park Road,no current in Tech Park Road pls fix fast
+C00382,2023-05-21T06:08:00+05:30,call_center,M000515,Mosque Road,Pole is leaning dangerously after the rain at Mosque Road.
+C00383,2023-05-21T09:38:00+05:30,call_center,M000027,Lake View Layout,"fuse keeps tripping at my place, Lake View Layout. no power inside only"
+C00384,2023-05-22T00:11:00+05:30,call_center,M000349,Station Road,low voltage in Station Road every night after 8 pm
+C00385,2023-05-22T01:42:00+05:30,app,,Sunrise Layout,"Voltage fluctuation at Sunrise Layout, my fridge compressor is cutting off."
+C00386,2023-05-22T12:34:00+05:30,whatsapp,M000577,Lakeshore Drive,low voltage in Lakeshore Driv eevery night after 8 pm
+C00387,2023-05-23T02:45:00+05:30,app,,Palm Grove Colony,"fuse keeps tripping at my place, Palm Grove Colony. no power inside only"
+C00388,2023-05-26T13:10:00+05:30,call_center,M000582,Lakeshore Drive,"Wrong bill received for M000582, please check the reading."
+C00389,2023-05-27T18:41:00+05:30,whatsapp,M000587,Lakeshore Drive,I paid last month but it shows pending. M000587
+C00390,2023-05-27T21:31:00+05:30,whatsapp,M000175,Airport Road,"Only my connection is off at Airport Road, rest of the street is fine. Consumer M000175."
+C00391,2023-05-28T02:09:00+05:30,whatsapp,M000317,Station Road,"fuse keeps tripping at my place, Station Road. no power inside only"
+C00392,2023-05-28T06:50:00+05:30,call_center,,Canal Bank Road,Pole is leaning dangerously after the rain at Canal Bank Road.
+C00393,2023-05-28T19:23:00+05:30,app,M000316,Station Road,"Voltage fluctuation at Station Road, my fridge comperssor is cutting off."
+C00394,2023-05-28T22:14:00+05:30,app,M000316,Station Road,"Complaint again - voltage fluctuation at station road, my fridge compressor is cutting off."
+C00395,2023-05-31T23:29:00+05:30,whatsapp,M000468,School Street,Thank you for restoring the power.
+C00396,2023-06-02T08:10:00+05:30,call_center,M000094,Bus Stand Circle,I paid last month but it shows pending. M000094
+C00397,2023-06-02T16:56:00+05:30,call_center,M000100,Industrial Estate Phase 1,"fuse keeps tripping at my place, Industrial Estate Phase 1. no power inside only"
+C00398,2023-06-02T17:42:00+05:30,call_center,M000100,Industrial Estate Phase 1,"Complaint again - fuse keeps tripping at my place, industrial estate phase 1. no power inside only"
+C00399,2023-06-03T00:02:00+05:30,app,M000433,Court Road,"Voltage fluctuation at Court Road, my fridge compressor is cutting off."
+C00400,2023-06-05T18:19:00+05:30,app,M000534,Mosque Road,My house has no power but my neighbours have supply. Meter number M000534.
+C00401,2023-06-06T01:38:00+05:30,call_center,M000433,Court Road,"fuse keeps tripping at my place, Court Road. no power inside only"
+C00402,2023-06-06T05:34:00+05:30,call_center,M000433,Court Road,"Complaint again - fuse keeps tripping at my place, court road. no power inside only"
+C00403,2023-06-09T06:36:00+05:30,app,,School Street,"Only my connection is off at School Street, rest of the street is fine. Consumer unknown."
+C00404,2023-06-11T15:56:00+05:30,call_center,,Orchard Lane,low voltage in Orchard Lane every night after 8 pm
+C00405,2023-06-12T12:28:00+05:30,app,M000251,Cross Road 4th Main,"fuse keeps tripping at my place, Cross Road 4th Main. no power inside only"
+C00406,2023-06-12T19:52:00+05:30,call_center,M000494,Silk Lane,"Voltage fluctuation at Silk Lane, my fridge compressor is cutting off."
+C00407,2023-06-14T15:22:00+05:30,app,M000366,Stadium Road,My house has no power but my neighbours have supply. Meter number M000366.
+C00408,2023-06-15T04:21:00+05:30,call_center,M000326,Orchard Lane,meter box at Orchard Lane is open and wires are visible
+C00409,2023-06-15T14:47:00+05:30,call_center,M000565,Lakeshore Drive,"Voltage fluctuation at Lakeshore Drive, my fridge compressor is cutting off."
+C00410,2023-06-17T04:22:00+05:30,app,M000502,Mosque Road,"Voltage fluctuation at Mosque Road, my fridge compressor is cutting off."
+C00411,2023-06-18T12:23:00+05:30,app,,Garden Street,Lights keep flickering and voltage is very low at Garden Street since evening.
+C00412,2023-06-21T03:34:00+05:30,email,M000236,Mill Road,"fuse keeps tripping at my place, Mill Road. no power inside only"
+C00413,2023-06-21T04:54:00+05:30,app,,Harbour Road,I paid last month but it shows pending. unknown
+C00414,2023-06-21T17:35:00+05:30,call_center,,Tech Park Road,Bill is double this month although I used the same. Consumer unknown.
+C00415,2023-06-22T01:34:00+05:30,email,M000230,Canal Bank Road,"fuse keeps tripping at my place, Canal Bank Road. no poweri nside only"
+C00416,2023-06-22T15:21:00+05:30,call_center,M000476,Granite Yard,"Only my connection is off at Granite Yard, rest of the street is fine. Consumer M000476."
+C00417,2023-06-22T21:14:00+05:30,whatsapp,M000208,Canal Bank Road,meter box at Canal Bank Road is open and wires are visible
+C00418,2023-06-23T15:23:00+05:30,call_center,M000051,Railway Colony,What is the procedure to change the name on my bill?
+C00419,2023-06-24T12:46:00+05:30,app,,Railway Colony,"fuse keeps tripping at my place, Railway Colony. no power inside only"
+C00420,2023-06-24T15:43:00+05:30,app,M000087,Bus Stand Circle,Transformer near Bus Stand Circle is sparking and smoking.
+C00421,2023-06-26T09:58:00+05:30,app,,Silk Lane,complaint
+C00422,2023-06-26T10:53:00+05:30,call_center,M000202,Mill Road,Thank you for restoring the power.
+C00423,2023-06-28T10:55:00+05:30,whatsapp,M000005,Temple Road,"Only my connection is off at Temple Road, rest of the street is fine. Consumer M000005."
+C00424,2023-06-28T19:44:00+05:30,app,M000024,Market Yard,"fuse keeps tripping at my place, Market Yard. no power inside only"
+C00425,2023-06-29T04:14:00+05:30,app,M000366,Stadium Road,"Sparks coming from the junction box at Stadium Road, bruning smell."
+C00426,2023-06-30T09:56:00+05:30,app,,Fort Street,What is the procedure to change the name on my bill?
+C00427,2023-06-30T15:47:00+05:30,app,M000416,Court Road,pls call me
+C00428,2023-07-02T14:04:00+05:30,call_center,M000420,Quarry Road,"Voltage fluctuation at Quarry Road, my fridge compressor is cutting off."
+C00429,2023-07-03T05:02:00+05:30,call_center,M000379,Stadium Road,power problem
+C00430,2023-07-03T13:20:00+05:30,app,M000595,Cooperative Colony,"Wrongb ill received for M000595, please check the reading."
+C00431,2023-07-04T15:39:00+05:30,call_center,,Airport Road,Lights keep flickering and voltage is very low at Airport Road since evening.
+C00432,2023-07-05T06:35:00+05:30,call_center,M000569,Tech Park Road,Please help urgent
+C00433,2023-07-06T00:25:00+05:30,email,M000422,Quarry Road,meter box at Quarry Road is open and wires are visible
+C00434,2023-07-06T20:44:00+05:30,app,M000051,Industrial Estate Phase 1,I paid last month but it shows pending. M000051
+C00435,2023-07-07T16:57:00+05:30,call_center,M000067,Industrial Estate Phase 1,"Only my connection is off at Industrial Estate Phase 1, rest of the street is fine. Consumre M000067."
+C00436,2023-07-09T15:18:00+05:30,app,M000265,Cross Road 4th Main,"fuse keeps tripping at my place, Cross Road 4th Main. no power inside only"
+C00437,2023-07-10T00:45:00+05:30,call_center,M000132,Hospital Road,"Wrong bill received for M000132, please check the reading."
+C00438,2023-07-10T10:11:00+05:30,app,,Temple Road,My house has no power but my neighbours have supply. Meter number unknonw.
+C00439,2023-07-10T15:59:00+05:30,call_center,M000268,Fort Street,I paid last month but it shows pending. M000268
+C00440,2023-07-12T07:39:00+05:30,call_center,,Central Market,"Electric wire has fallen on the road near Central Market, children are playing close by!"
+C00441,2023-07-12T17:55:00+05:30,app,M000408,Court Road,Bill is double this month although I used the same. Consumer M000408.
+C00442,2023-07-13T01:48:00+05:30,app,M000133,College Road,Meter display is blank at M000133.
+C00443,2023-07-16T22:43:00+05:30,call_center,M000003,Lake View Layout,"fuse keeps tripping at my place, Lake View Layout. no power inside only"
+C00444,2023-07-17T00:24:00+05:30,call_center,M000502,Church Street,Meter display is blank at M000502.
+C00445,2023-07-17T08:36:00+05:30,whatsapp,M000193,Hill View Colony,Meter display is blank at M000193.
+C00446,2023-07-17T09:58:53+05:30,email,,Beach Road,supply failed Beach Road - factory machines stopped
+C00447,2023-07-20T03:03:07+05:30,call_center,M000483,Silk Lane,"bijli nahi hai Silk Lane mein, kab aayegi?"
+C00448,2023-07-20T03:03:35+05:30,call_center,M000456,Silk Lane,no current in Silk Lane pls fix fast
+C00449,2023-07-20T03:04:31+05:30,app,,Silk Lane,No electricity at my house in Silk Lane for the past 9 minutes.
+C00450,2023-07-20T03:08:26+05:30,call_center,M000480,Granite Yard,"Power cut at Grainte Yard, the whole street is affected."
+C00451,2023-07-20T03:12:00+05:30,app,,School Street,There is no power supply in School Street since 15 minutes. Please restore it.
+C00452,2023-07-20T03:12:25+05:30,call_center,M000470,Granite Yard,"Power cut at Granite Yard, the whole street is affected."
+C00453,2023-07-20T03:14:08+05:30,call_center,M000467,Granite Yard,powr gone again at Granite Yard!!
+C00454,2023-07-20T03:26:12+05:30,call_center,,Silk Lane,powr gone again at Silk Lane!!
+C00455,2023-07-20T03:26:22+05:30,whatsapp,,Silk Lane,porw gone again at Silk Lane!!
+C00456,2023-07-20T03:27:11+05:30,app,M000471,Silk Lane,"Silk Lane alli current illa, yaavaga baruttade?"
+C00457,2023-07-20T14:50:00+05:30,call_center,M000071,Bus Stand Circle,Meter display is blank at M000071.
+C00458,2023-07-20T19:30:00+05:30,whatsapp,M000144,Hospital Road,Lights keep flickering and voltage is very low at Hospital Road since evening.
+C00459,2023-07-22T09:24:00+05:30,app,M000521,Beach Road,Transformer near Beach Road is sparking and smoking.
+C00460,2023-07-22T14:00:25+05:30,app,M000241,Mill Road,no current in Mill Road pls fix fast
+C00461,2023-07-22T14:03:44+05:30,whatsapp,,Canal Bank Road,"bijli nahi hai Canal Bank Road meni, kab aayegi?"
+C00462,2023-07-22T14:05:10+05:30,whatsapp,,Canal Bank Road,"Canal Bank Road alli current illa, yaavaga baruttade?"
+C00463,2023-07-22T14:06:09+05:30,app,,Garden Street,no current in Garden Street pls fix fast
+C00464,2023-07-22T14:07:13+05:30,app,,Garden Street,Is there a shutdown at Garden Street? everything is off
+C00465,2023-07-22T14:09:34+05:30,app,,Canal Bank Road,Power cut? Canal Bank Road dark for 10 mins now
+C00466,2023-07-22T14:18:53+05:30,call_center,M000243,Canal Bank Road,"bijli nahi hai Canal Bank Road mein, kab aayegi?"
+C00467,2023-07-22T14:26:50+05:30,call_center,,Canal Bank Road,"Canal Bank Road alli current illa, yaavaga baruttade?"
+C00468,2023-07-22T14:35:09+05:30,app,M000208,Canal Bank Road,"Canal Bank Road alli current illa, yaavaga baruttade?"
+C00469,2023-07-22T14:40:28+05:30,app,,Canal Bank Road,"bijli nahi hai Canal Bank Road mein, kab aayegi?"
+C00470,2023-07-22T17:02:54+05:30,call_center,M000031,Market Yard,no current in Market Yard pls fix fast
+C00471,2023-07-22T17:05:46+05:30,call_center,,Market Yard,"light went off, Market Yard. whole colony dark"
+C00472,2023-07-22T17:09:30+05:30,whatsapp,M000002,Market Yard,"Market Yard alli current illa, yaavaga baruttade?"
+C00473,2023-07-22T17:16:04+05:30,app,M000011,Temple Road,supply failed Temple Road - factory machines stopped
+C00474,2023-07-22T17:24:04+05:30,app,,Market Yard,"Power cut at Market Yard, the whole street is affected."
+C00475,2023-07-22T17:25:24+05:30,whatsapp,,Market Yard,Is there a shutdown at Market Yard? everything is off
+C00476,2023-07-22T18:13:40+05:30,email,M000034,Temple Road,Is there a shutdown at Temple Road? everything is off
+C00477,2023-07-22T18:16:37+05:30,call_center,M000001,Temple Road,There is no power supply in Temple Road since 79 minutes. Please restore it.
+C00478,2023-07-22T18:38:52+05:30,app,,Lake View Layout,No electricity at my house in Lake View Layout for the past 107 minutes.
+C00479,2023-07-22T20:10:00+05:30,app,M000437,Quarry Road,Lights keep flickering and voltage is very low at Quarry Road since evening.
+C00480,2023-07-23T05:37:00+05:30,whatsapp,M000480,School Street,Bill is double this month although I used the same. Consumer M000480.
+C00481,2023-07-23T21:43:00+05:30,whatsapp,,Orchard Lane,"fuse keeps tripping at my place, Orchard Lane. no power inside only"
+C00482,2023-07-26T00:55:00+05:30,call_center,M000435,Quarry Road,Thank you for restoring the power.
+C00483,2023-07-26T13:18:00+05:30,email,,Fort Street,"Voltage fluctuation at Fort Street, my fridge compressor is cutting off."
+C00484,2023-07-26T16:39:00+05:30,call_center,,Sunrise Layout,My house has no power but my neighbours have supply. Meter number unknown.
+C00485,2023-07-27T07:22:00+05:30,whatsapp,M000249,Canal Bank Road,"Supply isb ack now, thanks."
+C00486,2023-07-27T13:42:00+05:30,whatsapp,M000274,Sunrise Layout,My house has no power but my neighbours have supply. Meter number M000274.
+C00487,2023-07-28T11:45:00+05:30,whatsapp,M000558,Lakeshore Drive,What is the procedure to change the name on my bill?
+C00488,2023-07-28T14:41:00+05:30,call_center,M000140,Harbour Road,"Only my connection is off at Harbour Road, rest of the street is fine. Consumer M000140."
+C00489,2023-07-30T09:04:00+05:30,email,M000215,Mill Road,My house has no power but my neighbours have supply. Meter number M000215.
+C00490,2023-07-30T12:49:00+05:30,call_center,M000476,Silk Lane,"Supply is back now, thanks."
+C00491,2023-07-30T18:07:00+05:30,call_center,M000164,Hill View Colony,Lights keep flickering and voltage is very low at Hill View Colony since evening.
+C00492,2023-07-31T04:01:00+05:30,call_center,M000555,Cooperative Colony,I paid last month but it shows pending. M000555
+C00493,2023-08-01T14:08:00+05:30,whatsapp,M000445,Highway Service Road,"Only my connection is off at Highway Service Road, rest of the street is fine. Consumer M000445."
+C00494,2023-08-01T18:02:00+05:30,whatsapp,M000445,Highway Service Road,"Complaint again  -only my connection is off at highway service road, rest of the street is fine. consumer m000445."
+C00495,2023-08-02T04:43:00+05:30,email,M000600,Cooperative Colony,I paid last month but it shows pending. M000600
+C00496,2023-08-02T08:08:00+05:30,app,,Market Yard,"Electric wire has fallen on the road near Market Yard, children are playing close by!"
+C00497,2023-08-02T11:35:00+05:30,whatsapp,,Airport Road,low voltage in Airport Road every night after 8 pm
+C00498,2023-08-05T21:58:00+05:30,app,M000230,Mill Road,"Voltage fluctuation at Mill Road, my fridge compressor is cutting off."
+C00499,2023-08-06T01:19:00+05:30,whatsapp,M000544,Mosque Road,"fuse keeps tripping at my place, Mosque Road. no power inside only"
+C00500,2023-08-06T04:21:00+05:30,app,M000121,College Road,Transformer near College Road is sparking and smoking.
+C00501,2023-08-06T09:03:24+05:30,whatsapp,,Fish Market Lane,"Fish Market Lane alli current illa, yaavaga baruttade?"
+C00502,2023-08-06T09:05:42+05:30,app,,Hill View Colony,Power cut? Hill View Colony dark for 12 mins now
+C00503,2023-08-06T09:06:57+05:30,call_center,,Hill View Colony,powr gone again at Hill View Colony!!
+C00504,2023-08-06T09:14:53+05:30,call_center,M000181,Fish Market Lane,Complaint: supply interrupted at Fish Market Lane. Neighbours also have no power.
+C00505,2023-08-06T09:21:20+05:30,email,,Hill View Colony,There is no power supply in Hill View Colony since 29 minutes. Please restore it.
+C00506,2023-08-06T09:22:21+05:30,whatsapp,,Hill View Colony,"Power cut at Hill View Colony, the whole street is affected."
+C00507,2023-08-06T09:34:47+05:30,app,M000156,Fish Market Lane,no current in Fish Market Lane pls fix fast
+C00508,2023-08-06T09:34:48+05:30,whatsapp,,Airport Road,Is there a shutdown at Airport Road? everything is off
+C00509,2023-08-06T09:37:18+05:30,whatsapp,,Hill View Colony,"bijli nahi hai Hill View Colony mein, kab aayegi?"
+C00510,2023-08-06T09:38:36+05:30,call_center,,Airport Road,"light went off, Airport Road. whole colony dark"
+C00511,2023-08-06T09:55:17+05:30,app,,Hill View Colony,Complaint: supply interrupted at Hill View Colony. Neighbours also have no power.
+C00512,2023-08-06T11:18:47+05:30,app,M000156,Fish Market Lane,Complaint again - no current in fish market lane pls fix fast
+C00513,2023-08-07T21:00:47+05:30,app,M000119,Hospital Road,supply failed Hospital Road - factory machines stopped
+C00514,2023-08-07T21:02:08+05:30,call_center,M000139,Hospital Road,Transformer near Hospital Road is sparking and smoking.
+C00515,2023-08-07T21:07:35+05:30,call_center,,College Road,There is no power supply in College Road since 9 minutes. Please restore it.
+C00516,2023-08-07T21:07:50+05:30,call_center,,Harbour Road,"light went off, Harbour Road. whole colony dark"
+C00517,2023-08-07T21:10:06+05:30,whatsapp,M000137,College Road,powr gone again at College Road!!
+C00518,2023-08-07T21:18:34+05:30,call_center,M000119,College Road,Is there a shutdown at College Road? everything is off
+C00519,2023-08-07T21:20:09+05:30,app,,Hospital Road,Is there a shutdown at Hospital Road? everything is off
+C00520,2023-08-07T21:26:26+05:30,app,M000148,Harbour Road,No electricity at my house in Harbour Road for the past 28 minutes.
+C00521,2023-08-07T21:27:52+05:30,app,M000135,College Road,"bijli nahi hai College Road mein, kab aayegi?"
+C00522,2023-08-07T21:32:50+05:30,call_center,,Hospital Road,No electricity at my house in Hospital Road for the past 35 minutes.
+C00523,2023-08-07T21:44:37+05:30,whatsapp,M000118,College Road,supply failed College Road - factory machines stopped
+C00524,2023-08-07T21:56:34+05:30,whatsapp,,Harbour Road,No electricity at my house in Harbour Road for the past 64 minutes.
+C00525,2023-08-07T22:07:48+05:30,whatsapp,M000120,Harbour Road,no current in Harbour Road pls fix fast
+C00526,2023-08-09T02:28:00+05:30,call_center,M000325,Water Works Road,"Only my connection is off at Water Works Road, rest of the street is fine. Consumer M000325."
+C00527,2023-08-10T04:32:00+05:30,app,M000302,Orchard Lane,"Only my connection is off at Orchard Lane, rest of the street is fine. Consumer M000302."
+C00528,2023-08-12T12:25:00+05:30,email,M000596,Cooperative Colony,low voltage in Cooperative Cloony every night after 8 pm
+C00529,2023-08-12T12:48:00+05:30,email,M000596,Cooperative Colony,Complaint again - low voltage in cooperative colony every night after 8 pm
+C00530,2023-08-13T04:02:16+05:30,call_center,,Silk Lane,no current in Silk Lane pls fix fast
+C00531,2023-08-13T04:04:11+05:30,call_center,M000491,Granite Yard,powr gone again at Granite Yard!!
+C00532,2023-08-13T04:09:58+05:30,whatsapp,,Silk Lane,No electricity at my house in Silk Lane for the past 12 minutes.
+C00533,2023-08-13T04:11:30+05:30,call_center,M000489,School Street,supply failed School Street - factory machines stopped
+C00534,2023-08-13T04:12:17+05:30,app,,School Street,"Power cut at School Street, the whole street is affected."
+C00535,2023-08-13T04:12:20+05:30,call_center,M000499,Silk Lane,Transformer near Silk Lane is sparking and smoking.
+C00536,2023-08-13T04:13:44+05:30,call_center,M000455,Silk Lane,powr gone again at Silk Lane!!
+C00537,2023-08-13T04:14:39+05:30,call_center,,Granite Yard,"Granite Yard alli current illa, yaavaga baruttade?"
+C00538,2023-08-13T04:21:52+05:30,whatsapp,,School Street,supply failed School Street - factoyr machines stopped
+C00539,2023-08-13T04:28:42+05:30,call_center,,Granite Yard,There is no power supply in Granite Yard since 32 minutes. Please restore it.
+C00540,2023-08-13T04:38:31+05:30,call_center,M000470,Granite Yard,powr gone again at Granite Yard!!
+C00541,2023-08-13T04:42:24+05:30,email,M000453,Silk Lane,"bijli nahi hai Silk Lane mein, kab aayegi?"
+C00542,2023-08-13T04:45:44+05:30,call_center,,Granite Yard,"Power cut at Granite Yard, the whole street is affected."
+C00543,2023-08-13T04:52:05+05:30,whatsapp,,School Street,Complaint: supply interrputed at School Street. Neighbours also have no power.
+C00544,2023-08-13T04:55:49+05:30,call_center,,School Street,"light went off, School Street. whole colony dark"
+C00545,2023-08-13T04:56:21+05:30,whatsapp,M000464,School Street,No electricity at my house in School Street for the past 65 minutes.
+C00546,2023-08-13T05:01:24+05:30,app,M000039,Temple Road,No electricity at my house in Temple Road for the past 2 minutes.
+C00547,2023-08-13T05:02:14+05:30,app,M000033,Lake View Layout,"Lake View Layout alli current illa, yaavaga baruttade?"
+C00548,2023-08-13T05:02:18+05:30,call_center,,Temple Road,powr gone again at Temple Road!!
+C00549,2023-08-13T05:03:20+05:30,app,M000005,Lake View Layout,supply failed Lake View Layout - factory machines stopped
+C00550,2023-08-13T05:05:42+05:30,call_center,,Temple Road,"Power cut at Temple Road, the whole street is affected."
+C00551,2023-08-13T05:07:49+05:30,email,M000043,Temple Road,powr gone again at Temple Road!!
+C00552,2023-08-13T05:19:27+05:30,whatsapp,M000048,Market Yard,Power cut? Market Yard dark for 22 mins now
+C00553,2023-08-13T05:24:02+05:30,app,M000047,Market Yard,No electricity at my house in Market Yard for the past 26 minutes.
+C00554,2023-08-13T05:28:45+05:30,whatsapp,M000003,Lake View Layout,supply failed Lake View Layout-  factory machines stopped
+C00555,2023-08-13T05:33:55+05:30,whatsapp,M000038,Temple Road,Is there a shutdown at Temple Road? everything is off
+C00556,2023-08-13T06:14:16+05:30,call_center,M000010,Lake View Layout,Is there a shutdown at Lake View Layout? everything is off
+C00557,2023-08-13T06:17:31+05:30,call_center,,Market Yard,Power cut? Market Yard dark for 82 mins now
+C00558,2023-08-13T15:57:00+05:30,call_center,M000493,School Street,I paid last month but it shows pending. M000493
+C00559,2023-08-13T16:32:00+05:30,app,M000017,Market Yard,complaint
+C00560,2023-08-13T22:57:00+05:30,call_center,M000351,Central Market,"Sparks coming from the junction box at Central Market, burning smell."
+C00561,2023-08-14T23:40:00+05:30,whatsapp,,Tech Park Road,"Electric wire has fallen on the road near Tech Park Road, children are playing close by!"
+C00562,2023-08-15T18:18:00+05:30,whatsapp,M000563,Cooperative Colony,"My meter M000563 is running very fast, units are going up quickly."
+C00563,2023-08-16T09:32:00+05:30,call_center,M000034,Temple Road,Meter display is blank at M000034.
+C00564,2023-08-17T15:17:00+05:30,call_center,M000350,Orchard Lane,I paid last month but it shows pending. M000350
+C00565,2023-08-17T16:39:00+05:30,whatsapp,M000233,Canal Bank Road,What is the procedure to change the name on my bill?
+C00566,2023-08-20T13:08:00+05:30,call_center,,Harbour Road,Thank you for restoring the power.
+C00567,2023-08-21T06:18:00+05:30,app,M000045,Temple Road,My house has no power but my neighbours have supply. Meter number M000045.
+C00568,2023-08-25T02:47:00+05:30,whatsapp,M000386,Stadium Road,"fuse keeps tripping at my place, Stadium Road. no power inside only"
+C00569,2023-08-25T13:11:00+05:30,app,M000367,Palm Grove Colony,I paid last month but it shows pending. M000367
+C00570,2023-08-28T01:43:00+05:30,app,M000514,Mosque Road,Transformer near Mosque Road is sparking and smoking.
+C00571,2023-08-28T03:43:00+05:30,app,M000594,Tech Park Road,"Wrong bill received for M000594, please check the reading."
+C00572,2023-08-28T20:20:00+05:30,call_center,M000520,Beach Road,My house has no power but my neighbours have supply. Meter number M000520.
+C00573,2023-08-30T08:04:55+05:30,call_center,M000013,Temple Road,"bijli nahi hai Temple Road mein, kab aayegi?"
+C00574,2023-08-30T08:10:53+05:30,call_center,,Market Yard,supply failed Market Yard - factory machines stopped
+C00575,2023-08-30T08:15:27+05:30,app,M000032,Temple Road,Is there a shutdown at Temple Road? everything is off
+C00576,2023-08-30T08:15:29+05:30,call_center,M000004,Lake View Layout,Power cut? Lake View Layout dark for 16 mins now
+C00577,2023-08-30T08:20:49+05:30,app,M000037,Lake View Layout,Power cut? Lake View Layout dark for 25 mins now
+C00578,2023-08-30T08:22:09+05:30,call_center,M000012,Temple Road,"bijli nahi hai Temple Road mein, kab aayegi?"
+C00579,2023-08-30T08:25:03+05:30,app,M000040,Temple Road,"light went off, Temple Road. whole colony dark"
+C00580,2023-08-30T08:33:00+05:30,call_center,,Orchard Lane,Thank you for restoring the power.
+C00581,2023-08-30T08:42:22+05:30,whatsapp,M000018,Temple Road,Power cut? Temple Road dark for 48 mins now
+C00582,2023-08-30T08:56:33+05:30,call_center,M000029,Temple Road,Complaint: supply interrupted at Temple Road. Neighbours also have no power.
+C00583,2023-08-30T09:04:01+05:30,call_center,M000012,Market Yard,Complaint: supply interrupted at Market Yard. Neighbours also have no power.
+C00584,2023-08-30T09:31:01+05:30,whatsapp,M000046,Lake View Layout,"light went off, Lake View Layout. whole colony dark"
+C00585,2023-08-30T11:55:27+05:30,app,M000032,Temple Road,Complaint again - is there a shutdown at temple road? everything is off
+C00586,2023-08-31T21:33:00+05:30,app,M000352,Stadium Road,My house has no power but my neighbours have supply. Meter number M000352.
+C00587,2023-09-01T16:05:00+05:30,call_center,,Silk Lane,meter box at Silk Lane is open and wires are visible
+C00588,2023-09-02T18:05:00+05:30,call_center,M000275,Fort Street,meter box at Fort Street is open and wires are visible
+C00589,2023-09-04T21:10:00+05:30,whatsapp,M000359,Stadium Road,Lights keep flickering and voltage is very low at Stadium Road since evening.
+C00590,2023-09-07T19:33:00+05:30,app,M000365,Central Market,"Electric wire has fallen on the road near Central Market, children are playing close by!"
+C00591,2023-09-10T05:18:00+05:30,app,M000245,Mill Road,"fuse keeps tripping at my place, Mill Road. no power inside only"
+C00592,2023-09-11T13:04:00+05:30,call_center,M000028,Lake View Layout,My house has no power but my neighbours have supply. Meter number M000028.
+C00593,2023-09-11T16:02:00+05:30,call_center,M000028,Lake View Layout,Complaint again - my house has no power but my neighbours have supply. meter number m000028.
+C00594,2023-09-11T16:53:00+05:30,whatsapp,M000106,Hospital Road,What is the procedure to change the name on my bill?
+C00595,2023-09-14T06:02:09+05:30,email,M000433,Court Road,"bijli nahi hai Court Road mein, kab aayegi?"
+C00596,2023-09-14T06:03:40+05:30,app,M000435,Court Road,Powre cut? Court Road dark for 4 mins now
+C00597,2023-09-14T06:04:38+05:30,whatsapp,M000417,Court Road,Complaint: supply interrupted at Court Road. Neighbours also have no power.
+C00598,2023-09-14T06:05:31+05:30,app,M000424,Quarry Road,supply failed Quarry Road - factory machines stopped
+C00599,2023-09-14T06:06:28+05:30,call_center,,Court Road,There is no power supply in Court Road since 9 minutes. Please restore it.
+C00600,2023-09-14T06:09:02+05:30,app,,Quarry Road,"light went off, Quarry Road. whole colony dark"
+C00601,2023-09-14T06:09:52+05:30,call_center,M000411,Court Road,No electricity at my house in Court Road for the past 18 minutes.
+C00602,2023-09-14T06:10:44+05:30,whatsapp,,Court Road,Complaint: supply interrupted at Court Road. Neighbours also have no power.
+C00603,2023-09-14T06:10:59+05:30,app,M000419,Highway Service Road,no current in Highway Service Road pls fix fast
+C00604,2023-09-14T06:20:22+05:30,call_center,,Highway Service Road,No electricity at my house in Highway Service Road for the past 28 minutes.
+C00605,2023-09-14T06:21:31+05:30,whatsapp,,Highway Service Road,Power cut? Highway Service Road dark for 29 mins now
+C00606,2023-09-14T06:22:01+05:30,call_center,,Quarry Road,Is there a shutdown at Quarry Road? everything is off
+C00607,2023-09-14T06:29:38+05:30,call_center,M000427,Court Road,"Court Road alli current illa, yaavaga baruttade?"
+C00608,2023-09-14T06:31:06+05:30,whatsapp,M000413,Highway Service Road,supply failed Highway Service Road - factory machines stopped
+C00609,2023-09-14T06:36:38+05:30,app,M000428,Quarry Road,Power cut? Quarry Road dark for 44 mins now
+C00610,2023-09-15T08:25:00+05:30,call_center,,Canal Bank Road,Bill is double this month although I used the same. Consumer unknown.
+C00611,2023-09-17T19:01:23+05:30,app,,Fish Market Lane,No electricity at my house in Fish Market Lane fro the past 6 minutes.
+C00612,2023-09-17T19:01:43+05:30,whatsapp,,Airport Road,Is there a shutdown at Airport Road? everything is off
+C00613,2023-09-17T19:01:58+05:30,call_center,M000162,Airport Road,Complaint: supply interrupted at Airport Road. Neighbours also have no power.
+C00614,2023-09-17T19:09:01+05:30,call_center,M000194,Fish Market Lane,Complaint: supply interrupted at Fish Market Lane. Neighbours also have no power.
+C00615,2023-09-17T19:13:07+05:30,call_center,,Airport Road,Complaint: supply interrupted at Airport Road. Neighbours also have no power.
+C00616,2023-09-17T19:20:08+05:30,whatsapp,M000153,Airport Road,supply failed Airport Road - factory machines stopped
+C00617,2023-09-17T19:21:22+05:30,whatsapp,M000151,Airport Road,No electricity at my house i nAirport Road for the past 24 minutes.
+C00618,2023-09-17T19:29:11+05:30,app,,Hill View Colony,No electricity at my house in Hill View Colony for the past 34 minutes.
+C00619,2023-09-17T19:29:21+05:30,app,M000168,Fish Market Lane,"Fish Market Lane alli current illa, yaavaga brauttade?"
+C00620,2023-09-17T19:37:22+05:30,app,M000156,Hill View Colony,"Hill View Colony alli current illa, yaavaga baruttade?"
+C00621,2023-09-17T19:41:59+05:30,whatsapp,M000178,Hill View Colony,pwor gone again at Hill View Colony!!
+C00622,2023-09-17T20:11:12+05:30,call_center,M000193,Fish Market Lane,Is there a shutdown at Fish Market Lane? everything is off
+C00623,2023-09-17T21:09:39+05:30,app,,Hill View Colony,Is there a shutdown at Hill View Colony? everything is off
+C00624,2023-09-17T22:11:00+05:30,call_center,M000360,Stadium Road,Thank you for restoring the power.
+C00625,2023-09-18T10:20:00+05:30,whatsapp,M000270,Fort Street,low voltage in Fort Street every night after 8 pm
+C00626,2023-09-18T23:02:00+05:30,call_center,M000411,Quarry Road,"Electric wire has fallen on the road near Quarry Road, children are playing close by!"
+C00627,2023-09-20T04:03:00+05:30,app,M000016,Lake View Layout,Pole is leaning dangerously after the rain at Lake View Layout.
+C00628,2023-09-22T01:59:00+05:30,app,,Cross Road 4th Main,"Sparks coming from the junction box at Cross Road 4th Main, burning smell."
+C00629,2023-09-22T07:24:00+05:30,call_center,M000231,Mill Road,"Supply is back now, thanks."
+C00630,2023-09-25T06:04:11+05:30,call_center,M000069,Railway Colony,powr gone again at Railway Colony!!
+C00631,2023-09-25T06:04:54+05:30,app,M000061,Railway Colony,"Power cut at Railway Colony, the whole street isa ffected."
+C00632,2023-09-25T06:05:37+05:30,call_center,M000056,Bus Stand Circle,"bijli nahi hai Bus Stand Circle mein, kab aayegi?"
+C00633,2023-09-25T06:06:03+05:30,call_center,M000073,Industrial Estate Phase 1,supply failed Industrial Estate Phase 1 - factory machines stopped
+C00634,2023-09-25T06:06:54+05:30,call_center,,Railway Colony,Is there a shutdown at Railway Colony? everything is off
+C00635,2023-09-25T06:07:07+05:30,whatsapp,M000052,Bus Stand Circle,"Power cut at Bus Stand Circle, the whole street is affected."
+C00636,2023-09-25T06:07:38+05:30,call_center,M000065,Railway Colony,There is no power supply in Railway Colony since 12 minutes. Please restore it.
+C00637,2023-09-25T06:10:33+05:30,call_center,M000090,Industrial Estate Phase 1,Transformer near Industrial Estate Phase 1 is sparking and smoking.
+C00638,2023-09-25T06:11:21+05:30,whatsapp,M000086,Industrial Estate Phase 1,powr gone again at Industrial Estate Phase 1!!
+C00639,2023-09-25T06:14:19+05:30,app,M000054,Bus Stand Circle,no current in Bus Stand Circle pls fix fast
+C00640,2023-09-25T06:16:02+05:30,app,M000078,Bus Stand Circle,"Power cu tat Bus Stand Circle, the whole street is affected."
+C00641,2023-09-25T06:17:31+05:30,whatsapp,M000097,Bus Stand Circle,no current in Bus Stand Circle pls fix fast
+C00642,2023-09-25T06:19:00+05:30,email,M000062,Industrial Estate Phase 1,There is no power supply in Industrial Estate Phase 1 since 28 minutes. Please restore it.
+C00643,2023-09-25T06:19:12+05:30,call_center,M000056,Bus Stand Circle,powr gone again at Bus Stand Circle!!
+C00644,2023-09-25T06:21:28+05:30,email,,Industrial Estate Phase 1,"bijli nahi hai Industrial Estate Phase 1 mein, kab aayegi?"
+C00645,2023-09-25T06:23:37+05:30,app,,Bus Stand Circle,supply failed Bus Stand Circle - factory machines stopped
+C00646,2023-09-25T06:25:22+05:30,app,,Railway Colony,"bijli nahi hai Railway Colony mein, kab aayegi?"
+C00647,2023-09-25T06:25:48+05:30,call_center,,Bus Stand Circle,Power cut? Bus Stand Circle dark for 31 mins now
+C00648,2023-09-25T06:43:12+05:30,call_center,,Railway Colony,powr gone again at Railway Colony!!
+C00649,2023-09-25T06:56:19+05:30,whatsapp,,Bus Stand Circle,supply failed Bus Stand Circle - factory machines stopped
+C00650,2023-09-25T19:39:00+05:30,whatsapp,M000046,Temple Road,My house has no power but my neighboursh ave supply. Meter number M000046.
+C00651,2023-09-26T07:00:00+05:30,whatsapp,M000160,Fish Market Lane,"Voltage fluctuation at Fish Market Lane, my fridge compressor is cutting off."
+C00652,2023-09-29T12:41:00+05:30,whatsapp,M000032,Market Yard,Meter display is blank at M000032.
+C00653,2023-09-29T13:20:00+05:30,app,M000095,Industrial Estate Phase 1,"Supply is back now, thanks."
+C00654,2023-09-30T14:08:00+05:30,call_center,M000538,Mosque Road,My house has no power but my neighbours have supply. Mteer number M000538.
+C00655,2023-10-01T06:31:37+05:30,whatsapp,,Fish Market Lane,supply failed Fish Market Lane - factory machines stopped
+C00656,2023-10-01T07:37:00+05:30,whatsapp,M000217,Mill Road,Transformer near Mill Road is sparking and smoking.
+C00657,2023-10-02T07:24:00+05:30,call_center,M000414,Highway Service Road,"Only my connection is off at Highway Service Road, rest of the street is fine. Consumer M000414."
+C00658,2023-10-02T09:44:00+05:30,app,M000522,Mosque Road,"Wrong bill received for M000522, please check the reading."
+C00659,2023-10-02T10:32:00+05:30,call_center,,Granite Yard,meter box at Granite Yard is open and wires are visible
+C00660,2023-10-03T01:49:00+05:30,whatsapp,,Fort Street,Lights keep flickering and voltage is very low at Fort Street since evening.
+C00661,2023-10-03T08:44:00+05:30,call_center,M000110,Harbour Road,"Sparks coming from the junction box at Harbour Road, burning smell."
+C00662,2023-10-03T13:53:00+05:30,whatsapp,,Market Yard,Lights keep flickering and voltage is very low at Market Yard since evening.
+C00663,2023-10-05T09:22:00+05:30,app,M000600,Tech Park Road,"Voltage fluctuation at Tech Park Road, my fridge compressor is cutting off."
+C00664,2023-10-06T12:01:56+05:30,whatsapp,M000017,Market Yard,powr gone again at Market Yard!!
+C00665,2023-10-06T12:03:10+05:30,whatsapp,M000007,Temple Road,Complaint: supply interrupted at Temple Road. Neighbours also have no power.
+C00666,2023-10-06T12:05:15+05:30,call_center,,Lake View Layout,powr gone again at Lake View Layout!!
+C00667,2023-10-06T12:08:02+05:30,call_center,,Lake View Layout,Power cut? Lake View Layoutd ark for 15 mins now
+C00668,2023-10-06T12:09:34+05:30,call_center,M000035,Temple Road,"Temple Road alli current illa, yaavaga baruttade?"
+C00669,2023-10-06T12:11:22+05:30,call_center,,Lake View Layout,"light went off, Lake View Layout. whole colony dark"
+C00670,2023-10-06T12:11:57+05:30,whatsapp,,Temple Road,Power cut? Temple Road dark for 19 mins now
+C00671,2023-10-06T12:17:09+05:30,call_center,M000009,Market Yard,powr gone again at Market Yard!!
+C00672,2023-10-06T12:19:18+05:30,app,M000039,Market Yard,"bijli nahi hai Market Yard mein, kab aayegi?"
+C00673,2023-10-06T12:22:39+05:30,whatsapp,M000020,Market Yard,"bijli nahi hai Market Yard mein, kab aayegi?"
+C00674,2023-10-06T12:23:16+05:30,call_center,,Market Yard,supply failed Market Yard - factory machines stopped
+C00675,2023-10-06T12:24:45+05:30,call_center,M000032,Market Yard,powr gone again at Market Yard!!
+C00676,2023-10-06T12:25:26+05:30,call_center,,Lake View Layout,supply failed Lake View Layout - factory machines stopped
+C00677,2023-10-06T12:26:28+05:30,app,,Temple Road,"light went off, Temple Road. whole colony dark"
+C00678,2023-10-06T12:26:48+05:30,call_center,M000011,Lake View Layout,no current in Lake View Layout pls fix fast
+C00679,2023-10-06T12:27:27+05:30,call_center,M000032,Lake View Layout,no current in Lake View Layout pls fix fast
+C00680,2023-10-06T12:31:19+05:30,whatsapp,,Lake View Layout,"Power cut at Lake View Layout, the whole street is affected."
+C00681,2023-10-06T12:33:52+05:30,call_center,M000019,Temple Road,"Power cut at Temple Road, the whole street is affected."
+C00682,2023-10-06T12:36:00+05:30,call_center,M000043,Market Yard,"light went off, Market Yard. whole colony dark"
+C00683,2023-10-06T12:36:56+05:30,whatsapp,M000047,Temple Road,"Power cut at Temple Road, the whole street is affected."
+C00684,2023-10-06T12:41:38+05:30,app,M000019,Lake View Layout,Is there a shutdown at Lake View Layout? everything is off
+C00685,2023-10-06T12:42:33+05:30,email,M000041,Temple Road,powr gone again at Temple Road!!
+C00686,2023-10-06T12:49:33+05:30,app,,Temple Road,"Power cut at Temple Road, the whole street is affected."
+C00687,2023-10-06T12:50:05+05:30,call_center,M000042,Temple Road,no current in Temple Road pls fix fast
+C00688,2023-10-06T12:54:34+05:30,call_center,M000029,Market Yard,There is no power supply in Market Yard since 62 minutes. Please restore it.
+C00689,2023-10-06T13:04:01+05:30,app,,Temple Road,Complaint: supply interrupted at Temple Road. Neighbours also have no power.
+C00690,2023-10-06T13:24:45+05:30,whatsapp,,Lake View Layout,Complaint: supply interrupted at Lake View Layout. Neighbours also have no power.
+C00691,2023-10-06T13:28:34+05:30,call_center,M000025,Temple Road,"Temple Road alli current illa, yaavaga baruttade?"
+C00692,2023-10-06T13:39:52+05:30,call_center,M000019,Temple Road,"Complaint again - power cut at temple road, the whole street is affected."
+C00693,2023-10-06T14:47:18+05:30,app,M000039,Market Yard,"Complaint again - bijli nahi hai market yard mein, kab aayegi?"
+C00694,2023-10-06T15:14:45+05:30,call_center,M000032,Market Yard,Complaint again - powr gone again at market yard!!
+C00695,2023-10-06T15:20:34+05:30,call_center,M000029,Market Yard,Complaint again - there is no power supply in market yard since 62 minutes. please restore it.
+C00696,2023-10-06T15:56:48+05:30,call_center,M000011,Lake View Layout,Complaint again - no current in lake view layout pls fix fast
+C00697,2023-10-07T10:01:28+05:30,call_center,,Palm Grove Colony,supply failed Palm Grove Colony - factory machines stopped
+C00698,2023-10-07T10:04:41+05:30,whatsapp,,Stadium Road,There is no power supply in Stadium Road since 8 minutes. Please restore it.
+C00699,2023-10-07T10:06:57+05:30,whatsapp,M000381,Stadium Road,Complaint: supply interrupted at Stadium Road. Neighbours also have no power.
+C00700,2023-10-07T10:11:19+05:30,call_center,,Central Market,Power cut? Central Market dark for 15 mins now
+C00701,2023-10-07T10:12:14+05:30,app,,Stadium Road,"Stadium Road alli current illa, yaavaga baruttade?"
+C00702,2023-10-07T10:16:16+05:30,call_center,,Stadium Road,"Power cut at Stadium Road, the whole street is affected."
+C00703,2023-10-07T10:18:04+05:30,call_center,M000389,Stadium Road,supply failed Stadium Road - factory machines stopped
+C00704,2023-10-07T10:19:08+05:30,app,,Stadium Road,no current in Stadium Road pls fix fast
+C00705,2023-10-07T10:19:54+05:30,call_center,,Palm Grove Colony,"Power cut at Palm Grove Colony, the whole street is affected."
+C00706,2023-10-07T10:21:21+05:30,app,M000384,Central Market,Is there a shutdown at Central Market? everything is off
+C00707,2023-10-07T10:21:40+05:30,app,M000358,Stadium Road,Is there a shutdown at Stadium Road? everything is off
+C00708,2023-10-07T10:24:09+05:30,call_center,,Palm Grove Colony,"Power cut at Palm Grove Colony, the whole street is affected."
+C00709,2023-10-07T10:24:44+05:30,call_center,M000369,Palm Grove Colony,powr gone again at Palm Grove Colony!!
+C00710,2023-10-07T10:29:13+05:30,app,M000354,Central Market,There is no power supply in Central Market since 34 minutes. Please restore it.
+C00711,2023-10-07T10:32:54+05:30,app,M000393,Stadium Road,There is no power supply in Stadium Road since 33 minutes. Please restore it.
+C00712,2023-10-07T10:45:57+05:30,app,,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C00713,2023-10-07T11:04:48+05:30,app,M000395,Central Market,no current in Central Market pls fix fast
+C00714,2023-10-07T14:02:21+05:30,app,M000384,Central Market,Complaint again - is there a shutdown at central market? everything is off
+C00715,2023-10-10T12:17:00+05:30,app,,Granite Yard,How do I apply for a new connection?
+C00716,2023-10-11T09:02:40+05:30,call_center,M000529,Beach Road,"light went off, Beach Road. wohle colony dark"
+C00717,2023-10-11T09:03:06+05:30,call_center,M000514,Church Street,"bijli nahi hai Church Street mein, kab aayegi?"
+C00718,2023-10-11T09:04:07+05:30,call_center,,Beach Road,no current in Beach Road pls fix fast
+C00719,2023-10-11T09:05:02+05:30,app,M000535,Beach Road,There is no power supply in Beach Road since 9 minutes. Please restore it.
+C00720,2023-10-11T09:07:01+05:30,call_center,,Mosque Road,powr gone again at Mosque Road!!
+C00721,2023-10-11T09:10:49+05:30,call_center,M000507,Mosque Road,Power cut? Mosque Road dark for 11 mins now
+C00722,2023-10-11T09:10:58+05:30,call_center,M000526,Mosque Road,"Power cut at Mosque Road, the whole street is affected."
+C00723,2023-10-11T09:12:16+05:30,call_center,,Mosque Road,I sthere a shutdown at Mosque Road? everything is off
+C00724,2023-10-11T09:16:02+05:30,call_center,M000516,Church Street,Is there a shutdown at Church Street? everything is off
+C00725,2023-10-11T09:25:49+05:30,app,M000508,Beach Road,no current in Beach Road pls fix fast
+C00726,2023-10-11T09:26:51+05:30,whatsapp,,Mosque Road,"Power cut at Mosque Road, the whole street is affected."
+C00727,2023-10-11T09:29:10+05:30,call_center,M000509,Beach Road,Complaint: supply interrupted at Becah Road. Neighbours also have no power.
+C00728,2023-10-11T09:38:47+05:30,call_center,,Mosque Road,supply failed Mosque Road - factory machines stopped
+C00729,2023-10-11T09:39:42+05:30,app,M000529,Beach Road,Is there a shutdown at Beach Road? everything iso ff
+C00730,2023-10-11T09:43:41+05:30,app,,Church Street,There is no power supply in Church Street since 52 minutes. Please restore it.
+C00731,2023-10-11T09:45:03+05:30,whatsapp,,Mosque Road,Is there a shutdown at Mosque Road? everything is off
+C00732,2023-10-11T10:09:25+05:30,whatsapp,,Beach Road,No electricity at my house in Beach Road for the past 77 minutes.
+C00733,2023-10-11T10:10:13+05:30,whatsapp,M000509,Beach Road,"light went off, Beach Road. whole colony dark"
+C00734,2023-10-12T03:42:00+05:30,app,M000584,Cooperative Colony,My house has no power but my neighbours have supply. eMter number M000584.
+C00735,2023-10-12T09:17:00+05:30,app,M000169,Airport Road,"Supply is back now, thanks."
+C00736,2023-10-12T10:41:00+05:30,call_center,M000282,Sunrise Layout,My house has no power but my neighbours have supply. Meter number M000282.
+C00737,2023-10-15T06:53:00+05:30,app,,Quarry Road,"My meter unknown is running very fast, units are going up quickly."
+C00738,2023-10-16T05:58:00+05:30,app,M000420,Highway Service Road,Thank you for restoring the power.
+C00739,2023-10-16T06:24:00+05:30,app,M000420,Highway Service Road,Complaint again - thank you for restoring the power.
+C00740,2023-10-16T19:35:00+05:30,call_center,M000314,Water Works Road,"Voltage fluctuation at Water Works Road, my fridge compressor is cutting off."
+C00741,2023-10-17T00:10:00+05:30,call_center,M000047,Market Yard,"My meter M000047 is running very fast, units are going up quickly."
+C00742,2023-10-17T17:00:38+05:30,app,M000153,Fish Market Lane,supply failed Fish Market Lane - factory machines stopped
+C00743,2023-10-17T17:01:51+05:30,app,M000176,Fish Market Lane,no current in Fish Market Lane pls fix fast
+C00744,2023-10-17T17:03:50+05:30,whatsapp,,Fish Market Lane,supply failed Fish Market Lane - factory machines stopped
+C00745,2023-10-17T17:04:51+05:30,app,,Hill View Colony,No electricity at my house in Hill View Colony for the past 11 minutes.
+C00746,2023-10-17T17:04:59+05:30,call_center,M000163,Fish Market Lane,Is there a shutdown at Fish Market Lane? everything is off
+C00747,2023-10-17T17:06:00+05:30,app,M000172,Airport Road,"Power cut at Airport Road, the whole street is affected."
+C00748,2023-10-17T17:06:00+05:30,call_center,M000174,Airport Road,Is there a shutdown at Airport Road? everything is off
+C00749,2023-10-17T17:11:07+05:30,whatsapp,M000173,Airport Road,"Power cut at Airport Road, the whole street is affected."
+C00750,2023-10-17T17:11:59+05:30,app,M000170,Hill View Colony,"light went off, Hill View Colony. whole colony dark"
+C00751,2023-10-17T17:15:44+05:30,app,,Hill View Colony,No electricity at my house in Hill View Colony for the past 17 minutes.
+C00752,2023-10-17T17:18:39+05:30,app,,Fish Market Lane,powr gone again at Fish Market Lane!!
+C00753,2023-10-17T17:20:11+05:30,whatsapp,M000179,Hill View Colony,"Power cut at Hill View Colony, the whole street is affected."
+C00754,2023-10-17T17:22:16+05:30,call_center,M000194,Fish Market Lane,"Power cut at Fish Market Lane, the whole street is affected."
+C00755,2023-10-17T17:41:26+05:30,email,M000192,Hill View Colony,"light went off, Hill View Colony. whole colony dark"
+C00756,2023-10-17T17:42:36+05:30,whatsapp,M000172,Fish Market Lane,"bijli nahi hai Fish Market Lane meni, kab aayegi?"
+C00757,2023-10-17T17:51:32+05:30,call_center,M000171,Hill View Colony,No electricity at my house in Hill View Colony for the past 53 minutes.
+C00758,2023-10-17T18:03:36+05:30,whatsapp,,Hill View Colony,"bijli nahi hai Hill View Colony mein, kab aayegi?"
+C00759,2023-10-17T18:10:12+05:30,app,,Fish Market Lane,supply failed Fish Market Lane - factory machines stopped
+C00760,2023-10-17T18:10:12+05:30,call_center,M000183,Fish Market Lane,There is no power supply in Fish Market Lane since 77 minutes. Please restore it.
+C00761,2023-10-17T18:10:12+05:30,call_center,M000160,Fish Market Lane,no current in Fish Market Lane pls fix fast
+C00762,2023-10-18T01:22:00+05:30,call_center,M000132,Harbour Road,not working
+C00763,2023-10-18T08:38:00+05:30,call_center,,Cooperative Colony,"My meter unknown is running very fast, units are going up quickly."
+C00764,2023-10-18T13:17:00+05:30,app,M000018,Lake View Layout,"Live wire hanging low across the lane at Lake View Layout, please hurry"
+C00765,2023-10-19T09:15:00+05:30,call_center,M000183,Airport Road,How do I apply for a new connection?
+C00766,2023-10-22T12:29:00+05:30,call_center,M000322,Orchard Lane,pls call me
+C00767,2023-10-22T14:51:00+05:30,call_center,M000035,Market Yard,"fuse keeps tripping at my place, Market Yard. no power inside only"
+C00768,2023-10-22T20:22:00+05:30,app,M000478,Granite Yard,"Wrong bill received for M000478, please check the reading."
+C00769,2023-10-22T23:59:00+05:30,app,,Station Road,low voltage in Station Road every night after 8 pm
+C00770,2023-10-23T05:33:00+05:30,app,M000121,Hospital Road,Please help urgent
+C00771,2023-10-23T10:00:05+05:30,whatsapp,,Garden Street,"bijli nahi hai Garden Street mein, kab aayegi?"
+C00772,2023-10-23T10:00:29+05:30,whatsapp,,Mill Road,"bijli nahi hai Mill Road mein, kab aayegi?"
+C00773,2023-10-23T10:00:54+05:30,app,,Garden Street,Power cut? Garden Street drak for 4 mins now
+C00774,2023-10-23T10:02:18+05:30,app,M000243,Mill Road,There is no power supply in Mill Road since 9 minutes. Please restore it.
+C00775,2023-10-23T10:04:26+05:30,app,M000226,Canal Bank Road,"Canal Bank Road alli current illa, yaavaga baruttade?"
+C00776,2023-10-23T10:04:34+05:30,call_center,M000236,Mill Road,"light went off, Mill Road. whole colony dark"
+C00777,2023-10-23T10:06:36+05:30,whatsapp,M000237,Garden Street,Complaint: supply interrupted at Garden Street. Neighbours also have no power.
+C00778,2023-10-23T10:07:36+05:30,whatsapp,,Mill Road,Complaint: supply interrupted at Mill Road. Neighbours also have no power.
+C00779,2023-10-23T10:09:41+05:30,email,M000208,Canal Bank Road,powr gone again at Canal Bank Road!!
+C00780,2023-10-23T10:10:52+05:30,app,M000224,Mill Road,There is no power supply in Mill Road since 19 minutes. Please restore it.
+C00781,2023-10-23T10:14:11+05:30,email,M000217,Canal Bank Road,"light went off, Canal Bank Road. whole colony dark"
+C00782,2023-10-23T10:16:23+05:30,call_center,,Canal Bank Road,Is there a shutdown at Canal Bank Road? everything is off
+C00783,2023-10-23T10:19:46+05:30,whatsapp,M000220,Canal Bank Road,"light went off, Canal Bank Road. whole colony dark"
+C00784,2023-10-23T10:24:25+05:30,call_center,,Mill Road,Complaint: supply interrupted at Mill Road. Neighbours also have no power.
+C00785,2023-10-23T10:25:43+05:30,app,M000228,Garden Street,Is there a shudtown at Garden Street? everything is off
+C00786,2023-10-23T10:27:09+05:30,call_center,M000226,Mill Road,"light went off, Mill Road. whole colony dark"
+C00787,2023-10-23T10:47:35+05:30,app,M000229,Garden Street,"bijli nahi hai Garden Street mein, kab aayegi?"
+C00788,2023-10-23T10:50:06+05:30,app,M000201,Mill Road,Is there a shutdown at Mill Road? everything is off
+C00789,2023-10-24T16:52:00+05:30,whatsapp,,Harbour Road,Please help urgent
+C00790,2023-10-24T21:40:00+05:30,call_center,M000561,Lakeshore Drive,"Only my connection is off at Lakeshore Drive, rest of the street is fine. Consumer M000561."
+C00791,2023-10-24T22:56:00+05:30,app,M000007,Lake View Layout,Bill is double this month although I used the same. Consumer M000007.
+C00792,2023-10-25T00:46:00+05:30,call_center,,Court Road,"Sparks coming from the junction box at Court Road, burning smell."
+C00793,2023-10-25T22:24:00+05:30,call_center,M000386,Palm Grove Colony,My house has no power but my neighbours have supply. Meter number M000386.
+C00794,2023-10-27T01:19:00+05:30,call_center,M000102,Hospital Road,"Only my connection is off at Hospital Road, rest of the street is fine. Consumer M000102."
+C00795,2023-10-27T19:00:00+05:30,app,,Station Road,What is the procedure to change the name on my bill?
+C00796,2023-10-27T22:24:00+05:30,call_center,,Station Road,low voltage in Station Road every night after 8 pm
+C00797,2023-10-28T14:05:00+05:30,whatsapp,,Mosque Road,"Electric wire has fallen on the road near Mosque Road, children are playing close by!"
+C00798,2023-10-30T13:31:00+05:30,call_center,M000524,Beach Road,"Wrong bill received for M000524, please check the reading."
+C00799,2023-10-30T16:55:00+05:30,whatsapp,M000468,Granite Yard,meter box at Granite Yard is open and wires are visible
+C00800,2023-10-30T17:11:00+05:30,app,M000124,Hospital Road,"Supply is back now, thanks."
+C00801,2023-10-31T13:19:00+05:30,whatsapp,M000352,Palm Grove Colony,"Only my connection is off at Palm Grove Colony, rest of the street is fine. Consumer M000352."
+C00802,2023-11-01T09:21:00+05:30,app,M000495,School Street,meter box at School Street is open and wires are visible
+C00803,2023-11-02T07:11:00+05:30,call_center,,Sunrise Layout,What is the procedure to change the name on my bill?
+C00804,2023-11-02T23:58:00+05:30,app,M000545,Mosque Road,"Voltage fluctuation at Mosque Road, my fridge compressor is cutting off."
+C00805,2023-11-03T23:25:00+05:30,email,M000584,Tech Park Road,Transformer near Tech Park Road is sparking and smoking.
+C00806,2023-11-04T03:48:00+05:30,call_center,M000171,Airport Road,Bill is double this month although I used the same. Consumer M000171.
+C00807,2023-11-04T15:46:00+05:30,call_center,M000104,Hospital Road,Lights keep flickering and voltage is very low at Hospital Road since evening.
+C00808,2023-11-04T22:36:00+05:30,app,M000380,Palm Grove Colony,"My emter M000380 is running very fast, units are going up quickly."
+C00809,2023-11-05T07:29:00+05:30,call_center,M000095,Industrial Estate Phase 1,"Voltage fluctuation at Industrial Estate Phase 1, my fridge compresosr is cutting off."
+C00810,2023-11-05T16:44:00+05:30,app,M000242,Garden Street,My house has no power but my neighbours have supply. Meter number M000242.
+C00811,2023-11-06T17:14:00+05:30,call_center,,Mill Road,"Only my connection is off at Mill Road, rest of the street is fine. Consumer unknown."
+C00812,2023-11-06T22:16:00+05:30,app,,Mill Road,meter box at Mill Road is open and wires are visible
+C00813,2023-11-07T04:18:00+05:30,whatsapp,M000532,Mosque Road,My house has no power but my neighbours have supply. Meter number M000532.
+C00814,2023-11-07T18:22:00+05:30,app,M000327,Station Road,"Only my connection is off at Station Road, rest of the street is fine. Consumer M000327."
+C00815,2023-11-08T04:23:00+05:30,call_center,,Mosque Road,Pole is leaning dangerously after the rain at Mosque Road.
+C00816,2023-11-08T16:28:00+05:30,app,M000354,Central Market,My house has no power but my neighbours have supply. Meter number M000354.
+C00817,2023-11-09T02:20:00+05:30,app,,Fish Market Lane,"fuse keeps tripping at my place, Fish Market Lane. no power inside only"
+C00818,2023-11-09T04:27:00+05:30,whatsapp,M000042,Temple Road,Meter display is blank at M000042.
+C00819,2023-11-09T10:06:00+05:30,whatsapp,M000578,Tech Park Road,Lights keep flickering and voltage is very low at Tech Park Road since evening.
+C00820,2023-11-11T01:00:00+05:30,call_center,M000332,Orchard Lane,What is the procedure to change the name on my bill?
+C00821,2023-11-11T18:32:00+05:30,call_center,,Temple Road,low voltage in Temple Road every night after 8 pm
+C00822,2023-11-12T11:01:00+05:30,app,M000275,Fort Street,How do I apply for a newc onnection?
+C00823,2023-11-14T10:46:00+05:30,call_center,,Garden Street,Bill is double this month although I used the same. Consumer unknown.
+C00824,2023-11-15T15:36:00+05:30,call_center,M000055,Railway Colony,My house has no power but my neighbours have supply. Meter number M000055.
+C00825,2023-11-16T04:07:00+05:30,app,,Orchard Lane,not owrking
+C00826,2023-11-17T23:10:00+05:30,app,M000174,Hill View Colony,My house has no power but my neighbours have supply. Meter number M000174.
+C00827,2023-11-18T01:26:00+05:30,app,M000174,Hill View Colony,Complaint again - my house has no power but my neighbours have supply. meter number m000174.
+C00828,2023-11-19T06:05:00+05:30,app,M000477,School Street,How do I apply for a new connection?
+C00829,2023-11-21T17:00:36+05:30,whatsapp,M000529,Mosque Road,no current in Mosque Road pls fix fast
+C00830,2023-11-21T17:03:34+05:30,call_center,M000548,Church Street,"light went off, Church Street. whole colony dark"
+C00831,2023-11-21T17:05:12+05:30,call_center,,Church Street,"Power cut at Church Street, the whole street is affected."
+C00832,2023-11-21T17:05:32+05:30,call_center,,Church Street,Power cut? Church Street dark for 8 mins now
+C00833,2023-11-21T17:07:13+05:30,call_center,,Mosque Road,"bijli nahi hai Mosque Road mein, kab aayegi?"
+C00834,2023-11-21T17:09:50+05:30,call_center,M000550,Beach Road,Is there a shutdown at Beach Road? everything is off
+C00835,2023-11-21T17:15:57+05:30,call_center,M000521,Beach Road,There is no power supply in Baech Road since 23 minutes. Please restore it.
+C00836,2023-11-21T17:18:30+05:30,call_center,M000546,Church Street,Complaint: supply interrupted ta Church Street. Neighbours also have no power.
+C00837,2023-11-21T17:20:08+05:30,app,,Beach Road,No electricity at my house in Beach Road for the past 21 minutes.
+C00838,2023-11-21T17:20:46+05:30,email,M000542,Beach Road,Complaint: supply interrupted at Beach Road. Neighbours also have no power.
+C00839,2023-11-21T17:25:10+05:30,call_center,M000509,Beach Road,no current in Beach Road pls fix fast
+C00840,2023-11-21T17:26:42+05:30,call_center,M000517,Beach Road,No electricity at my house in Beach Road for the past 32 minutes.
+C00841,2023-11-21T17:39:11+05:30,app,M000547,Church Street,There is no power supply in Church Street since 44 minutes. Please restore it.
+C00842,2023-11-21T17:40:36+05:30,app,M000525,Beach Road,"light went off ,Beach Road. whole colony dark"
+C00843,2023-11-21T17:43:20+05:30,call_center,,Church Street,There is no power supply in Church Street since 51 minutes. Please restore it.
+C00844,2023-11-21T17:44:30+05:30,app,,Beach Road,Is there a shutdown at Beach Road? everything is off
+C00845,2023-11-21T17:54:25+05:30,call_center,M000548,Mosque Road,"light went off, Mosque Road. whole colony dark"
+C00846,2023-11-21T18:00:33+05:30,app,M000513,Mosque Road,"Mosque Road alli current illa, yaavaga baruttade?"
+C00847,2023-11-21T19:09:00+05:30,app,M000542,Church Street,complaint
+C00848,2023-11-21T21:45:25+05:30,call_center,M000548,Mosque Road,"Complaint again - light went off, mosque road. whole colony dark"
+C00849,2023-11-22T06:53:00+05:30,call_center,M000531,Mosque Road,My house has no power but my neighbours have supply. Metern umber M000531.
+C00850,2023-11-23T06:19:00+05:30,whatsapp,,Sunrise Layout,meter box at Sunrise Layout is open and wires are visible
+C00851,2023-11-24T07:13:00+05:30,call_center,M000055,Bus Stand Circle,"Live wire hanging low across the lane at Bus Stand Circle, please hurry"
+C00852,2023-11-24T11:48:00+05:30,app,M000538,Church Street,low voltage in Church Street every night after 8 pm
+C00853,2023-11-24T12:44:00+05:30,app,M000538,Church Street,Complaint again - low voltage in church street every night after 8 pm
+C00854,2023-11-24T22:22:00+05:30,call_center,M000107,Hospital Road,meter box at Hospital Road is open and wires are visible
+C00855,2023-11-24T23:08:00+05:30,call_center,M000107,Hospital Road,Complaint again - meter box at hospital road is open and wires are visible
+C00856,2023-11-27T20:49:00+05:30,call_center,,Industrial Estate Phase 1,low voltage in Industrial Estate Phase 1 every night after 8 pm
+C00857,2023-11-28T09:53:00+05:30,whatsapp,M000566,Lakeshore Drive,low voltage in aLkeshore Drive every night after 8 pm
+C00858,2023-11-28T10:42:00+05:30,whatsapp,M000251,Sunrise Layout,"fuse keeps tripping at my place, Sunrise Layout. no powe rinside only"
+C00859,2023-11-28T13:41:00+05:30,call_center,M000300,Fort Street,My house has no power but my neighbours have supply. Meter number M000300.
+C00860,2023-11-28T13:52:00+05:30,whatsapp,M000251,Sunrise Layout,"Complaint again - fuse keeps tripping at my place, sunrise layout. no power inside only"
+C00861,2023-11-29T10:55:00+05:30,app,M000006,Market Yard,"Electric wire has fallen on the road near Market Yard, children are playing close by!"
+C00862,2023-11-29T17:04:00+05:30,whatsapp,M000359,Palm Grove Colony,"Electric wire has fallen on the road near Palm Grove Colony, children are playing close by!"
+C00863,2023-11-29T23:13:00+05:30,whatsapp,M000518,Church Street,"Supply is back now, thanks."
+C00864,2023-11-30T07:15:00+05:30,whatsapp,M000165,Fish Market Lane,"Voltage fluctuation at Fish Market Lnae, my fridge compressor is cutting off."
+C00865,2023-12-02T18:48:00+05:30,app,M000487,School Street,"Voltage fluctuation at School Street, my fridge compressor is cutting off."
+C00866,2023-12-03T18:30:00+05:30,call_center,M000204,Canal Bank Road,Meter display is blank at M000204.
+C00867,2023-12-04T03:00:00+05:30,email,M000252,Cross Road 4th Main,Bill is double this month although I used the same. Consumer M000252.
+C00868,2023-12-05T06:25:00+05:30,app,M000169,Hill View Colony,Meter display is blank at M000169.
+C00869,2023-12-05T10:56:00+05:30,whatsapp,,Granite Yard,Lights keep flickering and voltage is very low at Granite Yard since evening.
+C00870,2023-12-05T21:00:00+05:30,app,M000449,Highway Service Road,Pole is leaning dangerously after the rain at Highway Service Road.
+C00871,2023-12-06T23:47:00+05:30,call_center,M000075,Railway Colony,My house has no power but my neighbours have supply. Meter number M000075.
+C00872,2023-12-08T07:38:00+05:30,app,M000022,Temple Road,Meter display is blank at M000022.
+C00873,2023-12-09T16:38:00+05:30,whatsapp,,Cooperative Colony,Bill is double this month although I used the same. Consumer unknown.
+C00874,2023-12-09T17:10:00+05:30,whatsapp,,Harbour Road,"Voltage fluctuation at Harbour Road, my fridge compressor is cutting off."
+C00875,2023-12-09T21:59:00+05:30,whatsapp,M000130,Harbour Road,How do I apply for a new connection?
+C00876,2023-12-09T23:52:00+05:30,whatsapp,M000130,Harbour Road,Complaint again - how do i apply for a new connection?
+C00877,2023-12-11T21:23:00+05:30,call_center,M000105,Hospital Road,"Only my connection is off at Hospital Road, rest of the street is fine. Consumer M000105."
+C00878,2023-12-12T00:43:00+05:30,call_center,M000105,Hospital Road,"Complaint again - only my connection is off at hospital road, rest of the street is fine. consumer m000105."
+C00879,2023-12-12T04:44:00+05:30,app,M000359,Central Market,pls call me
+C00880,2023-12-13T18:43:00+05:30,whatsapp,M000102,College Road,Transformer near College Road is sparking and smoking.
+C00881,2023-12-15T10:13:00+05:30,whatsapp,M000106,Harbour Road,"Live wire hanging low across the lane at Harbour Road, please hurry"
+C00882,2023-12-15T15:38:00+05:30,app,M000289,Cross Road 4th Main,Please help urgent
+C00883,2023-12-16T08:35:00+05:30,call_center,M000358,Palm Grove Colony,"Voltage fluctuation at Palm Grove Colony, my fridge compressor is cutting off."
+C00884,2023-12-16T12:47:00+05:30,whatsapp,M000108,Harbour Road,Meter display is blank at M000108.
+C00885,2023-12-16T21:17:00+05:30,whatsapp,M000221,Garden Street,"Voltage fluctuation at Garden Street, my fridge compressor is cutting off."
+C00886,2023-12-19T12:20:00+05:30,app,M000190,Hill View Colony,complaint
+C00887,2023-12-20T16:09:00+05:30,whatsapp,,School Street,I paid last month but it shows pending. unknown
+C00888,2023-12-21T21:34:00+05:30,call_center,M000494,Silk Lane,"My meter M000494 is running very fast, units are going up quickly."
+C00889,2023-12-22T01:37:00+05:30,call_center,M000425,Highway Service Road,Transformer near Highway Service Road is sparking and smoking.
+C00890,2023-12-23T04:31:00+05:30,whatsapp,M000010,Market Yard,meter box at Market Yard is open and wires are visible
+C00891,2023-12-23T07:33:00+05:30,whatsapp,M000587,Lakeshore Drive,"Wrong bill received for M000587, please check the reading."
+C00892,2023-12-23T09:45:00+05:30,call_center,M000431,Quarry Road,meter box at QuarryR oad is open and wires are visible
+C00893,2023-12-24T18:33:00+05:30,app,M000193,Hill View Colony,"Only my connection is off at Hill View Colony, rest of the street is fine. Consumer M000193."
+C00894,2023-12-24T21:07:00+05:30,app,M000593,Cooperative Colony,power problem
+C00895,2023-12-27T18:55:00+05:30,whatsapp,,Water Works Road,low voltage in Water Works Road every night after 8 pm
+C00896,2023-12-28T12:43:00+05:30,app,M000445,Quarry Road,Lights keep flickering and voltage is very low at Quarry Road since evening.
+C00897,2023-12-29T14:08:39+05:30,app,,Palm Grove Colony,There is no power supply in Palm Grove Colony since 12 minutes. Please restore it.
+C00898,2023-12-29T14:12:00+05:30,whatsapp,M000353,Stadium Road,powr gone again at Stadium Road!!
+C00899,2023-12-29T14:13:04+05:30,whatsapp,,Palm Grove Colony,"light went off, Palm Grove Colony. whole colony dark"
+C00900,2023-12-29T14:21:39+05:30,whatsapp,,Central Market,Power cut? Central aMrket dark for 25 mins now
+C00901,2023-12-29T14:39:14+05:30,whatsapp,M000356,Central Market,supply failed Central Market - factory machines stopped
+C00902,2023-12-29T14:42:37+05:30,app,,Central Market,"light went off, Central Market. whole colony dark"
+C00903,2023-12-29T14:53:32+05:30,call_center,M000383,Palm Grove Colony,powr gone again at Palm Grove Colony!!
+C00904,2023-12-29T14:54:58+05:30,call_center,M000367,Stadium Road,"bijli nahi hai Stadium Roa dmein, kab aayegi?"
+C00905,2023-12-30T06:12:00+05:30,email,M000057,Industrial Estate Phase 1,How do I apply for a new connection?
+C00906,2023-12-31T13:51:00+05:30,call_center,M000392,Stadium Road,"Live wire hanging low across the lane at Stadium Road, please hurry"
+C00907,2024-01-01T22:37:00+05:30,call_center,M000461,Silk Lane,Please help urgent
+C00908,2024-01-01T23:44:00+05:30,whatsapp,M000485,Granite Yard,"Supply is back now, thanks."
+C00909,2024-01-02T19:58:00+05:30,whatsapp,M000098,Bus Stand Circle,"Supply is back now, thanks."
+C00910,2024-01-05T23:43:00+05:30,whatsapp,M000058,Industrial Estate Phase 1,power problem
+C00911,2024-01-06T06:54:00+05:30,call_center,M000287,Sunrise Layout,I paid last month but it shows pending. M000287
+C00912,2024-01-06T15:03:00+05:30,call_center,M000032,Lake View Layout,"fuse keeps tripping at my place, Lake View Layout. no power inside only"
+C00913,2024-01-07T02:13:00+05:30,whatsapp,M000423,Highway Service Road,What is the procedure to change the name on my bill?
+C00914,2024-01-07T07:44:00+05:30,app,M000587,Lakeshore Drive,"fuse keeps tripping at my place, Lakeshore Drive. no power inside only"
+C00915,2024-01-08T04:56:00+05:30,whatsapp,M000350,Station Road,Lights keep flickering and voltage is very low at Station Road since evening.
+C00916,2024-01-08T22:36:00+05:30,call_center,,Sunrise Layout,"Sparks coming from the junction box at Sunrise Layout, burning smell."
+C00917,2024-01-10T11:18:00+05:30,app,M000431,Highway Service Road,"fuse keeps tripping at my place, Highway Service Road. no power inside only"
+C00918,2024-01-10T13:11:00+05:30,app,M000485,Granite Yard,What is the procedure to change the name on my bill?
+C00919,2024-01-10T22:31:00+05:30,call_center,M000273,Fort Street,Lights keep flickering and voltagei s very low at Fort Street since evening.
+C00920,2024-01-14T03:26:00+05:30,call_center,M000184,Fish Market Lane,meter box at Fish Market Lane is open and wires are visible
+C00921,2024-01-14T16:55:00+05:30,app,M000592,Cooperative Colony,"Sparks coming from the junction box at Cooperative Colony, burning smell."
+C00922,2024-01-14T20:34:00+05:30,call_center,M000189,Fish Market Lane,meter box at Fish Market Lane is open and wires are visible
+C00923,2024-01-15T06:12:00+05:30,call_center,M000271,Cross Road 4th Main,complaint
+C00924,2024-01-16T07:00:14+05:30,whatsapp,M000519,Mosque Road,powr gone again at Mosque Road!!
+C00925,2024-01-16T07:01:52+05:30,app,M000533,Church Street,supply failed Church Street - factory machines stopped
+C00926,2024-01-16T07:04:38+05:30,whatsapp,,Mosque Road,supply failed Mosque Road - factory machines stopped
+C00927,2024-01-16T07:07:39+05:30,app,M000536,Beach Road,"Beach Road alli current illa, yaavaga baruttade?"
+C00928,2024-01-16T07:09:03+05:30,whatsapp,M000512,Beach Road,Is there a shutdown at Beach Road? everything is off
+C00929,2024-01-16T07:09:48+05:30,app,,Church Street,"Church Street alli current illa, yaavaga baruttade?"
+C00930,2024-01-16T07:11:29+05:30,app,M000528,Mosque Road,Power cut? Mosque Road dark for 19 mins now
+C00931,2024-01-16T07:13:00+05:30,call_center,M000507,Mosque Road,There is no power supply in Mosque Road since 14 minutes. Please restore it.
+C00932,2024-01-16T07:13:10+05:30,whatsapp,,Church Street,"Church Street alli current illa, yaavaga baruttade?"
+C00933,2024-01-16T07:14:37+05:30,app,,Mosque Road,Complaint: supply interrupted at Mosque Road. Neighbours also have no power.
+C00934,2024-01-16T07:15:10+05:30,call_center,M000525,Beach Road,Power cut? Beach Road dark for 17 mins now
+C00935,2024-01-16T07:24:03+05:30,call_center,M000527,Beach Road,Power cut? Beach Road dark for 25 mins now
+C00936,2024-01-16T07:28:36+05:30,app,,Beach Road,powr gone again at Beach Road!!
+C00937,2024-01-16T07:30:43+05:30,email,M000521,Church Street,powr gone again at Church Street!!
+C00938,2024-01-16T07:40:16+05:30,app,M000506,Beach Road,Complaint: supply interrupted at Beach Road. Neighbours also have no power.
+C00939,2024-01-16T07:42:50+05:30,call_center,M000525,Mosque Road,"Power cut at Mosque Road, the whole street is affected."
+C00940,2024-01-16T07:55:22+05:30,app,M000530,Mosque Road,Is there a shutdown at Mosque Road? everything is off
+C00941,2024-01-16T08:12:44+05:30,call_center,M000539,Beach Road,no current in Beach Road pls fix fast
+C00942,2024-01-16T09:03:00+05:30,app,,Lakeshore Drive,"Only my connection is off at Lakeshore Drive, rest of the street is fine. Consumer unknown."
+C00943,2024-01-16T09:32:03+05:30,whatsapp,M000512,Beach Road,Complaint again - is there a shutdown at beach road? everything is off
+C00944,2024-01-17T00:21:00+05:30,email,M000223,Garden Street,"Wrong bill received for M000223, please check the reading."
+C00945,2024-01-17T01:41:00+05:30,email,M000223,Garden Street,"Complaint agani - wrong bill received for m000223, please check the reading."
+C00946,2024-01-17T22:43:00+05:30,app,M000418,Highway Service Road,My house has no power but my neighbours have supply. Meter number M000418.
+C00947,2024-01-18T00:37:00+05:30,call_center,,Lake View Layout,"Voltage fluctuation at Lake View Layout, my fridge compressor is cutting off."
+C00948,2024-01-18T03:34:00+05:30,call_center,M000409,Court Road,"Sparks coming from the junction box at Court Road, burning smell."
+C00949,2024-01-20T00:57:00+05:30,call_center,M000390,Central Market,"Wrong bill received for M000390, please check the reading."
+C00950,2024-01-20T02:33:00+05:30,call_center,M000316,Station Road,I paid last month but it shows pending. M000316
+C00951,2024-01-22T02:25:00+05:30,call_center,M000407,Court Road,Bill is double this month although I used the same. Consumer M000407.
+C00952,2024-01-22T04:33:00+05:30,call_center,M000407,Court Road,Complaint again - bill is double this month although i used the same. consumer m000407.
+C00953,2024-01-22T07:13:00+05:30,call_center,M000227,Canal Bank Road,"Wrong bill received for M000227, please check the reading."
+C00954,2024-01-23T05:11:00+05:30,app,M000544,Church Street,"Live wire hanging low across the lane at Church Street, please hurry"
+C00955,2024-01-23T07:00:02+05:30,app,M000305,Station Road,supply failed Station Road - factory machines stopped
+C00956,2024-01-23T07:02:09+05:30,call_center,,Water Works Road,No electricity at my house in Water Works Road for the past 6 minutes.
+C00957,2024-01-23T07:04:28+05:30,call_center,M000339,Station Road,powr gone again at Station Road!!
+C00958,2024-01-23T07:07:17+05:30,call_center,M000311,Station Road,Power cut? Station Road dark for 12 mins now
+C00959,2024-01-23T07:08:15+05:30,call_center,M000328,Station Road,powr gone again at Station Road!!
+C00960,2024-01-23T07:11:54+05:30,call_center,M000342,Station Road,"Station Road alli current illa, yaavaga baruttade?"
+C00961,2024-01-23T07:17:46+05:30,whatsapp,,Water Works Road,supply failed Water Works Road - factory machines stopped
+C00962,2024-01-23T07:28:15+05:30,call_center,M000347,Orchard Lane,"Power cut at Orchard Lane, the whole street is affected."
+C00963,2024-01-23T07:33:04+05:30,call_center,M000334,Water Works Road,"Power cut at Water Works Road, the whole street is affected."
+C00964,2024-01-23T08:02:15+05:30,call_center,M000347,Orchard Lane,"Complaint again - power cut at orchard lane, the whole street is affected."
+C00965,2024-01-23T08:07:02+05:30,app,M000305,Station Road,Complaint again - supply failed station road - factory machines stopped
+C00966,2024-01-23T08:50:17+05:30,call_center,M000311,Station Road,Complaint again - power cut? station road dark for 12 mins now
+C00967,2024-01-24T09:53:00+05:30,call_center,M000049,Market Yard,"Voltage fluctuation at Market Yard, my fridge compressor is cutting off."
+C00968,2024-01-24T11:25:00+05:30,app,M000188,Fish Market Lane,"Electric wire has fallen on the road near Fish Market Lane, children are playing close by!"
+C00969,2024-01-25T10:00:16+05:30,call_center,M000376,Central Market,Is there a shutdown at Central Market? everything is off
+C00970,2024-01-25T10:01:23+05:30,call_center,M000388,Central Market,no current in Central Market pls fix fast
+C00971,2024-01-25T10:02:27+05:30,whatsapp,M000353,Central Market,No electricity at my house in Central Market for the past 7 minutes.
+C00972,2024-01-25T10:04:09+05:30,whatsapp,M000389,Palm Grove Colony,Is there a shutdown at Palm Grove Colony? everything is off
+C00973,2024-01-25T10:05:06+05:30,call_center,M000366,Central Market,No electricity at my house in Central Market for the past 7 minutes.
+C00974,2024-01-25T10:05:46+05:30,whatsapp,M000391,Palm Grove Colony,"Power cut at Palm Grove Colony, the whole street is affected."
+C00975,2024-01-25T10:11:25+05:30,app,,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 16 minutes.
+C00976,2024-01-25T10:14:53+05:30,whatsapp,M000380,Central Market,"light went off ,Central Market. whole colony dark"
+C00977,2024-01-25T10:14:56+05:30,email,M000363,Palm Grove Colony,Power cut? Palm Grove Colony dark for 20 mins now
+C00978,2024-01-25T10:19:47+05:30,call_center,,Central Market,"light went off, Central Market. whole colony dark"
+C00979,2024-01-25T10:21:40+05:30,call_center,M000353,Palm Grove Colony,"Palm Grove Colony alli current illa, yaavaga baruttade?"
+C00980,2024-01-25T10:24:42+05:30,email,,Central Market,"light went off, Central Market. whole colony dark"
+C00981,2024-01-25T10:25:14+05:30,whatsapp,M000374,Stadium Road,powr gone again at Stadium Road!!
+C00982,2024-01-25T10:35:28+05:30,call_center,M000368,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 37 minutes.
+C00983,2024-01-25T10:36:02+05:30,app,,Palm Grove Colony,no current in Palm Grove Colony pls fix fast
+C00984,2024-01-25T10:36:22+05:30,app,,Central Market,"light went off, Central Marekt. whole colony dark"
+C00985,2024-01-25T10:37:16+05:30,call_center,,Central Market,Power cut? Central Market dark for 44 mins now
+C00986,2024-01-25T11:05:00+05:30,call_center,M000370,Central Market,"Power cut at Central Market, the whole street is affected."
+C00987,2024-01-25T11:45:46+05:30,whatsapp,M000391,Palm Grove Colony,"Complaint again - power cut at palm grove colony, the whole street is affected."
+C00988,2024-01-25T16:20:00+05:30,call_center,,Industrial Estate Phase 1,"Only my connection is off at Industrial Estate Phase 1, rest of the street is fine. Consumer unknown."
+C00989,2024-01-25T18:42:00+05:30,call_center,,Cooperative Colony,"Voltage fluctuation at Cooperative Colony, my fridge compressor is cutting off."
+C00990,2024-01-28T06:59:00+05:30,whatsapp,,Cross Road 4th Main,"Voltage fluctuation at Cross Road 4th Main, my fridge compressor is cutting off."
+C00991,2024-01-28T10:01:00+05:30,call_center,M000532,Mosque Road,"Sparks comingf rom the junction box at Mosque Road, burning smell."
+C00992,2024-01-28T16:17:00+05:30,call_center,,Palm Grove Colony,I paid last month but it shows pending. unknown
+C00993,2024-01-29T05:00:00+05:30,whatsapp,M000197,Fish Market Lane,What is the procedure to change the name on my bill?
+C00994,2024-01-31T05:29:00+05:30,call_center,M000131,College Road,Lights keep flickering and voltage is very low at College Road since evening.
+C00995,2024-02-01T01:27:00+05:30,whatsapp,M000226,Garden Street,power rpoblem
+C00996,2024-02-01T09:06:40+05:30,app,,Quarry Road,supply failed Quarry Road - factory machines stopped
+C00997,2024-02-02T20:01:00+05:30,app,M000294,Cross Road 4th Main,meter box at Cross Road 4th Main is open and wires are visible
+C00998,2024-02-03T18:07:00+05:30,whatsapp,M000088,Bus Stand Circle,Transformer near Bus Stand Circle is sparking and smoking.
+C00999,2024-02-03T20:05:00+05:30,app,,Central Market,low voltage in Central Market every night after 8 pm
+C01000,2024-02-04T23:54:00+05:30,whatsapp,M000012,Temple Road,Pole is leaning dangerously after the rain at Temple Road.
+C01001,2024-02-05T03:26:00+05:30,whatsapp,,Beach Road,Lights keep flickering and voltage is very low at Beach Road since evening.
+C01002,2024-02-06T11:04:00+05:30,app,,Beach Road,"Only my connection is off at Beach Road, rest of the street is fine .Consumer unknown."
+C01003,2024-02-07T20:22:00+05:30,call_center,M000014,Temple Road,How do Ia pply for a new connection?
+C01004,2024-02-09T05:15:00+05:30,whatsapp,M000485,School Street,"fuse keeps tripping at my place, School Street. no power inside only"
+C01005,2024-02-09T19:06:00+05:30,call_center,,Cross Road 4th Main,Pole is leaning dangerously after the rain at Cross Road 4th Main.
+C01006,2024-02-10T18:02:05+05:30,whatsapp,,Lakeshore Drive,Complaint: supply interrupted at Lakeshore Drive. Neighbours also have no power.
+C01007,2024-02-10T18:07:24+05:30,email,M000570,Tech Park Road,no current in Tech Park Road pls fix fast
+C01008,2024-02-10T18:08:15+05:30,app,M000594,Cooperative Colony,Complaint: supply interrupted at Cooperative Colony. Neighbours also have no power.
+C01009,2024-02-10T18:10:45+05:30,call_center,,Lakeshore Drive,supply failed Lakeshore Drive - factory machines stopped
+C01010,2024-02-10T18:11:28+05:30,app,,Lakeshore Drive,n ocurrent in Lakeshore Drive pls fix fast
+C01011,2024-02-10T18:13:28+05:30,app,M000589,Lakeshore Drive,powr gone again at Lakeshore Drive!!
+C01012,2024-02-10T18:14:22+05:30,app,M000580,Tech Park Road,"Tech Park Road alli current illa, yaavaga baruttade?"
+C01013,2024-02-10T18:14:36+05:30,call_center,M000580,Tech Park Road,There is no power supply in Tech Park Road since 19 minutes. Please restore it.
+C01014,2024-02-10T18:16:17+05:30,whatsapp,M000563,Cooperative Colony,powr gone again at Cooperative Colony!!
+C01015,2024-02-10T18:16:31+05:30,app,,Cooperative Colony,"light went off, Cooperative Colony. whole colony dark"
+C01016,2024-02-10T18:20:12+05:30,call_center,M000586,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 25 minutes.
+C01017,2024-02-10T18:33:50+05:30,call_center,M000554,Tech Park Road,supply failed Tech Park Road  -factory machines stopped
+C01018,2024-02-10T18:42:54+05:30,call_center,M000578,Lakeshore Drive,powr gone again at Laksehore Drive!!
+C01019,2024-02-10T18:45:02+05:30,app,M000594,Tech Park Road,"Power cut at Tech Park Road, the whole street is affected."
+C01020,2024-02-10T18:46:34+05:30,whatsapp,M000585,Cooperative Colony,"Cooperative Colony alli current illa, yaavaga baruttade?"
+C01021,2024-02-17T21:13:00+05:30,call_center,,Cross Road 4th Main,"Live wire hanging low across the lane at Cross Road 4th Main, please hurry"
+C01022,2024-02-18T11:25:00+05:30,call_center,M000589,Cooperative Colony,Meter display is blank at M000589.
+C01023,2024-02-19T07:05:00+05:30,app,M000162,Fish Market Lane,Pole is leaning dangerously after the rain at Fish Market Lane.
+C01024,2024-02-20T16:13:00+05:30,email,M000166,Fish Market Lane,low voltage in Fish Market Lane every night after 8 pm
+C01025,2024-02-20T19:24:00+05:30,email,M000166,Fish Market Lane,Complaint again - low voltage in fish market lane every night after 8 pm
+C01026,2024-02-21T09:09:00+05:30,email,M000054,Industrial Estate Phase 1,low voltage in Industrial Estate Phase 1 every night after 8 pm
+C01027,2024-02-21T13:05:00+05:30,app,M000233,Garden Street,"fuse keeps tripping at my place, Garden Street. no power inside only"
+C01028,2024-02-22T17:54:00+05:30,call_center,M000244,Garden Street,I paid last month but it shows pendin.g M000244
+C01029,2024-02-23T13:16:00+05:30,email,,Beach Road,"fuse keeps tripping at my place, Beach Road. no power inside only"
+C01030,2024-02-24T01:27:00+05:30,call_center,,Harbour Road,How do I apply for a new connection?
+C01031,2024-02-25T18:01:00+05:30,call_center,,Lake View Layout,"My meter unknown is running very fast, units are going up quickly."
+C01032,2024-02-26T08:46:00+05:30,app,M000331,Water Works Road,low voltage in Water Works Road every night after 8 pm
+C01033,2024-02-27T16:58:00+05:30,whatsapp,,Tech Park Road,"fuse keeps tripping at my place, Tech Park Road. no power inside only"
+C01034,2024-02-28T12:13:00+05:30,app,M000352,Central Market,"fuse keeps tripping at my place, Central Market. no power inside only"
+C01035,2024-03-02T11:56:00+05:30,app,M000278,Sunrise Layout,Thank you for restoring the power.
+C01036,2024-03-02T20:35:00+05:30,whatsapp,M000484,Silk Lane,Meter display is blank at M000484.
+C01037,2024-03-03T14:04:00+05:30,app,M000172,Airport Road,meter box at Airport Road is open and wires aer visible
+C01038,2024-03-06T13:52:00+05:30,whatsapp,M000325,Orchard Lane,Transformer near Orchard Lane is sparking and smoking.
+C01039,2024-03-06T15:52:00+05:30,whatsapp,M000325,Orchard Lane,Complaint again - transformer near orchard lane is sparking and smoking.
+C01040,2024-03-06T22:52:00+05:30,call_center,,Church Street,meter box at Church Street is open and wires are visible
+C01041,2024-03-07T17:23:00+05:30,whatsapp,M000312,Orchard Lane,notw orking
+C01042,2024-03-08T02:13:00+05:30,app,,Cooperative Colony,"Voltage fluctuation at Cooperative Colony, my fridge compressor is cutting off."
+C01043,2024-03-08T11:17:00+05:30,app,,Silk Lane,"Voltage fluctuation at Silk Lane, my fridge compressor is cutting off."
+C01044,2024-03-08T14:27:00+05:30,call_center,M000285,Cross Road 4th Main,low voltage in Cross Road 4th Main every night after 8 pm
+C01045,2024-03-09T05:33:00+05:30,whatsapp,,Temple Road,How do I apply for a new connection?
+C01046,2024-03-13T02:17:00+05:30,app,M000489,School Street,"Voltage fluctuation at School Street, my fridge compressor is cutting off."
+C01047,2024-03-13T10:40:00+05:30,call_center,M000258,Cross Road 4th Main,meter box at Cross Road 4th Main is open and wires are visible
+C01048,2024-03-13T12:48:00+05:30,call_center,M000514,Mosque Road,Please help urgent
+C01049,2024-03-14T18:51:00+05:30,call_center,M000491,Silk Lane,What is the procedure to change the name on my bill?
+C01050,2024-03-14T21:25:00+05:30,app,,Hill View Colony,pls call me
+C01051,2024-03-15T12:00:31+05:30,email,M000143,College Road,no currnet in College Road pls fix fast
+C01052,2024-03-15T12:05:16+05:30,call_center,M000120,Harbour Road,"Harbour Road alli current illa, yaavaga baruttade?"
+C01053,2024-03-15T12:08:43+05:30,call_center,,Harbour Road,No electricity at my house in Harbour Road for the past 11 minutes.
+C01054,2024-03-15T12:11:39+05:30,email,M000150,Harbour Road,Is there a shutdown at Harbour Road? everything is off
+C01055,2024-03-15T12:14:42+05:30,call_center,,Harbour Road,Power cut? Harbour Road dark for 18 mins now
+C01056,2024-03-15T12:17:15+05:30,app,M000110,College Road,"light went off, College Road. whole colony dark"
+C01057,2024-03-15T12:18:19+05:30,email,,College Road,powr gone again at College Road!!
+C01058,2024-03-15T12:18:29+05:30,app,M000130,Harbour Road,"Harbour Road alli current illa, yaavaga baruttade?"
+C01059,2024-03-15T12:19:25+05:30,app,,Harbour Road,"bijli nahi hai Harbour Road mein, kab aayegi?"
+C01060,2024-03-15T12:24:45+05:30,whatsapp,M000134,Harbour Road,"light went off, Harbour Road. whole colony dark"
+C01061,2024-03-15T12:25:44+05:30,call_center,,Harbour Road,No electricity at m yhouse in Harbour Road for the past 32 minutes.
+C01062,2024-03-15T12:27:40+05:30,call_center,M000109,Hospital Road,powr gone again at Hospital Road!!
+C01063,2024-03-15T12:56:42+05:30,call_center,M000107,Harbour Road,"Harbour Road alli current illa, yaavaga baruttade?"
+C01064,2024-03-15T12:56:42+05:30,call_center,M000146,College Road,Complaint: supply interrupted at College Road. Neighbours also have no power.
+C01065,2024-03-16T11:44:00+05:30,whatsapp,M000561,Lakeshore Drive,Lights keep flickering and voltage is very low at Lakeshore Drive since evening.
+C01066,2024-03-19T13:08:00+05:30,call_center,M000284,Cross Road 4th Main,"Only my connection is off at Cross Road 4th Main, rest of the street is fine. Consumer M000284."
+C01067,2024-03-20T01:22:00+05:30,app,M000163,Fish Market Lane,"Voltage fluctuation at Fish Market Lane, my fridge compressor is cutting off."
+C01068,2024-03-20T12:46:00+05:30,call_center,M000435,Court Road,Thank you for restoring the power.
+C01069,2024-03-21T21:36:00+05:30,call_center,M000491,School Street,"Voltage fluctuation at School Street, my fridge compressor is cutting off."
+C01070,2024-03-22T04:14:00+05:30,whatsapp,M000480,Granite Yard,"Only my connection is off at Granite Yard, rest of the street is fine. Consumer M000480."
+C01071,2024-03-22T13:52:00+05:30,app,M000176,Fish Market Lane,"My meter M000176 is running very fast, units are going up quickly."
+C01072,2024-03-22T23:51:00+05:30,whatsapp,,Market Yard,low voltage in Market Yard every night after 8 pm
+C01073,2024-03-23T22:15:00+05:30,call_center,,Railway Colony,"fuse keeps tripping at my place, Railway Colony. no power inside only"
+C01074,2024-03-24T00:02:39+05:30,whatsapp,,Railway Colony,Complaint: supply interrupted at Railway Colony. Neighbours also have no power.
+C01075,2024-03-24T00:04:27+05:30,call_center,,Industrial Estate Phase 1,"Power cut at Industrial Estate Phase 1, the whole street is affected."
+C01076,2024-03-24T00:04:37+05:30,call_center,,Bus Stand Circle,powr gone again at Bus Stand Circle!!
+C01077,2024-03-24T00:08:22+05:30,call_center,M000079,Bus Stand Circle,no current in Bus Stand Circle pls fix fast
+C01078,2024-03-24T00:16:12+05:30,app,,Railway Colony,"Railway Colony alli current illa, yaavaga baruttade?"
+C01079,2024-03-24T00:17:20+05:30,call_center,,Railway Colony,no current in Railway Colony pls fix fast
+C01080,2024-03-24T00:21:00+05:30,app,M000079,Industrial Estate Phase 1,"Industrial Estate Phase 1 alli current illa, yaavaga baruttade?"
+C01081,2024-03-24T00:27:45+05:30,call_center,M000082,Railway Colony,Is there a shutdown at Railway Colony? everything is off
+C01082,2024-03-24T00:31:28+05:30,whatsapp,M000064,Railway Colony,Is there a shutdown at Railway Colony? everything is off
+C01083,2024-03-24T00:31:51+05:30,call_center,M000077,Bus Stand Circle,Power cut? Bus tSand Circle dark for 36 mins now
+C01084,2024-03-24T00:54:56+05:30,whatsapp,M000095,Bus Stand Circle,No electricity at my house in Bus Stand Circle for the past 57 minutes.
+C01085,2024-03-24T01:45:00+05:30,whatsapp,,Station Road,low voltage in Station Road every night after 8 pm
+C01086,2024-03-24T02:51:00+05:30,app,,Fort Street,I paid last month but it shows pending. unknown
+C01087,2024-03-25T12:24:00+05:30,call_center,,Fish Market Lane,I paid last month but it shows pending. unknown
+C01088,2024-03-27T09:30:00+05:30,call_center,M000096,Bus Stand Circle,Lights keep flickering and voltage is very low at Bus Stand Circle since evening.
+C01089,2024-03-27T12:17:00+05:30,call_center,M000196,Fish Market Lane,meter box at Fish Market Lane is open and wires are visible
+C01090,2024-03-27T21:59:00+05:30,app,,Mill Road,not working
+C01091,2024-03-28T14:37:00+05:30,call_center,,Lake View Layout,low voltage in Lake View Layout every night after 8 pm
+C01092,2024-03-29T14:58:00+05:30,whatsapp,M000525,Beach Road,"Live wire hanging low across the lane at Beach Road, please hurry"
+C01093,2024-03-30T20:54:00+05:30,app,M000560,Lakeshore Drive,How do I apply for a new connection?
+C01094,2024-03-31T04:56:00+05:30,call_center,,Cooperative Colony,not working
+C01095,2024-03-31T11:41:00+05:30,call_center,M000145,Hospital Road,power problem
+C01096,2024-04-02T00:10:00+05:30,whatsapp,M000575,Lakeshore Drive,What is the procedure to change the name on my bill?
+C01097,2024-04-02T00:57:00+05:30,whatsapp,M000575,Lakeshore Drive,Complaint again - what is the procedure to change the name on my bill?
+C01098,2024-04-04T13:04:28+05:30,call_center,,Cooperative Colony,Complaint: supply interrupted at Cooperative Colony. Neighbours also have no power.
+C01099,2024-04-04T13:06:03+05:30,call_center,M000587,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 12 minutes.
+C01100,2024-04-04T13:06:39+05:30,call_center,,Tech Park Road,"bijli nahi hai Tech Park Road mein, kab aayegi?"
+C01101,2024-04-04T13:08:02+05:30,app,M000584,Cooperative Colony,supply failed Cooperative Colony - factory machines stopped
+C01102,2024-04-04T13:08:52+05:30,call_center,M000557,Cooperative Colony,Complaint: supply interrupted at Cooperative Colony. Neighbours also have no power.
+C01103,2024-04-04T13:09:41+05:30,app,,Cooperative Colony,powr gone again at Cooperative Colony!!
+C01104,2024-04-04T13:12:25+05:30,call_center,,Cooperative Colony,"Cooperative Colony alli current illa, yaavaga baruttade?"
+C01105,2024-04-04T13:13:09+05:30,call_center,M000577,Tech Park Road,Complaint: supply interrupted at Tech Park Road. Neighbours also have no power.
+C01106,2024-04-04T13:18:54+05:30,whatsapp,,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 23 minutes.
+C01107,2024-04-04T13:19:40+05:30,call_center,M000569,Tech Park Road,supply failed Tech Park Road - factory machines stopped
+C01108,2024-04-04T13:21:12+05:30,app,,Lakeshore Drive,There is no power supply in Lakeshore Drive since 22 minutes. Please restore it.
+C01109,2024-04-04T13:43:04+05:30,email,,Lakeshore Drive,Is there a shutdown at Lakeshore Drive? everything is off
+C01110,2024-04-04T13:43:55+05:30,email,,Cooperative Colony,"bijli nahi hai Cooperative Colony mein, kab aayegi?"
+C01111,2024-04-04T13:54:10+05:30,call_center,M000556,Tech Park Road,"light went off, Tech Park Road. whole colony dark"
+C01112,2024-04-04T16:34:09+05:30,call_center,M000577,Tech Park Road,Complaint again - complaint: supply interrupted at tech park road. neighbours also have no power.
+C01113,2024-04-05T11:18:00+05:30,whatsapp,M000581,Cooperative Colony,"Supply is backn ow, thanks."
+C01114,2024-04-06T04:08:00+05:30,call_center,M000225,Mill Road,"Electric wire has fallen on the road near Mill Road, children are playing close by!"
+C01115,2024-04-06T06:44:00+05:30,call_center,M000502,Church Street,"Electric wire has fallen on the road near Church Srteet, children are playing close by!"
+C01116,2024-04-06T08:13:00+05:30,whatsapp,M000276,Sunrise Layout,"Supply is back now, thanks."
+C01117,2024-04-07T21:47:00+05:30,call_center,M000576,Cooperative Colony,low voltage in Cooperative Colony every night after 8 pm
+C01118,2024-04-08T02:39:00+05:30,whatsapp,,Lake View Layout,low voltage in Lake View Layout every night after 8 pm
+C01119,2024-04-09T11:40:00+05:30,call_center,M000004,Temple Road,"Only my connection is off at Temple Road, rest of the street is fine. Consumer M000004."
+C01120,2024-04-10T18:52:00+05:30,call_center,M000473,School Street,My house has no power but my neighbours have supply. Meter number M000473.
+C01121,2024-04-13T04:49:00+05:30,app,M000381,Palm Grove Colony,My house has no power but my neighbours have supply. Meter number M000381.
+C01122,2024-04-13T04:54:00+05:30,app,M000231,Canal Bank Road,My house has no power but my neighbours have supply. Meter number M000231.
+C01123,2024-04-13T07:58:00+05:30,call_center,M000431,Court Road,not working
+C01124,2024-04-14T18:10:00+05:30,whatsapp,M000413,Quarry Road,"Only my connection is off at Quarry Road, rest of the street is fine. Cnosumer M000413."
+C01125,2024-04-16T02:50:00+05:30,app,M000374,Stadium Road,Bill is double this month although I used the same. Consumer M000374.
+C01126,2024-04-16T08:53:00+05:30,call_center,M000192,Fish Market Lane,Transformer near Fish Market Lane is sparking and smoking.
+C01127,2024-04-16T10:42:00+05:30,call_center,M000192,Fish Market Lane,Complaint again - transformer near fish market lane is sparking and smoking.
+C01128,2024-04-16T23:41:00+05:30,app,M000555,Lakeshore Drive,power problem
+C01129,2024-04-17T08:11:00+05:30,whatsapp,M000436,Court Road,"Only my connection is off at Court Road, rest of the street is fine. Consumer M000436."
+C01130,2024-04-17T12:12:00+05:30,call_center,M000081,Bus Stand Circle,low voltage in Bus Stand Circle every night after 8 pm
+C01131,2024-04-20T07:46:00+05:30,email,M000133,Hospital Road,low voltage in Hospital Road every night after 8 pm
+C01132,2024-04-20T17:53:00+05:30,app,,Stadium Road,Lights keep flickering and voltage is very low at Stadium Road since evening.
+C01133,2024-04-24T16:06:00+05:30,whatsapp,M000538,Beach Road,"Wrong bill received for M000538, please check the reading."
+C01134,2024-04-25T20:22:00+05:30,call_center,M000519,Beach Road,"Only my connection is off at Beach Road, rest of the street is fine. Consumer M000519."
+C01135,2024-04-26T06:44:00+05:30,call_center,M000493,Silk Lane,Lights keep flickering and voltage is very low at Silk Lane since evening.
+C01136,2024-04-29T19:27:00+05:30,call_center,M000474,Granite Yard,My house has no power but my neighbours have supply. Meter number M000474.
+C01137,2024-04-29T20:24:00+05:30,whatsapp,M000398,Palm Grove Colony,low voltage in Palm Grove Colony every night after 8 pm
+C01138,2024-05-01T02:42:00+05:30,app,M000307,Station Road,Pole is leaning dangerously after the rain at Station Road.
+C01139,2024-05-02T20:54:00+05:30,app,M000480,Silk Lane,"fuse keeps tripping at my place, Silk Lane. no power inside only"
+C01140,2024-05-02T23:44:00+05:30,call_center,M000471,School Street,"My meter M000471 is running very fast, units are going up quickly."
+C01141,2024-05-03T06:49:00+05:30,call_center,M000249,Canal Bank Road,I paid last month but it shows pending. M000249
+C01142,2024-05-05T01:13:00+05:30,call_center,M000015,Temple Road,"Voltage fluctuation at Temple Road, my fridge compressor is cutting off."
+C01143,2024-05-06T04:01:00+05:30,call_center,,Church Street,"fuse keeps tripping at my place, Church Street. no power inside only"
+C01144,2024-05-07T23:26:00+05:30,call_center,M000463,Silk Lane,"Voltage fluctuation at Silk Lane, my fridge compressor is cutting off."
+C01145,2024-05-08T01:08:00+05:30,app,M000391,Stadium Road,"fuse keeps tripping at my place, Stadium Road. no power inside only"
+C01146,2024-05-08T07:20:00+05:30,app,,Cooperative Colony,My house has no power but my neighbours have supply. Meter number unknown.
+C01147,2024-05-08T07:59:00+05:30,whatsapp,,Orchard Lane,Bill is double this month although I used the same. Consumer unknown.
+C01148,2024-05-08T20:13:00+05:30,call_center,M000374,Palm Grove Colony,My house has no power but my neighbours have supply. Meter number M000374.
+C01149,2024-05-09T14:15:00+05:30,whatsapp,M000339,Orchard Lane,Lights keep flickering and voltage is very low at Orchard Lane snice evening.
+C01150,2024-05-10T20:09:00+05:30,whatsapp,M000501,Beach Road,"fuse keeps tripping at my place, Beach Road. no power inside only"
+C01151,2024-05-11T11:22:00+05:30,whatsapp,,School Street,"Sparks coming from the junction box at School Street, burning smell."
+C01152,2024-05-12T01:45:00+05:30,call_center,M000562,Lakeshore Drive,"Only my connection is off at Lakeshore Drive, rest of the street is fine. Consumer M000562."
+C01153,2024-05-12T11:21:00+05:30,app,M000023,Lake View Layout,"Sparks coming from the junction box at Lake View Layout, burning smell."
+C01154,2024-05-15T06:39:00+05:30,app,,Station Road,"Voltage fluctuation at Station Road, my fridge compressor is cutting off."
+C01155,2024-05-15T08:21:00+05:30,app,M000445,Quarry Road,I paid last month but it shows pending. M000445
+C01156,2024-05-16T09:14:00+05:30,call_center,M000482,Granite Yard,Thank you for restoring the power.
+C01157,2024-05-16T11:55:00+05:30,whatsapp,,Hill View Colony,Thank you for restoring the power.
+C01158,2024-05-19T01:51:00+05:30,whatsapp,,Mosque Road,"Voltage fluctuation at Mosque Road, my fridge compressor is cutting off."
+C01159,2024-05-22T16:14:00+05:30,call_center,M000161,Hill View Colony,Lights keep flickering and voltage is very low at Hill View Colony since evening.
+C01160,2024-05-22T22:06:00+05:30,call_center,M000473,Silk Lane,meter box at Silk Lane is open and wires are visible
+C01161,2024-05-23T02:22:00+05:30,app,,Palm Grove Colony,"fuse keeps tripping at my place, Palm Grove Colony. no power inside only"
+C01162,2024-05-24T05:07:00+05:30,whatsapp,M000491,Silk Lane,"Only my connection is off at Silk Lane, rest of the street is fine. Consumer M000491."
+C01163,2024-05-26T15:12:00+05:30,call_center,M000328,Station Road,"Supply is back now, thanks."
+C01164,2024-05-26T19:10:00+05:30,call_center,M000328,Station Road,"Complainta gain - supply is back now, thanks."
+C01165,2024-05-29T02:15:00+05:30,call_center,M000440,Quarry Road,What is the procedure to change the name on my bill?
+C01166,2024-05-30T04:06:00+05:30,whatsapp,M000027,Market Yard,"fuse keeps tripping at my place, Market Yard. no power inside only"
+C01167,2024-05-30T16:43:00+05:30,whatsapp,M000555,Tech Park Road,"Only my connection is off at Tech Park Road, rest of the street is fine. Consumer M000555."
+C01168,2024-05-31T01:24:00+05:30,call_center,,Orchard Lane,Lights keep flickering and voltage is very low at Orchard Lane since evening.
+C01169,2024-06-02T23:18:00+05:30,app,M000006,Lake View Layout,Please help urgent
+C01170,2024-06-05T12:39:00+05:30,app,M000580,Lakeshore Drive,"Electric wire has fallen on the road near Lakeshore Drive, childrne are playing close by!"
+C01171,2024-06-06T02:44:00+05:30,app,,Palm Grove Colony,My house has no power but my neighbours have supply. Meter number unknown.
+C01172,2024-06-06T13:24:00+05:30,call_center,,Garden Street,"Wrong bill received for unknown, please check the reading."
+C01173,2024-06-08T06:45:00+05:30,app,,Airport Road,"Only my connection is off at Airport Road, rest of the street is fine. Consumer unknown."
+C01174,2024-06-08T15:18:00+05:30,app,M000084,Industrial Estate Phase 1,What is the procedure to change the name on my bill?
+C01175,2024-06-09T09:48:00+05:30,call_center,M000439,Quarry Road,Bill is double this month although I used the same. Consumer M000439.
+C01176,2024-06-10T07:30:00+05:30,call_center,,Railway Colony,low voltage in Railway Colony every night after 8 pm
+C01177,2024-06-10T18:00:00+05:30,whatsapp,,College Road,"Voltage fluctuation at College Road, my fridge compressor is cutting off."
+C01178,2024-06-11T06:48:00+05:30,whatsapp,M000036,Market Yard,"fuse keeps tripping at my place, Market Yard. no power inside only"
+C01179,2024-06-11T18:15:00+05:30,app,,Garden Street,meter box at Garden Street is open and wires are visible
+C01180,2024-06-14T00:44:00+05:30,whatsapp,M000262,Fort Street,"Electric wire has fallen on the road near Fort Street, children are playing close by!"
+C01181,2024-06-14T08:00:00+05:30,call_center,M000429,Court Road,"My meter M000429 is running very fast, units are going up quickly."
+C01182,2024-06-15T16:18:00+05:30,call_center,M000045,Lake View Layout,Pole is leaning dangerously after the rain at Lake View Layout.
+C01183,2024-06-16T03:25:00+05:30,call_center,M000056,Railway Colony,"Supply is back now, thanks."
+C01184,2024-06-16T03:50:00+05:30,call_center,M000056,Railway Colony,"Complaint again - supply is back now, thanks."
+C01185,2024-06-16T13:50:00+05:30,call_center,M000190,Airport Road,"Wrong bill received for M000190, please check the reading."
+C01186,2024-06-16T17:05:34+05:30,call_center,M000334,Water Works Road,"Power cut at Water Works Road, the whole stree tis affected."
+C01187,2024-06-16T17:06:02+05:30,call_center,M000307,Water Works Road,Power cut? Water Works Road dark for 11 mins now
+C01188,2024-06-16T17:06:19+05:30,call_center,M000306,Station Road,There is no power supply in Station Road since 14 minutes. Please restore it.
+C01189,2024-06-16T17:07:01+05:30,app,,Orchard Lane,supply failed Orchard Lane - factory machines stopped
+C01190,2024-06-16T17:07:39+05:30,call_center,M000306,Water Works Road,No electricity at my house in Water Works Road for the past 12 minutes.
+C01191,2024-06-16T17:08:17+05:30,app,,Water Works Road,"Water Works Road alli current illa, yaavaga baruttade?"
+C01192,2024-06-16T17:11:31+05:30,whatsapp,M000328,Orchard Lane,supply failed Orchard Lane - factory machines stopped
+C01193,2024-06-16T17:13:14+05:30,whatsapp,M000344,Water Works Road,no current in Water Works Road pls fix fast
+C01194,2024-06-16T17:14:23+05:30,app,,Station Road,powr gone again at Station Road!!
+C01195,2024-06-16T17:16:11+05:30,call_center,,Station Road,No electricity at my house in Station Road for the past 20 minutes.
+C01196,2024-06-16T17:20:33+05:30,app,M000343,Orchard Lane,Complaint: supply interrupted at Orchard Lane. Neighbours also have no power.
+C01197,2024-06-16T17:23:14+05:30,whatsapp,M000310,Water Works Road,supply failed Water Works Road - factory machines stopped
+C01198,2024-06-16T17:27:31+05:30,app,,Station Road,Power cut? Station Road dark for 34 min snow
+C01199,2024-06-16T17:30:16+05:30,app,,Orchard Lane,There is no power supply in Orchard Lane since 34 minutes. Please restore it.
+C01200,2024-06-16T17:31:39+05:30,whatsapp,,Water Works Road,"light went off, Water Works Road. whole colony dark"
+C01201,2024-06-16T17:39:09+05:30,app,M000346,Station Road,No electricity at my house in Station Road for the past 42 minutes.
+C01202,2024-06-16T17:42:45+05:30,call_center,M000332,Water Works Road,"bijli nahi hai Water Works Road mein, kab aayegi?"
+C01203,2024-06-16T17:55:48+05:30,whatsapp,M000345,Orchard Lane,No electricity at my house in Orchard Lane for the past 61 minutes.
+C01204,2024-06-16T17:55:48+05:30,app,M000317,Station Road,"light went off, Station Road. whole colony dark"
+C01205,2024-06-16T17:55:48+05:30,call_center,M000350,Water Works Road,supply failed Water Works Road - factory machines stopped
+C01206,2024-06-16T18:50:02+05:30,call_center,M000307,Water Works Road,Complaint again - power cut? water works road dark for 11 mins now
+C01207,2024-06-16T18:50:14+05:30,whatsapp,M000344,Water Works Road,Complaint again - no current in water works road pls fix fast
+C01208,2024-06-16T21:23:00+05:30,whatsapp,,Stadium Road,"Supply is back now, thanks."
+C01209,2024-06-16T21:44:48+05:30,whatsapp,M000345,Orchard Lane,Complaint again - no electricity at my house in orchard lane for the past 61 minutes.
+C01210,2024-06-16T23:01:20+05:30,call_center,M000597,Tech Park Road,powr gone again at Tech Park Road!!
+C01211,2024-06-16T23:01:37+05:30,call_center,M000576,Lakeshore Drive,There is no power supply in Lakeshore Drive since 2 minutes. Please restore it.
+C01212,2024-06-16T23:03:12+05:30,call_center,M000564,Lakeshore Drive,Is there a shutdown at Lakeshore Drive? everything is off
+C01213,2024-06-16T23:06:39+05:30,whatsapp,M000553,Tech Park Road,Power cut? Tech Park Road dark for 10 mins now
+C01214,2024-06-16T23:07:03+05:30,call_center,M000569,Tech Park Road,No electricity at my house in Tech Park Road for the past 16 minutes.
+C01215,2024-06-16T23:12:07+05:30,whatsapp,M000561,Lakeshore Drive,Is there a shutdown at Lakeshore Drive? everythign is off
+C01216,2024-06-16T23:15:09+05:30,whatsapp,,Tech Park Road,There is no power supply in Tech Park Road since 19 minutes. Please restore it.
+C01217,2024-06-16T23:20:20+05:30,call_center,,Cooperative Colony,Complaint: supply interrupted at Cooperative Colony. Neighbours also have no power.
+C01218,2024-06-16T23:27:35+05:30,whatsapp,M000598,Tech Park Road,"light went off, Tech Park Road. whole colony dark"
+C01219,2024-06-16T23:32:25+05:30,whatsapp,,Tech Park Road,powr gone again at Tech Park Road!!
+C01220,2024-06-16T23:37:37+05:30,call_center,,Lakeshore Drive,"Lakeshore Drive alli current illa, yaavaga baruttade?"
+C01221,2024-06-16T23:43:19+05:30,call_center,M000585,Tech Park Road,No electricity at my house in Tech Park Roadf or the past 49 minutes.
+C01222,2024-06-16T23:45:37+05:30,call_center,M000576,Lakeshore Drive,Complaint again - there is no power supply in lakeshore drive since 2 minutes. please restore it.
+C01223,2024-06-16T23:50:38+05:30,call_center,M000576,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 53 minutes.
+C01224,2024-06-17T00:00:59+05:30,whatsapp,M000595,Cooperative Colony,"Cooperative Colony alli current illa, yaavaga baruttade?"
+C01225,2024-06-17T00:35:20+05:30,call_center,M000597,Tech Park Road,Complaint again - powr gone again at tech park road!!
+C01226,2024-06-17T02:32:12+05:30,call_center,M000564,Lakeshore Drive,Complaint again - is there a shutdown at lakeshore drive? everything is off
+C01227,2024-06-18T12:04:00+05:30,email,M000010,Lake View Layout,"Supply is back now, thanks."
+C01228,2024-06-19T05:31:00+05:30,app,M000048,Market Yard,Lights keep flickering and voltage is very low at Market Yard since evening.
+C01229,2024-06-19T06:53:00+05:30,call_center,M000276,Fort Street,power porblem
+C01230,2024-06-19T19:57:00+05:30,whatsapp,,Garden Street,Please help urgent
+C01231,2024-06-21T14:21:00+05:30,email,,Central Market,Pole is leaning dangerously after the rain at Central Market.
+C01232,2024-06-21T21:27:00+05:30,call_center,M000579,Lakeshore Drive,"Only my connection is off at Lakeshore Drive, rest of the street is fine. Consumer M000579."
+C01233,2024-06-22T02:02:00+05:30,call_center,M000290,Fort Street,"Supply is back now, thanks."
+C01234,2024-06-22T09:00:00+05:30,call_center,M000390,Central Market,low voltage in Central Market every night after 8 pm
+C01235,2024-06-22T17:17:00+05:30,call_center,M000177,Hill View Colony,"fuse keeps tripping at my place, Hill View Colony. no power inside only"
+C01236,2024-06-23T21:47:00+05:30,call_center,M000591,Tech Park Road,Meter display is blank at M000591.
+C01237,2024-06-24T04:21:00+05:30,whatsapp,,Water Works Road,"My meter unknown is running very fast, units are going up quickly."
+C01238,2024-06-24T13:05:00+05:30,call_center,M000535,Mosque Road,I paid last month but it shows pending. M000535
+C01239,2024-06-24T14:49:00+05:30,call_center,M000535,Mosque Road,Complaint again - i paid last month but it shows pending. m000535
+C01240,2024-06-25T01:40:00+05:30,app,M000037,Temple Road,"Live wire hanging low across the lane at Temple Road, please hurry"
+C01241,2024-06-25T02:14:00+05:30,whatsapp,,Mill Road,What i sthe procedure to change the name on my bill?
+C01242,2024-06-25T04:15:00+05:30,whatsapp,M000388,Palm Grove Colony,"Wrong bill received for M000388, please check the reading."
+C01243,2024-06-25T06:00:00+05:30,whatsapp,M000388,Palm Grove Colony,"Complaint again - wrong bill received for m000388, please check the reading."
+C01244,2024-06-25T11:48:00+05:30,app,M000189,Airport Road,"My meter M000189 is running very fast, units are going up quickly."
+C01245,2024-06-28T19:03:00+05:30,whatsapp,M000553,Tech Park Road,"Only my connection is off at Tech Park Road, rest of the street is fine. Consumer M000553."
+C01246,2024-07-01T13:43:00+05:30,app,M000060,Bus Stand Circle,My house has no power but my neighbours have supply. Meter number M000060.
+C01247,2024-07-03T19:07:00+05:30,whatsapp,M000294,Sunrise Layout,What is the procedure to change the name on my bill?
+C01248,2024-07-04T01:32:00+05:30,call_center,M000547,Beach Road,Bill is double this month although I used the same. Consumer M000547.
+C01249,2024-07-04T14:14:00+05:30,app,M000448,Quarry Road,Bill is double this month although I used the same. Consumer M000448.
+C01250,2024-07-05T05:11:00+05:30,call_center,M000116,Hospital Road,Meter display is blank at M000116.
+C01251,2024-07-05T13:11:00+05:30,call_center,,Church Street,How do I apply for a new connection?
+C01252,2024-07-05T15:00:00+05:30,call_center,M000431,Court Road,"Live wire hanging low across the lane at Court Road, please hurry"
+C01253,2024-07-05T21:37:00+05:30,call_center,M000128,College Road,"Supply is back now, thanks."
+C01254,2024-07-05T23:32:00+05:30,email,,Garden Street,Lights keep flickering and voltage is very low at Garden Street since evening.
+C01255,2024-07-07T04:43:00+05:30,whatsapp,,Hospital Road,"Only my connection is off at Hospital Road, rest of the street is fine. Consumer unknown."
+C01256,2024-07-08T04:15:00+05:30,whatsapp,,Sunrise Layout,not working
+C01257,2024-07-09T00:37:00+05:30,whatsapp,,Cooperative Colony,Lights keep flickering and voltage is very low at Cooperative Coloyn since evening.
+C01258,2024-07-09T19:59:00+05:30,app,,Industrial Estate Phase 1,"Electric wire has fallen on the road near Industrial Estate Phase 1, children are playing close by!"
+C01259,2024-07-10T05:46:00+05:30,call_center,M000206,Canal Bank Road,"Electric wire has fallen on the road near Canal Bank Road, children are playing close by!"
+C01260,2024-07-10T07:39:00+05:30,call_center,,Industrial Estate Phase 1,"Wrong bill received for unknown, please check the reading."
+C01261,2024-07-11T11:05:00+05:30,call_center,M000201,Mill Road,"Sparks coming from the junction box at Mill Road, burning smell."
+C01262,2024-07-11T19:18:00+05:30,whatsapp,M000207,Mill Road,meter box at Mill Road is open and wires are visible
+C01263,2024-07-13T01:23:00+05:30,call_center,M000120,Harbour Road,power problem
+C01264,2024-07-15T02:02:41+05:30,call_center,M000509,Church Street,no current in Church Street pls fix fast
+C01265,2024-07-15T02:02:47+05:30,app,,Church Street,"Power cut at Church Street, the whole street is affected."
+C01266,2024-07-15T02:03:26+05:30,call_center,M000533,Church Street,no current in Church Street pls fix fast
+C01267,2024-07-15T02:05:32+05:30,call_center,M000525,Mosque Road,no current in Mosque Roadp ls fix fast
+C01268,2024-07-15T02:07:05+05:30,call_center,M000503,Mosque Road,Complaint: supply interrupted at Mosque Road. Neighbours also have no power.
+C01269,2024-07-15T02:07:32+05:30,whatsapp,M000524,Beach Road,No electricity at my house in Beach Road for the past 11 minutes.
+C01270,2024-07-15T02:07:55+05:30,app,,Church Street,"light went off, Church Street. whole colony dark"
+C01271,2024-07-15T02:09:18+05:30,app,M000513,Church Street,There is no power supply in Church Street since 10 minutes. Please restore it.
+C01272,2024-07-15T02:15:21+05:30,call_center,,Mosque Road,Is there a shutdown at Mosque Road? everything is off
+C01273,2024-07-15T02:22:40+05:30,whatsapp,M000527,Mosque Road,No electricity at my house in Mosque Road for the past 29 minutes.
+C01274,2024-07-15T02:24:34+05:30,call_center,M000517,Church Street,no current in Church Street pls fix fast
+C01275,2024-07-15T02:31:56+05:30,app,M000532,Church Street,powr gone again at Church Street!!
+C01276,2024-07-15T02:33:08+05:30,call_center,M000534,Beach Road,"Beach Road alli current illa, yaavaga baruttade?"
+C01277,2024-07-15T02:54:50+05:30,app,,Beach Road,Is there a shutdown at Beach Road? everything is off
+C01278,2024-07-15T03:12:59+05:30,call_center,M000508,Mosque Road,supply failed Mosque Road - factory machines stopped
+C01279,2024-07-15T05:11:26+05:30,call_center,M000533,Church Street,Complaint again - no current in church street pls fix fast
+C01280,2024-07-15T23:49:00+05:30,call_center,M000364,Palm Grove Colony,"Only my connection is off at Palm Grove Colony, rest of the street is fine. Consumer M000364."
+C01281,2024-07-16T04:44:00+05:30,call_center,M000345,Orchard Lane,complaint
+C01282,2024-07-16T16:14:00+05:30,call_center,M000031,Temple Road,What is the procedure to change the name on my bill?
+C01283,2024-07-17T10:24:00+05:30,app,M000393,Stadium Road,"Voltage fluctuation at Stdaium Road, my fridge compressor is cutting off."
+C01284,2024-07-17T13:03:00+05:30,app,,Tech Park Road,Meter display is blank at unknown.
+C01285,2024-07-17T15:15:00+05:30,email,M000463,Granite Yard,"Voltage fluctuation at Granite Yard, my fridge compressor is cutting off."
+C01286,2024-07-17T16:09:00+05:30,email,M000463,Granite Yard,"Complaint again - voltage fluctuation at granite yard, my fridge compressor is cutting off."
+C01287,2024-07-19T03:58:00+05:30,whatsapp,,Silk Lane,"Wrong bill received for unknown, please check the reading."
+C01288,2024-07-19T05:37:00+05:30,call_center,M000331,Orchard Lane,low voltage in Orchard Lane every night after 8 pm
+C01289,2024-07-21T09:46:00+05:30,call_center,M000179,Fish Market Lane,"Only my connection is off at Fish Market Lane, rest of the street is fine. Consumer M000179."
+C01290,2024-07-22T00:15:00+05:30,whatsapp,,Tech Park Road,complaint
+C01291,2024-07-22T12:56:00+05:30,email,M000475,School Street,How do I apply for a new connection?
+C01292,2024-07-23T05:36:00+05:30,whatsapp,M000563,Tech Park Road,meter box at Tech Park Road is open and wires are visible
+C01293,2024-07-24T18:38:00+05:30,call_center,M000159,Fish Market Lane,Thank you for restoring the power.
+C01294,2024-07-24T22:29:00+05:30,app,M000261,Fort Street,"Voltage fluctuation at Fort Street, my fridge compressor is cutting off."
+C01295,2024-07-25T19:06:00+05:30,app,M000279,Sunrise Layout,Pole is leaning dangerously after the rain at Sunrise Layout.
+C01296,2024-07-25T19:57:00+05:30,app,M000279,Sunrise Layout,Complaint again - pole is leaning dangerously after the rain at sunrise layout.
+C01297,2024-07-25T20:25:00+05:30,call_center,,Mill Road,"Voltage fluctuation at Mill Road, my fridge compressor is cutting off."
+C01298,2024-07-26T02:58:00+05:30,call_center,M000095,Bus Stand Circle,"Only my connection is off at Bus Stand Circle, rest of the street is fine. Consumer M000095."
+C01299,2024-07-26T20:19:00+05:30,whatsapp,M000008,Market Yard,Bill is double this month although I used the same. Consumer M000008.
+C01300,2024-07-26T23:27:00+05:30,email,M000527,Beach Road,What is the procedure to change the name on my bill?
+C01301,2024-07-27T04:46:00+05:30,app,M000139,Hospital Road,"Live wire hanging low across the lane at Hospital Road, please hurry"
+C01302,2024-07-27T11:03:20+05:30,call_center,M000273,Sunrise Layout,supply failed Sunrise Layout - factory machines stopped
+C01303,2024-07-27T11:04:55+05:30,call_center,,Sunrise Layout,powr gone again at Sunrise Layout!!
+C01304,2024-07-27T11:06:32+05:30,app,M000258,Cross Road 4th Main,"light went off, Cross Road 4th Main. whole colony dark"
+C01305,2024-07-27T11:07:12+05:30,call_center,M000293,Fort Street,"Fort Street alli current illa, yaavaga baruttade?"
+C01306,2024-07-27T11:09:08+05:30,call_center,,Fort Street,Complaint: supply interrupted at Fort Street. Neighbours also have no power.
+C01307,2024-07-27T11:15:45+05:30,call_center,,Cross Road 4th Main,supply failed Cross Road 4th Main - factory machines stopped
+C01308,2024-07-27T11:15:59+05:30,call_center,,Cross Road 4th Main,"light went off, Cross Road 4th Main. whole colony dark"
+C01309,2024-07-27T11:17:37+05:30,whatsapp,M000261,Cross Road 4th Main,There is no power supply in Cross Road 4th Main since 23 minutes. Please restore it.
+C01310,2024-07-27T11:29:22+05:30,app,M000290,Cross Road 4th Main,"Cross Road 4th Main alli current illa, yaavaga baruttade?"
+C01311,2024-07-27T11:37:20+05:30,call_center,,Sunrise Layout,Is there a shutdown at Sunrise Layout? everything is off
+C01312,2024-07-27T11:41:14+05:30,call_center,M000285,Sunrise Layout,Is there a shutdown at Sunrise Layout? veerything is off
+C01313,2024-07-27T11:44:38+05:30,whatsapp,M000267,Sunrise Layout,supply failed Sunrise Layout - factory machines stopped
+C01314,2024-07-28T01:36:00+05:30,whatsapp,M000300,Sunrise Layout,Meter display is blank at M000300.
+C01315,2024-07-28T09:06:00+05:30,email,,Cross Road 4th Main,"Live wire hanging low across the lane at Cross Road 4th Main, please hurry"
+C01316,2024-07-29T12:17:00+05:30,call_center,M000259,Sunrise Layout,pls call me
+C01317,2024-08-01T03:21:00+05:30,email,M000470,Silk Lane,complaint
+C01318,2024-08-01T04:49:00+05:30,call_center,,Court Road,"Voltage fluctuation at Court oRad, my fridge compressor is cutting off."
+C01319,2024-08-03T14:45:00+05:30,call_center,,Orchard Lane,meter box at Orchard Lane is open and wires are visible
+C01320,2024-08-04T08:28:00+05:30,app,M000031,Lake View Layout,"Wrong bill received for M000031, please check the reading."
+C01321,2024-08-04T10:20:00+05:30,app,M000031,Lake View Layout,"Complaint again - wrong bill received for m000031, please check the reading."
+C01322,2024-08-07T16:42:00+05:30,call_center,M000416,Court Road,pls call me
+C01323,2024-08-07T23:38:00+05:30,call_center,M000432,Highway Service Road,Lights keep flickering and voltage is very low at Highway Service Road since evening.
+C01324,2024-08-08T01:30:00+05:30,app,,Granite Yard,"Voltage fluctuation at Granite Yard, my fridge compressor is cutting off."
+C01325,2024-08-09T16:01:37+05:30,email,M000316,Water Works Road,There is no power supply in Water Works Road since 6 minutes. Please restore it.
+C01326,2024-08-09T16:04:47+05:30,app,M000317,Station Road,supply failed Station Road - factory machines stopped
+C01327,2024-08-09T16:11:10+05:30,whatsapp,,Water Works Road,"light went off, Water Works Road. whole colony dark"
+C01328,2024-08-09T16:12:00+05:30,app,,Station Road,"Station Road alli current illa, yaavaga baruttade?"
+C01329,2024-08-09T16:16:50+05:30,email,,Orchard Lane,"Orchard Lane alli current illa,y aavaga baruttade?"
+C01330,2024-08-09T16:19:16+05:30,call_center,,Orchard Lane,"light went off, Orchard Lane. whole colony dark"
+C01331,2024-08-09T16:19:40+05:30,app,,Water Works Road,powr gone again at Water oWrks Road!!
+C01332,2024-08-09T16:28:38+05:30,whatsapp,,Station Road,"Station Road alli current illa, yaavaga baruttade?"
+C01333,2024-08-09T16:35:32+05:30,app,,Station Road,"bijli nahi hai Station Road mein, kab aayegi?"
+C01334,2024-08-09T16:50:39+05:30,app,M000312,Station Road,supply failed Station Road - factory machines stopped
+C01335,2024-08-09T17:04:11+05:30,whatsapp,M000309,Station Road,Power cut? Station Road dark for 69 mins now
+C01336,2024-08-09T17:05:45+05:30,whatsapp,M000313,Station Road,Is there a shutdown at Station Road? everything is off
+C01337,2024-08-09T21:38:00+05:30,call_center,M000442,Highway Service Road,My house has no power but my neighbours have supply. Meter number M000442.
+C01338,2024-08-10T08:26:00+05:30,call_center,,Market Yard,meter box at Market Yard is open and wires are visible
+C01339,2024-08-10T22:16:00+05:30,call_center,,Mosque Road,What is the procedure to change the name on my bill?
+C01340,2024-08-11T01:00:44+05:30,call_center,,Court Road,Complaint: supply interrupted at Court Road. Neighbours also have no power.
+C01341,2024-08-11T01:01:10+05:30,app,,Highway Service Road,"Power cut at Highway Service Road, the whole street is affected."
+C01342,2024-08-11T01:01:49+05:30,call_center,M000413,Quarry Road,Is there a shtudown at Quarry Road? everything is off
+C01343,2024-08-11T01:04:00+05:30,whatsapp,M000401,Court Road,There is no power supply in Court Road since 7 minutes. Please restore it.
+C01344,2024-08-11T01:08:31+05:30,app,M000407,Court Road,Is three a shutdown at Court Road? everything is off
+C01345,2024-08-11T01:20:13+05:30,call_center,M000416,Highway Service Road,powr gone again at Highway Service Road!!
+C01346,2024-08-11T01:22:09+05:30,whatsapp,M000410,Court Road,powr gone again at Court Road!!
+C01347,2024-08-11T01:28:50+05:30,app,M000432,Court Road,Is there a shutdown at Court Road? everything is off
+C01348,2024-08-11T01:29:33+05:30,app,M000407,Court Road,Power cut? Court Road dark for 38 mins now
+C01349,2024-08-11T01:33:58+05:30,whatsapp,M000445,Court Road,There is no power supply in Court Road since 39 minutes. Please restore it.
+C01350,2024-08-11T01:40:37+05:30,call_center,M000427,Highway Service Road,Power cut? Highway Service Road dark for 47 mins now
+C01351,2024-08-11T02:08:00+05:30,call_center,M000419,Quarry Road,There is no power supply in Quarry Road since 69 minutes. Please restore it.
+C01352,2024-08-11T02:23:35+05:30,call_center,M000450,Court Road,"Court Road alli current illa, yaavaga baruttade?"
+C01353,2024-08-11T02:57:54+05:30,whatsapp,,Highway Service Road,supply failed Highway Service Road - factory machines stopped
+C01354,2024-08-11T06:37:00+05:30,app,M000560,Cooperative Colony,"Only my connection is off at Cooperative Colony, rest of the street is fine. Consumer M000560."
+C01355,2024-08-12T09:28:00+05:30,call_center,M000351,Central Market,Lights keep flickering and voltage is very low at Central Market since evening.
+C01356,2024-08-12T16:09:00+05:30,whatsapp,M000255,Sunrise Layout,Lights keep flickering and voltage is very low at Sunrise Layout since evening.
+C01357,2024-08-13T20:10:00+05:30,app,M000034,Temple Road,Meter display is blank at M000034.
+C01358,2024-08-14T18:53:00+05:30,call_center,,Lake View Layout,"Only my connection is off at Lake View Layout, rest of the street is fine. Consumer unknown."
+C01359,2024-08-16T18:40:00+05:30,app,,Lake View Layout,Bill is double this month although I used the same. Consumer unknown.
+C01360,2024-08-16T20:22:00+05:30,call_center,,Industrial Estate Phase 1,My house has no power but my neighbours have supply. Meter number unknown.
+C01361,2024-08-17T14:10:00+05:30,whatsapp,M000486,School Street,Bill is double this month although I used the same. Consumer M000486.
+C01362,2024-08-18T05:20:00+05:30,app,M000485,School Street,low voltage in School Street every night after 8 pm
+C01363,2024-08-19T02:05:00+05:30,whatsapp,M000021,Lake View Layout,What is the procedure to change then ame on my bill?
+C01364,2024-08-19T20:55:00+05:30,app,M000346,Station Road,Tahnk you for restoring the power.
+C01365,2024-08-20T01:04:00+05:30,whatsapp,M000204,Garden Street,What is the procedure to change the name on my bill?
+C01366,2024-08-21T19:32:00+05:30,app,,Quarry Road,"Voltage fluctuation at Quarry Road, my fridge compressor is cutting off."
+C01367,2024-08-22T08:01:13+05:30,call_center,M000056,Industrial Estate Phase 1,"Industrial Estate Phase 1 alli current illa, yaavaga baruttade?"
+C01368,2024-08-22T08:01:23+05:30,app,,Railway Colony,"bijli nahi hai Railway Colony mein, kab aayegi?"
+C01369,2024-08-22T08:02:46+05:30,call_center,,Railway Colony,There is no power supply in Railway Colony since 10 minutes. Please restore it.
+C01370,2024-08-22T08:04:20+05:30,call_center,M000088,Railway Colony,powr gone again at Railway Colony!!
+C01371,2024-08-22T08:07:41+05:30,app,M000083,Bus Stand Circle,Is there a shutdown at Bus Stand Circle? everything is off
+C01372,2024-08-22T08:08:22+05:30,app,M000062,Industrial Estate Phase 1,"light went off, Industrial Estate Phase 1. whole colony dark"
+C01373,2024-08-22T08:09:12+05:30,whatsapp,M000083,Bus Stand Circle,no current in Bus Stand Circle pls fix fast
+C01374,2024-08-22T08:12:20+05:30,app,M000052,Bus Stand Circle,Complaint: supply interrupted at Bus Stand Circle. Neighbours also have no power.
+C01375,2024-08-22T08:13:18+05:30,call_center,M000052,Industrial Estate Phase 1,Is there a shutdown at Industrial Estate Phase 1? everything is off
+C01376,2024-08-22T08:13:58+05:30,whatsapp,M000056,Bus Stand Circle,powr gone again at Bus Stand Circle!!
+C01377,2024-08-22T08:17:43+05:30,call_center,M000064,Bus Stand Circle,powr gone again at Bus Stand Circle!!
+C01378,2024-08-22T08:24:59+05:30,call_center,M000083,Railway Colony,Is there a shutdown at Railway Colony? everything is off
+C01379,2024-08-22T08:28:59+05:30,call_center,M000082,Railway Colony,"Power cut at Railway Colony, the whole street is affected."
+C01380,2024-08-22T08:33:16+05:30,call_center,M000080,Bus Stand Circle,There is no power supply in Bus Stand Circle since 39 minutes.P lease restore it.
+C01381,2024-08-22T08:40:03+05:30,call_center,M000070,Industrial Estate Phase 1,No electricity at my house in Industrial Estate Phase 1 for the past 41 minutes.
+C01382,2024-08-22T08:47:17+05:30,whatsapp,,Industrial Estate Phase 1,Complaint: supply interrupted at Industrial Estate Phase 1. Neighbours also have no power.
+C01383,2024-08-22T08:49:44+05:30,whatsapp,M000093,Railway Colony,"bijli nahi hai Railway Colony mein, kab aayegi?"
+C01384,2024-08-22T08:50:25+05:30,app,,Industrial Estate Phase 1,"light went off, Industrial Estate Phase 1. whole colony dark"
+C01385,2024-08-22T09:18:30+05:30,app,M000058,Bus Stand Circle,There is no power supply in Bus Stand Circle since 81 minutes. Please restore it.
+C01386,2024-08-22T09:47:43+05:30,call_center,M000064,Bus Stand Circle,Complaint again - powr gone again at bus stand circle!!
+C01387,2024-08-23T11:52:00+05:30,whatsapp,M000022,Lake View Layout,"Voltage flutcuation at Lake View Layout, my fridge compressor is cutting off."
+C01388,2024-08-24T14:17:00+05:30,whatsapp,M000341,Orchard Lane,"Supply is back now, thanks."
+C01389,2024-08-25T13:53:00+05:30,whatsapp,M000190,Fish Market Lane,"Wrong bill received for M000190, please check the reading."
+C01390,2024-08-25T22:50:00+05:30,app,M000494,Granite Yard,Meter display is blank at M000494.
+C01391,2024-08-27T01:23:00+05:30,call_center,M000149,Harbour Road,Bill is double this month although I used the same. Consumer M000149.
+C01392,2024-08-28T05:18:00+05:30,app,M000211,Canal Bank Road,"fuse keeps tripping at my place, Canal Bank Road. no power inside only"
+C01393,2024-08-28T05:41:00+05:30,whatsapp,M000108,Harbour Road,My house has no power but my neighbours have supply. Meter number M000108.
+C01394,2024-08-30T08:00:23+05:30,call_center,,Sunrise Layout,"bijli nahi hai Sunrise Layout mein, kab aayegi?"
+C01395,2024-08-30T08:00:36+05:30,whatsapp,M000288,Fort Street,no current in Fort Street pls fix fast
+C01396,2024-08-30T08:01:19+05:30,whatsapp,M000277,Sunrise Layout,Is there a shutodwn at Sunrise Layout? everything is off
+C01397,2024-08-30T08:03:36+05:30,call_center,M000251,Sunrise Layout,supply failed Sunrise Layout - factory machines stopped
+C01398,2024-08-30T08:06:49+05:30,whatsapp,M000287,Sunrise Layout,"bijli nahi hai Sunrise Layout mein, kab aayegi?"
+C01399,2024-08-30T08:09:50+05:30,call_center,,Sunrise Layout,No electricity at my house in Sunrise Layout for the past 11 minutes.
+C01400,2024-08-30T08:10:02+05:30,call_center,M000295,Sunrise Layout,"bijli nahi hai Sunrise Layout mein, kab aayegi?"
+C01401,2024-08-30T08:15:00+05:30,call_center,,Fort Street,"light went off, Fort Street. whole colony dark"
+C01402,2024-08-30T08:16:21+05:30,call_center,M000255,Sunrise Layout,"light went off, Sunrise Layout. whole colony dark"
+C01403,2024-08-30T08:17:26+05:30,whatsapp,M000254,Sunrise Layout,no current in Sunrise Layout pls fix fast
+C01404,2024-08-30T08:22:18+05:30,call_center,,Fort Street,There is no power supply in Fort Street since 27 minutes. Please restore it.
+C01405,2024-08-30T08:23:39+05:30,app,M000268,Cross Road 4th Main,"light went off, Cross Road 4th Main. whole colony dark"
+C01406,2024-08-30T08:24:00+05:30,call_center,M000061,Bus Stand Circle,meter box at Bus Stand Circle is open and wires are visible
+C01407,2024-08-30T08:31:07+05:30,call_center,M000263,Cross Road 4th Main,"light went off, Cross Road 4th Main. whole coolny dark"
+C01408,2024-08-30T08:55:44+05:30,call_center,M000256,Sunrise Layout,Power cut? Sunrise Layout dark for 60 mins now
+C01409,2024-08-30T09:07:00+05:30,call_center,,Fort Street,no current in Fort Street pls fix fast
+C01410,2024-08-30T11:38:00+05:30,app,M000287,Fort Street,"Voltage fluctuation at Fort Street, my fridge compressor is cutting off."
+C01411,2024-08-30T11:40:00+05:30,call_center,,Station Road,Meter display is blank at unknown.
+C01412,2024-08-30T20:27:00+05:30,app,M000015,Market Yard,"fuse keeps tripping at my place, Market Yard. no power inside only"
+C01413,2024-08-31T21:41:00+05:30,call_center,,Water Works Road,Lights keep flickering and voltage is very low at Water Works Road since evening.
+C01414,2024-09-01T08:23:00+05:30,whatsapp,,Temple Road,"My meter unknown is running very fast, units are going up quickly."
+C01415,2024-09-01T08:54:00+05:30,whatsapp,,Railway Colony,"Live wire hanging low across the lane at Railway Colony, please hurry"
+C01416,2024-09-02T02:09:00+05:30,whatsapp,M000033,Market Yard,complaint
+C01417,2024-09-02T08:30:00+05:30,call_center,M000208,Garden Street,My house has no power but my neighbours have supply. Meter number M000208.
+C01418,2024-09-04T00:43:00+05:30,call_center,M000554,Lakeshore Drive,"My meter M000554 is running very fast, units are going up quickly."
+C01419,2024-09-04T16:23:00+05:30,whatsapp,M000174,Airport Road,not working
+C01420,2024-09-04T19:08:00+05:30,app,M000420,Highway Service Road,My house has no power but my neighbours have supply. Meter number M000420.
+C01421,2024-09-05T15:20:00+05:30,call_center,,Church Street,Transformer near Church Street is sparking and smoking.
+C01422,2024-09-06T14:50:00+05:30,call_center,,College Road,"Supply is back now, thanks."
+C01423,2024-09-07T02:58:00+05:30,app,M000104,College Road,Transformer near College Road is sparking and smoking.
+C01424,2024-09-07T03:06:00+05:30,call_center,M000042,Market Yard,Meter displayi s blank at M000042.
+C01425,2024-09-07T22:36:00+05:30,call_center,M000189,Airport Road,"fuse keeps tripping at my place, Airport Road. no power inside only"
+C01426,2024-09-07T23:14:26+05:30,app,M000191,Hill View Colony,Complaint: supply interrupted at Hill View Colony. Neighbours also have no power.
+C01427,2024-09-07T23:50:13+05:30,call_center,M000200,Fish Market Lane,powr gone again at Fish Market Lane!!
+C01428,2024-09-08T02:22:00+05:30,call_center,M000409,Court Road,Bill is double this month although I used the same. Consumer M000409.
+C01429,2024-09-09T15:16:00+05:30,call_center,M000070,Bus Stand Circle,Bill is double this month although I used the same. Consumer M000070.
+C01430,2024-09-10T20:51:00+05:30,whatsapp,M000252,Fort Street,My house has no power but my neighbours have supply. Meter number M000252.
+C01431,2024-09-11T02:01:00+05:30,call_center,M000152,Fish Market Lane,low voltage in Fish Market Lane every night after 8 pm
+C01432,2024-09-11T05:47:00+05:30,app,M000522,Church Street,"Only my connection is off at Church Street, rest of the street is fine. Consumer M000522."
+C01433,2024-09-11T06:15:00+05:30,email,,Water Works Road,My house has no power but my neighbours have supply. Meter number unknown.
+C01434,2024-09-11T07:56:00+05:30,app,M000522,Church Street,"Complaint again - only my connection is off at church street, rest of the street is fine. consumer m000522."
+C01435,2024-09-11T12:10:00+05:30,app,M000257,Fort Street,"Only my connection is off at Fort Street, rest of the street is fine. Consumer M000257."
+C01436,2024-09-12T03:17:00+05:30,call_center,M000169,Fish Market Lane,Meter display is blank at M000169.
+C01437,2024-09-13T23:35:00+05:30,call_center,M000121,Hospital Road,Bill is double this month although I used the same. Consumer M000121.
+C01438,2024-09-14T00:46:00+05:30,call_center,M000086,Railway Colony,Thank you for restoring the power.
+C01439,2024-09-14T03:28:00+05:30,call_center,M000121,Hospital Road,Complaint again - bill is double this month although i used the same. consumer m000121.
+C01440,2024-09-14T08:00:00+05:30,app,,Sunrise Layout,"Only my connection is off at Sunrise Layout, rest of the street is fine. Consumer unknown."
+C01441,2024-09-15T00:15:59+05:30,app,M000597,Cooperative Colony,"bijli nahi hai Cooperative Colony mein, kab aayegi?"
+C01442,2024-09-15T00:17:44+05:30,app,M000574,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 22 minutes.
+C01443,2024-09-15T00:20:58+05:30,app,M000560,Tech Park Road,Is there a shutdown at Tech Park Road? everything is off
+C01444,2024-09-15T00:21:35+05:30,call_center,,Tech Park Road,Complaint: supply interrupted at Tech Park Road. Neighbours also have no power.
+C01445,2024-09-15T00:31:38+05:30,call_center,M000581,Lakeshore Drive,"bijli nahi hai Lakeshore Drive mein, kab aayegi?"
+C01446,2024-09-15T00:31:52+05:30,call_center,M000577,Tech Park Road,supply failed Tech Park Road - factory machines stopped
+C01447,2024-09-15T00:35:40+05:30,call_center,,Cooperative Colony,supply failed Cooperative Colony - factory machines stopped
+C01448,2024-09-15T00:40:05+05:30,app,,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 46 minutes.
+C01449,2024-09-15T00:48:45+05:30,whatsapp,M000568,Cooperative Colony,Power cut? Cooperative Colony dark for 49 mins now
+C01450,2024-09-15T00:49:07+05:30,email,,Lakeshore Drive,"Lakeshore Drive alli current illa, yaavaga baruttade?"
+C01451,2024-09-15T00:59:11+05:30,call_center,M000579,Tech Park Road,"light went off, Tech Park Road. whole colony dark"
+C01452,2024-09-15T02:14:45+05:30,whatsapp,M000568,Cooperative Colony,Complaint again - power cut? cooperative colony dark for 49 mins now
+C01453,2024-09-16T02:05:00+05:30,call_center,M000021,Market Yard,"Only my connection is off at Market Yard, rest of the street is fine. Consumer M000021."
+C01454,2024-09-16T02:39:00+05:30,call_center,M000284,Fort Street,"Voltage fluctuation at Fort Street, my fridge compressor is cutting off."
+C01455,2024-09-16T09:55:00+05:30,app,,Lake View Layout,low voltage in Lake View Layout every night after 8 pm
+C01456,2024-09-17T00:01:10+05:30,call_center,M000559,Lakeshore Drive,No electricity at my house in Lakeshore Drive for the past 8 minutes.
+C01457,2024-09-17T00:03:39+05:30,call_center,,Lakeshore Drive,Complaint: supply interrupted at Lakeshore Drive. Neighbours also have no power.
+C01458,2024-09-17T00:05:37+05:30,whatsapp,,Cooperative Colony,powr gone again at Cooperative Colony!!
+C01459,2024-09-17T00:07:08+05:30,call_center,,Lakeshore Drive,There is no power supply in Lakeshore Drive since 9 minutes. Please restore it.
+C01460,2024-09-17T00:07:21+05:30,whatsapp,M000561,Tech Park Road,Complaint: supply interrupted at Tech Park Road. Neighbours also have no power.
+C01461,2024-09-17T00:08:43+05:30,email,M000594,Lakeshore Drive,There is no power supply in Lakeshore Drive since 11 minutes. Please restore it.
+C01462,2024-09-17T00:14:54+05:30,call_center,M000577,Lakeshore Drive,There is no power supply in Lakeshore Drive since 17 minutes. Please restore it.
+C01463,2024-09-17T00:15:36+05:30,app,,Lakeshore Drive,Is there a shutdown at Lakeshore Drive? everything is off
+C01464,2024-09-17T00:16:41+05:30,call_center,,Lakeshore Drive,Power cut? Lakeshore Drive dark for 18 mins now
+C01465,2024-09-17T00:16:51+05:30,email,M000598,Lakeshore Drive,"bijli nahi hai Lakeshore Drive mein, kab aayegi?"
+C01466,2024-09-17T00:18:22+05:30,whatsapp,,Lakeshore Drive,supply failed Lakeshore Drive - factory machines stopped
+C01467,2024-09-17T00:19:01+05:30,app,,Tech Park Road,No electricity at my house in Tech Park Road for the past 21 minutes.
+C01468,2024-09-17T00:23:32+05:30,app,,Lakeshore Drive,"Power cut at Lakeshore Drive, the whole steret is affected."
+C01469,2024-09-17T00:24:46+05:30,call_center,,Lakeshore Drive,"light went off, Lakeshore Drive. whole colony dark"
+C01470,2024-09-17T00:27:08+05:30,app,M000585,Tech Park Road,supply failed Tech Park Road - factory machines stopped
+C01471,2024-09-17T00:31:45+05:30,app,,Lakeshore Drive,Power cut? Lakeshore Drive dark for 38 mins now
+C01472,2024-09-17T00:39:54+05:30,app,M000584,Cooperative Colony,Power cut? Cooperative Colony dark for 48 mins now
+C01473,2024-09-17T00:48:24+05:30,app,M000558,Tech Park Road,"bijli nahi hai Tech Park Road mein, kab aayegi?"
+C01474,2024-09-17T00:51:32+05:30,email,M000590,Cooperative Colony,"light went off, Cooperative Colony. whole colony dark"
+C01475,2024-09-17T00:54:00+05:30,whatsapp,M000571,Cooperative Colony,Power cut? Cooperative Colony dark for 62 mins now
+C01476,2024-09-17T00:54:00+05:30,whatsapp,M000591,Lakeshore Drive,Is there a shutdown at Lakeshore Drive? everything is off
+C01477,2024-09-17T00:54:00+05:30,call_center,M000572,Lakeshore Drive,Power cut? Lakeshore Drive dark for 60 mins now
+C01478,2024-09-17T02:36:08+05:30,app,M000585,Tech Park Road,Complaint again - supply failed tech park road - factory machines stopped
+C01479,2024-09-17T09:07:00+05:30,app,,Railway Colony,meter box at Railway Colony is open and wires are visible
+C01480,2024-09-20T10:40:00+05:30,call_center,M000455,Silk Lane,"Electric wire has fallen on the road near Silk Lane, children are playing close by!"
+C01481,2024-09-21T23:13:00+05:30,app,M000228,Garden Street,Pole is leaning dangerously after the rain at Garden Street.
+C01482,2024-09-22T05:01:00+05:30,whatsapp,M000077,Bus Stand Circle,"Supply is back now, thanks."
+C01483,2024-09-23T14:22:00+05:30,whatsapp,M000414,Highway Service Road,"Wrong bill received for M000414, please check the reading."
+C01484,2024-09-24T03:54:00+05:30,whatsapp,M000592,Tech Park Road,Lights keep flickering and voltage is very low at Tech Park Road since evening.
+C01485,2024-09-25T04:35:00+05:30,call_center,M000534,Church Street,"Live wire hanging low across the lane at Church Street, please hurry"
+C01486,2024-09-25T22:50:00+05:30,app,M000199,Fish Market Lane,low voltage in Fish Market Lane every night after 8 pm
+C01487,2024-09-25T23:01:00+05:30,call_center,M000188,Fish Market Lane,My house has no power but my neighbours hvae supply. Meter number M000188.
+C01488,2024-09-26T05:19:00+05:30,app,,Hill View Colony,Lights keep flickering and voltage is very low at Hill View Colony since evening.
+C01489,2024-09-27T00:53:00+05:30,call_center,M000237,Mill Road,How do I apply for a new connection?
+C01490,2024-09-27T18:13:00+05:30,app,M000006,Temple Road,How do I apply for a new connection?
+C01491,2024-09-28T05:56:00+05:30,call_center,M000142,Harbour Road,How do I apply for a nwe connection?
+C01492,2024-09-29T16:53:00+05:30,app,M000211,Garden Street,"Only my connection is off at Garden Street, rest of the street is fine. Consumer M000211."
+C01493,2024-10-07T04:01:10+05:30,app,M000090,Railway Colony,supply failed Railway Colony - factory machines stopped
+C01494,2024-10-07T04:04:04+05:30,app,M000083,Railway Colony,supply failed Railway Colony - factory machines stopped
+C01495,2024-10-07T04:07:13+05:30,app,M000081,Railway Colony,"Railway Colony alli current illa, yaavaga baruttade?"
+C01496,2024-10-07T04:08:43+05:30,app,M000084,Bus Stand Circle,"light went off, Bus Stand Circle. whole colony dark"
+C01497,2024-10-07T04:08:47+05:30,app,,Railway Colony,no current in Railway Colony pls fix fast
+C01498,2024-10-07T04:09:06+05:30,call_center,M000085,Railway Colony,no current in Railway Colony pls fix fast
+C01499,2024-10-07T04:17:14+05:30,app,M000068,Bus Stand Circle,There is no power supply in Bus Stand Circle since 23 minutes. Please restore it.
+C01500,2024-10-07T04:17:53+05:30,app,,Bus Stand Circle,There is no power supply in Bus Stand Circle since 19 minutes. Please restore it.
+C01501,2024-10-07T04:22:53+05:30,app,M000055,Railway Colony,"bijli nahi hai Railway Colony mein, kab aayegi?"
+C01502,2024-10-07T04:31:08+05:30,app,,Bus Stand Circle,"Power cut at Bus Stand Circle, the whole street is affected."
+C01503,2024-10-07T04:32:13+05:30,app,,Bus Stand Circle,no current in Bus Stand Circle pls fix fast
+C01504,2024-10-07T04:49:28+05:30,call_center,,Industrial Estate Phase 1,Complaint: supply interrupted at Industrial Estate Phase 1. Neighbours aslo have no power.
+C01505,2024-10-07T04:50:41+05:30,call_center,M000056,Industrial Estate Phase 1,"bijli nahi hai Industrial Estate Phase 1 mein, kab aayegi?"
+C01506,2024-10-07T04:53:50+05:30,app,M000098,Railway Colony,"Power cut at Railway Colony, the whole street is affected."
+C01507,2024-10-07T04:55:17+05:30,call_center,M000055,Bus Stand Circle,Power cut? Bus Stand Circle dark for 60 mins now
+C01508,2024-10-12T16:01:25+05:30,call_center,M000345,Orchard Lane,No electricity at my house in Orchard Lane for the past 6 minutes.
+C01509,2024-10-12T16:01:55+05:30,app,,Water Works Road,No electricity at my house in Water Works Road for the past 4 minutes.
+C01510,2024-10-12T16:06:51+05:30,call_center,,Orchard Lane,Is there a shutdown at Orchard Lane? everything is off
+C01511,2024-10-12T16:07:07+05:30,app,M000325,Water Works Road,Is there a shutdown at Water Works Road? everything is off
+C01512,2024-10-12T16:09:46+05:30,app,,Orchard Lane,"light went off, Orchard Lane. whole colony dark"
+C01513,2024-10-12T16:12:56+05:30,app,M000344,Orchard Lane,"Orchard Lane alli current illa, yaavaga baruttade?"
+C01514,2024-10-12T16:14:42+05:30,call_center,,Water Works Road,"bijli nahi hai Water Works Road mein, kab aayegi?"
+C01515,2024-10-12T16:20:29+05:30,call_center,M000339,Water Works Road,"light went off, Water Works Road. whole colony dark"
+C01516,2024-10-12T16:26:33+05:30,call_center,,Water Works Road,There is no power supply in Water Works Road since 33 minutes. Please restore it.
+C01517,2024-10-12T16:28:34+05:30,email,,Station Road,There is no power supply in Station Road since 33 minutes. Please restore it.
+C01518,2024-10-12T16:33:28+05:30,app,M000307,Orchard Lane,"Orchard Lane alli current illa, yaavaga baruttade?"
+C01519,2024-10-12T16:34:00+05:30,whatsapp,M000308,Orchard Lane,Complaint: supply interrupted at Orchard Lane. Neighbours also have no power.
+C01520,2024-10-12T16:51:12+05:30,whatsapp,,Water Works Road,supply failed Water Works Road - factory machines stopped
+C01521,2024-10-25T02:03:05+05:30,app,M000196,Airport Road,supply failed Airport Road - factory machines stopped
+C01522,2024-10-25T02:04:04+05:30,call_center,M000176,Fish Market Lane,There is no power supply in Fish Market Lane since 12 minutes. Please restore it.
+C01523,2024-10-25T02:05:49+05:30,whatsapp,M000200,Airport Road,powr gone again at Airport Road!!
+C01524,2024-10-25T02:12:35+05:30,whatsapp,,Fish Market Lane,Is there a shutdown at Fish Market Lane? everything is off
+C01525,2024-10-25T02:14:22+05:30,app,,Airport Road,Complaint: supply interrupted at Airport Road. Neighbours also have no power.
+C01526,2024-10-25T02:19:06+05:30,call_center,M000163,Hill View Colony,"light went off, Hill View Colony. whole colony dark"
+C01527,2024-10-25T02:21:03+05:30,whatsapp,M000188,Fish Market Lane,Is there a shutdown at Fish Market Lane? everything is off
+C01528,2024-10-25T02:35:20+05:30,call_center,,Airport Road,"bijli nahi hai Airport Road mein, kab aayegi?"
+C01529,2024-10-25T02:44:46+05:30,call_center,,Airport Road,Is there a shutdown at Airprot Road? everything is off
+C01530,2024-10-25T02:55:48+05:30,whatsapp,M000196,Hill View Colony,No electricity at my house in Hill View Colony for the past 57 minutes.
+C01531,2024-10-25T02:55:48+05:30,call_center,M000173,Airport Road,"Power cut at Airport Road, the whole street is affected."
+C01532,2024-11-04T10:00:30+05:30,app,M000363,Central Market,Complaint: supply interrupted at Central Market. Neighbours also have no power.
+C01533,2024-11-04T10:00:42+05:30,app,M000372,Central Market,supply failed Central Market - factory machines stopped
+C01534,2024-11-04T10:02:05+05:30,call_center,M000366,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 7 minutes.
+C01535,2024-11-04T10:02:28+05:30,app,M000377,Central Market,Is there a shutdown at Central Market? everything is off
+C01536,2024-11-04T10:05:12+05:30,app,,Stadium Road,"light went off, Stadium Road. whole colony dark"
+C01537,2024-11-04T10:08:56+05:30,app,,Palm Grove Colony,"bijli nahi hai Palm Grove Colony mein, kab aayegi?"
+C01538,2024-11-04T10:11:10+05:30,call_center,,Stadium Road,no current in Stadium Road pls fix fast
+C01539,2024-11-04T10:15:22+05:30,email,,Palm Grove Colony,no current in Palm Grove Colony pls fix fast
+C01540,2024-11-04T10:22:09+05:30,whatsapp,M000398,Palm Grove Colony,supply failed Palm Grove Colony - factory machines stopped
+C01541,2024-11-04T10:28:07+05:30,app,,Palm Grove Colony,No electricity at my house in Palm Grove Colony for the past 29 minutes.
+C01542,2024-11-04T10:38:17+05:30,call_center,,Central Market,"light went off, Central Market. whole colony dark"
+C01543,2024-11-04T10:40:53+05:30,whatsapp,,Central Market,"Central Market alli current illa, yaavaga baruttade?"
+C01544,2024-11-04T10:46:06+05:30,call_center,,Central Market,There is no power supply in Central Market since 51 minutes. Please restore it.
+C01545,2024-11-04T10:49:27+05:30,whatsapp,,Central Market,powr gone again at Central Market!!
+C01546,2024-11-04T11:18:37+05:30,call_center,,Central Market,"Power cut at Central Market, the whole street is affected."
+C01547,2024-11-09T14:02:04+05:30,call_center,,Mill Road,Power cut? Mill Road dark for 4 mins now
+C01548,2024-11-09T14:02:57+05:30,call_center,,Garden Street,powr gone again at Garden Street!!
+C01549,2024-11-09T14:06:57+05:30,app,,Garden Street,"light went off, Garden Street. whole colony dark"
+C01550,2024-11-09T14:13:21+05:30,whatsapp,,Garden Street,no current in Garden Street pls fix fast
+C01551,2024-11-09T14:17:22+05:30,call_center,M000237,Canal Bank Road,"light went off, Canal Bank Road. whole colony dark"
+C01552,2024-11-09T14:21:12+05:30,whatsapp,,Canal Bank Road,There is no power supply in Canal Bank Road since 27 minutes. Please restore it.
+C01553,2024-11-09T14:23:28+05:30,whatsapp,,Canal Bank Road,No electricity at my house in Canal Bank Road for the past 25 minutes.
+C01554,2024-11-09T14:27:44+05:30,app,M000213,Mill Road,"Power cut at Mill Road, the whole street is affected."
+C01555,2024-11-09T14:27:56+05:30,app,M000210,Garden Street,"Power cut at Garden Street, the whole street is affected."
+C01556,2024-11-09T14:37:29+05:30,whatsapp,,Mill Road,Power cut? Mill Road dark for 44 mnis now
+C01557,2024-11-09T14:48:01+05:30,app,,Canal Bank Road,powr gone again at Canal Bank Road!!
+C01558,2024-11-13T08:00:02+05:30,call_center,M000016,Lake View Layout,"light went off, Lake View Layout. whole colony dark"
+C01559,2024-11-13T08:00:42+05:30,call_center,M000048,Temple Road,no current in Temple Road pls fix fast
+C01560,2024-11-13T08:01:13+05:30,whatsapp,,Temple Road,Complaint: supply interrupteda t Temple Road. Neighbours also have no power.
+C01561,2024-11-13T08:02:53+05:30,app,,Temple Road,no current in Temple Road pls fix fast
+C01562,2024-11-13T08:02:55+05:30,whatsapp,M000010,Market Yard,"Market Yard alli current illa, yaavaga baruttade?"
+C01563,2024-11-13T08:05:24+05:30,whatsapp,,Temple Road,"Power cut at Temple Road, the whole street is affected."
+C01564,2024-11-13T08:05:59+05:30,whatsapp,,Lake View Layout,no current in LakeV iew Layout pls fix fast
+C01565,2024-11-13T08:10:05+05:30,whatsapp,M000014,Temple Road,powr gone again at Temple Road!!
+C01566,2024-11-13T08:13:08+05:30,call_center,M000041,Lake View Layout,"bijli nahi hai Lake View Layout mein, kab aayegi?"
+C01567,2024-11-13T08:14:52+05:30,call_center,,Lake View Layout,There is no power supply in Lake View Layout since 15 minutes. Please restore it.
+C01568,2024-11-13T08:17:40+05:30,app,,Lake View Layout,"Power cut at Lake View Layout, the whole street is affected."
+C01569,2024-11-13T08:21:57+05:30,call_center,M000018,Temple Road,Is there a shutdown at Temple Road? everything is off
+C01570,2024-11-13T08:23:39+05:30,app,,Market Yard,Power cut? Market Yard dark for 29 mins now
+C01571,2024-11-13T08:32:45+05:30,call_center,M000002,Temple Road,no current in Temple Road pls fix fast
+C01572,2024-11-13T08:33:55+05:30,app,M000007,Market Yard,Is there a shutdown at Market Yard? everything is off
+C01573,2024-11-13T08:36:53+05:30,whatsapp,,Temple Road,No electricity at my house in Temple Road for the past 39 minutes.
+C01574,2024-11-13T08:37:33+05:30,whatsapp,M000031,Market Yard,There is no power supply in Market Yard since 41 minutes. Please restore it.
+C01575,2024-11-13T11:31:33+05:30,whatsapp,M000031,Market Yard,Complaint again - there is no power supply in market yard since 41 minutes. please restore it.
+C01576,2024-11-13T15:02:08+05:30,call_center,M000466,School Street,Is there a shutdown at School Street? everything is off
+C01577,2024-11-13T15:03:41+05:30,call_center,,Silk Lane,"bijli nahi hai Silk Lane mein, kab aayegi?"
+C01578,2024-11-13T15:05:25+05:30,call_center,,School Street,no current in School Street pls fix fast
+C01579,2024-11-13T15:06:55+05:30,app,M000459,Granite Yard,Complaint: supply interrupted at Granite Yard. Neighbours also have no power.
+C01580,2024-11-13T15:07:06+05:30,app,M000456,School Street,Complaint: supply interrupted at School Street. Neighbours also have no power.
+C01581,2024-11-13T15:09:40+05:30,call_center,,Granite Yard,powr gone again at Granite Yard!!
+C01582,2024-11-13T15:10:46+05:30,call_center,,Silk Lane,"light went off, Silk Lane. whole colony dark"
+C01583,2024-11-13T15:11:56+05:30,whatsapp,M000499,Silk Lane,Complaint: supply interrupted at Silk Lane. Neighbours also have no power.
+C01584,2024-11-13T15:12:32+05:30,app,M000494,Granite Yard,Power cut? Granite Yard dark for 15 mins now
+C01585,2024-11-13T15:12:52+05:30,app,,Silk Lane,supply failed Silk Lane - factory machines stopped
+C01586,2024-11-13T15:23:18+05:30,call_center,M000473,Silk Lane,There is no power supply in Silk Lane since 32 minutes. Please restore it.
+C01587,2024-11-13T15:26:15+05:30,app,,Silk Lane,"Silk Lane alli current illa, yaavaga baruttade?"
+C01588,2024-11-13T15:30:56+05:30,call_center,M000480,Silk Lane,Is there a shutdown at Silk Laen? everything is off
+C01589,2024-11-13T16:40:56+05:30,whatsapp,M000499,Silk Lane,Complaint again - complaint: supply interrupted at silk lane. neighbours also have no power.
+C01590,2024-12-28T23:00:09+05:30,whatsapp,M000236,Mill Road,There is no power supply in Mill Road since 3 minutes. Please restore it.
+C01591,2024-12-28T23:02:02+05:30,whatsapp,M000212,Mill Road,Is there a shutdown at Mill Road? everything is off
+C01592,2024-12-28T23:06:54+05:30,call_center,,Canal Bank Road,Transformer near Canal Bank Road is spakring and smoking.
+C01593,2024-12-28T23:10:13+05:30,app,,Mill Road,"Power cut at Mill Road, the whole tsreet is affected."
+C01594,2024-12-28T23:12:18+05:30,call_center,,Garden Street,There is no power supply in Garden Street since 13 minutes. Please restore it.
+C01595,2024-12-28T23:12:58+05:30,call_center,M000205,Garden Street,"light went off, Garden Street. whole colony dark"
+C01596,2024-12-28T23:13:44+05:30,whatsapp,,Mill Road,"Mill Road alli current illa, yaavaga baruttade?"
+C01597,2024-12-28T23:24:09+05:30,app,M000230,Canal Bank Road,Power cut? Canal Bank Road dark for 33 mins now
+C01598,2024-12-28T23:35:28+05:30,whatsapp,M000236,Canal Bank Road,supply failed Canal Bank Road - factory machines stopped
+C01599,2024-12-28T23:36:03+05:30,app,,Mill Road,"Mill Road alli current illa, yaavaga baruttade?"
+C01600,2024-12-28T23:36:30+05:30,whatsapp,,Mill Road,There is no power supply in Mill Road since 37 minutes. Please restore it.
+C01601,2024-12-28T23:48:17+05:30,whatsapp,M000210,Garden Street,Complaint: supply interrupted at Garden Street. Neighbours also have no power.
+C01602,2024-12-29T00:53:02+05:30,whatsapp,M000212,Mill Road,Complaint again - is there a shutdown at mill road? everything is off

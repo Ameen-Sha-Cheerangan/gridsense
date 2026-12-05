@@ -1,0 +1,38 @@
+groups:
+  - name: gridsense
+    rules:
+      - alert: ServiceDown
+        expr: up{job="gridsense"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations: {summary: "{{ $labels.service }} is not answering /metrics"}
+      - alert: PipelineStale
+        expr: gridsense_pipeline_last_success_age_hours > 26
+        labels: {severity: ticket}
+        annotations: {summary: "No successful nightly pipeline run for over 26 hours"}
+      - alert: PipelineFailed
+        expr: gridsense_pipeline_last_run_failed == 1
+        labels: {severity: ticket}
+        annotations: {summary: "The latest pipeline run failed"}
+      - alert: QuarantineHigh
+        expr: gridsense_quarantine_rate > 0.05
+        labels: {severity: ticket}
+        annotations: {summary: "Over 5% of rows quarantined in the last good run"}
+      - alert: DriftMajor
+        expr: gridsense_drift_psi > 0.25
+        for: 1h
+        labels: {severity: ticket}
+        annotations: {summary: "PSI {{ $value }} on {{ $labels.model }}/{{ $labels.feature }}: consider retraining"}
+      - alert: FeederDataStale
+        expr: gridsense_stale_feeders > 0
+        for: 30m
+        labels: {severity: ticket}
+        annotations: {summary: "{{ $value }} feeder(s) without a reading for over 6 hours: forecasts are flagged stale"}
+      - alert: ForecastErrorDrift
+        expr: gridsense_error_drift_ratio > 1.25
+        labels: {severity: ticket}
+        annotations: {summary: "Served forecaster {{ $labels.model_version }}: recent WAPE {{ $value }}x its reference"}
+      - alert: LabelDrift
+        expr: abs(gridsense_label_rate_change) > 0.15
+        labels: {severity: ticket}
+        annotations: {summary: "Confirmed-inspection rate moved {{ $value }}: review the anomaly model"}

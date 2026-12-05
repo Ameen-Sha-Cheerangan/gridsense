@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: GridSense Knowledge API
+  version: 1.0.0
+  description: STARTER CONTRACT. The owning squad may add endpoints and fields (additive changes only)
+    and must keep what is here.
+paths:
+  /api/v1/ask:
+    post:
+      summary: Cited answer or refusal
+      description: 'Roles: engineer, operator'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+  /api/v1/ask/stream:
+    get:
+      summary: Streamed answer (server-sent events)
+      description: 'Roles: engineer, operator'
+      responses:
+        '200':
+          description: OK
+          content: {}
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: question
+        in: query
+        required: true
+        schema:
+          type: string
+        description: ''
+  /api/v1/documents:
+    get:
+      summary: List sources and versions
+      description: 'Roles: engineer'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocList'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Ingest a document
+      description: 'Roles: admin'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocIn'
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: alive
+  /ready:
+    get:
+      summary: Readiness (dependencies usable)
+      responses:
+        '200':
+          description: ready
+        '503':
+          description: not ready
+  /model-info:
+    get:
+      summary: Model or index version and training metadata
+      responses:
+        '200':
+          description: info
+components:
+  schemas:
+    Question:
+      type: object
+      properties:
+        question: &id001
+          type: string
+        filters:
+          type: object
+    Citation:
+      type: object
+      properties:
+        document: *id001
+        section: *id001
+        page:
+          type: integer
+        score:
+          type: number
+        snippet: *id001
+    Answer:
+      type: object
+      properties:
+        answer: *id001
+        refused:
+          type: boolean
+        reason: *id001
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+        index_version: *id001
+    Doc:
+      type: object
+      properties:
+        doc_id: *id001
+        title: *id001
+        version: *id001
+        effective: *id001
+        status: *id001
+    DocList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Doc'
+    DocIn:
+      type: object
+      properties:
+        title: *id001
+        version: *id001
+        effective: *id001
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearer: []

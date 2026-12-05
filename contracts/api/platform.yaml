@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: GridSense Platform API
+  version: 1.0.0
+  description: STARTER CONTRACT. The owning squad may add endpoints and fields (additive changes only)
+    and must keep what is here.
+paths:
+  /api/v1/auth/login:
+    post:
+      summary: Issue a token
+      description: 'Roles: public'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /api/v1/auth/me:
+    get:
+      summary: Current user and role
+      description: 'Roles: any'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/platform/pipeline-status:
+    get:
+      summary: Latest pipeline runs and data-quality rates
+      description: 'Roles: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineStatus'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/platform/drift:
+    get:
+      summary: Drift indicators per model and input
+      description: 'Roles: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftReport'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/platform/models:
+    get:
+      summary: Registered models, champion and challenger versions
+      description: 'Roles: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200':
+          description: alive
+  /ready:
+    get:
+      summary: Readiness (dependencies usable)
+      responses:
+        '200':
+          description: ready
+        '503':
+          description: not ready
+  /model-info:
+    get:
+      summary: Model or index version and training metadata
+      responses:
+        '200':
+          description: info
+components:
+  schemas:
+    Login:
+      type: object
+      properties:
+        username: &id001
+          type: string
+        password: *id001
+    Token:
+      type: object
+      properties:
+        access_token: *id001
+        token_type: *id001
+        expires_in: &id002
+          type: integer
+    User:
+      type: object
+      properties:
+        username: *id001
+        role:
+          type: string
+          enum:
+          - operator
+          - engineer
+          - planner
+          - admin
+    PipelineStatus:
+      type: object
+      properties:
+        runs:
+          type: array
+          items:
+            type: object
+            properties:
+              run_id: *id001
+              status: *id001
+              started:
+                type: string
+                format: date-time
+              rows_in: *id002
+              rows_quarantined: *id002
+    DriftReport:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              model: *id001
+              feature: *id001
+              psi: &id003
+                type: number
+              status: *id001
+    ModelList:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            type: object
+            properties:
+              name: *id001
+              champion: *id001
+              challenger: *id001
+              metric: *id003
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearer: []

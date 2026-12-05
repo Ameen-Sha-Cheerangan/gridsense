@@ -1,0 +1,8 @@
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.4
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+pyjwt==2.15.1
+pypdf==7.2.0
+numpy==2.5.4

@@ -1,0 +1,256 @@
+# GridSense stack. Start everything from the repo root with:  docker compose up -d --build
+# Load the data (one-off job, safe to re-run):                docker compose run --rm pipeline
+# Images are tagged with the commit (GIT_SHA), never "latest".
+
+name: gridsense
+
+# Raw zone: Azure Blob Storage, emulated locally by Azurite. Its key below is Microsoft's published emulator key,
+# not a secret. For real Azure, set AZURE_STORAGE_CONNECTION_STRING in .env to the storage account's string.
+x-storage: &storage
+  AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;}
+  BLOB_RAW_CONTAINER: gridsense-raw
+  BLOB_PROCESSED_CONTAINER: gridsense-processed
+
+x-service-defaults: &service-defaults
+  env_file: ../.env
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gridsense
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      PIPELINE_DB_PASSWORD: ${PIPELINE_DB_PASSWORD:?set PIPELINE_DB_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports: ["5432:5432"]          # so notebooks on the host can read the cleaned tables
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gridsense"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Schema migrations (infra/db/migrations), run once on every `up` before any service starts. Uses the owner
+  # account because the services' own users cannot change the schema. Already-applied files are skipped; an
+  # applied file whose contents changed stops the start-up (pipeline/migrate.py).
+  migrate:
+    image: gridsense/platform:${GIT_SHA:-dev}      # built by platform-api
+    command: ["python", "-m", "pipeline.migrate"]
+    healthcheck: { disable: true }
+    environment:
+      MIGRATE_DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/gridsense
+      MIGRATIONS_DIR: /migrations
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    command: >
+      azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data
+      --disableTelemetry --skipApiVersionCheck
+    volumes: [azuritedata:/data]
+    ports: ["127.0.0.1:10010:10000"]   # host 10010: 10000 is often another project's Azurite
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(10000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Copies data/raw into the raw zone the first time (never overwrites what is there). After that, new or corrected
+  # CSVs arrive by upload: console Platform Health, or POST /api/v1/platform/raw-files.
+  raw-seed:
+    image: gridsense/platform:${GIT_SHA:-dev}      # built by platform-api
+    command: ["python", "-m", "pipeline.raw_store", "seed", "/data/raw"]
+    healthcheck: { disable: true }
+    environment:
+      <<: *storage
+    volumes:
+      - ../data/raw:/data/raw:ro
+    depends_on:
+      azurite: { condition: service_healthy }
+    restart: "no"
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --serve-artifacts --allowed-hosts "*"
+    volumes: [mlflowdata:/mlflow]
+    ports: ["5000:5000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  platform-api:
+    <<: *service-defaults
+    build: ../services/platform
+    image: gridsense/platform:${GIT_SHA:-dev}
+    environment:
+      <<: *storage
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      azurite: { condition: service_healthy }
+
+  # The four squad services start from services/_template. Each verifies the platform's tokens itself.
+  anomaly-api:
+    <<: *service-defaults
+    build: ../services/anomaly
+    image: gridsense/anomaly:${GIT_SHA:-dev}
+    environment:
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      SERVICE_NAME: anomaly
+      MODEL_VERSION: iforest-logreg-blend-1
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      mlflow: { condition: service_healthy }       # serves the champion model
+
+  forecast-api:
+    <<: *service-defaults
+    build: ../services/forecast
+    image: gridsense/forecast:${GIT_SHA:-dev}
+    environment:
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      SERVICE_NAME: forecast
+      MODEL_VERSION: ridge-global-1
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      mlflow: { condition: service_healthy }       # serves the champion model
+
+  knowledge-api:
+    <<: *service-defaults
+    build: ../services/knowledge
+    image: gridsense/knowledge:${GIT_SHA:-dev}
+    environment:
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      SERVICE_NAME: knowledge
+      MODEL_VERSION: hybrid-bm25-lsa-1
+      DOCS_DIR: /docs
+      GIT_SHA: ${GIT_SHA:-dev}
+    volumes:
+      - ../data/raw/documents:/docs:ro
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  agent-api:
+    <<: *service-defaults
+    build: ../services/agent
+    image: gridsense/agent:${GIT_SHA:-dev}
+    environment:
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      SERVICE_NAME: agent
+      MODEL_VERSION: rules-1
+      FORECAST_URL: http://forecast-api:8000
+      ANOMALY_URL: http://anomaly-api:8000
+      KNOWLEDGE_URL: http://knowledge-api:8000
+      GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  # One-off job, not a long-running service: docker compose run --rm pipeline
+  pipeline:
+    image: gridsense/platform:${GIT_SHA:-dev}
+    build: ../services/platform
+    command: ["python", "-m", "pipeline.run"]
+    env_file: ../.env
+    environment:
+      <<: *storage
+      PIPELINE_DATABASE_URL: postgresql://pipeline:${PIPELINE_DB_PASSWORD}@db:5432/gridsense
+      REPORT_PATH: /reports/data_quality_report.md
+    volumes:
+      - ../docs:/reports
+    depends_on:
+      db: { condition: service_healthy }
+      raw-seed: { condition: service_completed_successfully }
+    profiles: ["jobs"]
+
+  # Nightly (02:00 IST): pipeline (retried) -> live error scoring -> monitoring -> per model either score with the
+  # champion, or (on a drift/error/label trigger) retrain -> gate via the platform API. Run now:
+  #   docker compose exec scheduler python -m pipeline.scheduler --once
+  scheduler:
+    image: gridsense/platform:${GIT_SHA:-dev}
+    command: ["python", "-m", "pipeline.scheduler"]
+    healthcheck: { disable: true }   # no HTTP server in this container
+    env_file: ../.env
+    environment:
+      <<: *storage
+      DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
+      PIPELINE_DATABASE_URL: postgresql://pipeline:${PIPELINE_DB_PASSWORD}@db:5432/gridsense
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PLATFORM_URL: http://platform-api:8000
+      ANOMALY_URL: http://anomaly-api:8000
+      FORECAST_URL: http://forecast-api:8000
+      REPORT_PATH: /reports/data_quality_report.md
+      SCHEDULE_HOUR: "2"
+      RETRAIN_POLICY: ${RETRAIN_POLICY:-triggered}
+    volumes:
+      - ../docs:/reports
+    depends_on:
+      raw-seed: { condition: service_completed_successfully }
+      platform-api: { condition: service_healthy }
+      anomaly-api: { condition: service_healthy }
+      forecast-api: { condition: service_healthy }
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9093:9090"]       # host 9093: 9090/9091 often taken
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.2.6
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${DEMO_PASSWORD:-gridsense}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3001:3000"]       # host 3001
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  gateway:                       # nginx + the built React console
+    build: ../console
+    image: gridsense/gateway:${GIT_SHA:-dev}
+    ports: ["8080:80"]
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      platform-api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  mlflowdata:
+  azuritedata:

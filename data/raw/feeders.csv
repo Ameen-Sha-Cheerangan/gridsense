@@ -1,0 +1,13 @@
+feeder_id,zone,zone_name,rated_kw,areas,n_meters,area_type
+F01,Z1,Coastal,88.0,Temple Road; Market Yard; Lake View Layout,50,semi-urban
+F02,Z1,Coastal,194.0,Industrial Estate Phase 1; Railway Colony; Bus Stand Circle,50,semi-urban
+F03,Z1,Coastal,170.0,Hospital Road; College Road; Harbour Road,50,semi-urban
+F04,Z2,Hills,90.0,Fish Market Lane; Hill View Colony; Airport Road,50,rural
+F05,Z2,Hills,65.0,Garden Street; Mill Road; Canal Bank Road,50,rural
+F06,Z2,Hills,71.0,Fort Street; Cross Road 4th Main; Sunrise Layout,50,rural
+F07,Z3,Urban Core,107.0,Orchard Lane; Station Road; Water Works Road,50,urban
+F08,Z3,Urban Core,184.0,Stadium Road; Central Market; Palm Grove Colony,50,urban
+F09,Z3,Urban Core,143.0,Quarry Road; Highway Service Road; Court Road,50,urban
+F10,Z4,Industrial Belt,308.0,School Street; Silk Lane; Granite Yard,50,urban
+F11,Z4,Industrial Belt,197.0,Beach Road; Church Street; Mosque Road,50,urban
+F12,Z4,Industrial Belt,339.0,Cooperative Colony; Tech Park Road; Lakeshore Drive,50,urban

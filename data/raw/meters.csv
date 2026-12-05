@@ -1,0 +1,601 @@
+meter_id,feeder_id,category,sanctioned_kw,install_date,locality
+M000001,F01,household,1.0,2015-12-30,Market Yard
+M000002,F01,household,1.0,2019-08-17,Temple Road
+M000003,F01,commercial,5.0,2020-07-10,Temple Road
+M000004,F01,household,2.0,2023-05-04,Lake View Layout
+M000005,F01,commercial,5.0,2018-04-11,Lake View Layout
+M000006,F01,industrial,15.0,2015-03-29,Market Yard
+M000007,F01,household,1.0,2023-04-15,Market Yard
+M000008,F01,household,2.0,2016-03-30,Temple Road
+M000009,F01,household,5.0,2020-07-22,Temple Road
+M000010,F01,household,3.0,2019-10-05,Temple Road
+M000011,F01,household,1.0,2021-08-09,Lake View Layout
+M000012,F01,household,2.0,2021-11-30,Lake View Layout
+M000013,F01,commercial,3.0,2015-12-15,Market Yard
+M000014,F01,household,2.0,2016-02-01,Lake View Layout
+M000015,F01,household,3.0,2018-01-29,Lake View Layout
+M000016,F01,household,2.0,2020-11-08,Temple Road
+M000017,F01,household,3.0,2017-12-05,Market Yard
+M000018,F01,household,2.0,2020-12-15,Lake View Layout
+M000019,F01,household,1.0,2016-01-06,Market Yard
+M000020,F01,household,2.0,2016-06-25,Temple Road
+M000021,F01,industrial,15.0,2023-03-18,Temple Road
+M000022,F01,household,1.0,2021-09-22,Market Yard
+M000023,F01,household,1.0,2023-05-29,Market Yard
+M000024,F01,household,1.0,2022-09-30,Market Yard
+M000025,F01,household,3.0,2019-06-24,Temple Road
+M000026,F01,household,2.0,2020-12-11,Market Yard
+M000027,F01,commercial,3.0,2021-11-05,Lake View Layout
+M000028,F01,household,2.0,2015-05-26,Lake View Layout
+M000029,F01,household,5.0,2020-10-26,Market Yard
+M000030,F01,household,2.0,2022-01-03,Temple Road
+M000031,F01,commercial,5.0,2022-03-04,Lake View Layout
+M000032,F01,household,5.0,2017-07-20,Lake View Layout
+M000033,F01,household,3.0,2017-02-26,Market Yard
+M000034,F01,household,2.0,2016-03-30,Lake View Layout
+M000035,F01,commercial,10.0,2023-07-04,Temple Road
+M000036,F01,household,1.0,2019-09-22,Temple Road
+M000037,F01,household,2.0,2015-08-28,Market Yard
+M000038,F01,household,2.0,2018-09-15,Lake View Layout
+M000039,F01,household,5.0,2015-06-08,Temple Road
+M000040,F01,household,1.0,2022-10-07,Temple Road
+M000041,F01,household,1.0,2015-01-13,Temple Road
+M000042,F01,household,1.0,2017-01-11,Market Yard
+M000043,F01,household,2.0,2023-09-30,Market Yard
+M000044,F01,commercial,5.0,2023-08-15,Lake View Layout
+M000045,F01,industrial,15.0,2017-04-15,Market Yard
+M000046,F01,household,3.0,2016-08-27,Market Yard
+M000047,F01,household,5.0,2018-10-15,Lake View Layout
+M000048,F01,household,2.0,2016-11-18,Market Yard
+M000049,F01,household,3.0,2021-03-15,Market Yard
+M000050,F01,household,2.0,2016-08-03,Market Yard
+M000051,F02,household,3.0,2023-05-08,Industrial Estate Phase 1
+M000052,F02,commercial,3.0,2017-05-07,Railway Colony
+M000053,F02,household,2.0,2017-08-09,Railway Colony
+M000054,F02,household,2.0,2021-05-29,Railway Colony
+M000055,F02,household,3.0,2021-12-21,Bus Stand Circle
+M000056,F02,commercial,3.0,2021-04-08,Industrial Estate Phase 1
+M000057,F02,household,2.0,2015-05-07,Bus Stand Circle
+M000058,F02,commercial,5.0,2015-09-14,Bus Stand Circle
+M000059,F02,commercial,3.0,2019-08-04,Bus Stand Circle
+M000060,F02,industrial,50.0,2023-09-04,Bus Stand Circle
+M000061,F02,household,3.0,2016-02-26,Bus Stand Circle
+M000062,F02,industrial,50.0,2022-01-18,Bus Stand Circle
+M000063,F02,household,2.0,2015-03-03,Railway Colony
+M000064,F02,household,1.0,2019-02-02,Bus Stand Circle
+M000065,F02,household,2.0,2022-07-24,Industrial Estate Phase 1
+M000066,F02,household,1.0,2021-05-23,Railway Colony
+M000067,F02,household,3.0,2019-04-01,Bus Stand Circle
+M000068,F02,household,1.0,2015-05-10,Bus Stand Circle
+M000069,F02,household,2.0,2017-05-21,Railway Colony
+M000070,F02,household,2.0,2020-09-14,Railway Colony
+M000071,F02,household,5.0,2019-10-15,Railway Colony
+M000072,F02,commercial,5.0,2020-05-28,Industrial Estate Phase 1
+M000073,F02,household,2.0,2023-01-03,Industrial Estate Phase 1
+M000074,F02,household,1.0,2018-12-12,Industrial Estate Phase 1
+M000075,F02,household,3.0,2021-02-14,Bus Stand Circle
+M000076,F02,household,1.0,2016-02-24,Railway Colony
+M000077,F02,household,3.0,2022-08-30,Bus Stand Circle
+M000078,F02,household,3.0,2023-04-16,Bus Stand Circle
+M000079,F02,household,2.0,2015-05-24,Railway Colony
+M000080,F02,household,5.0,2023-07-29,Railway Colony
+M000081,F02,household,5.0,2021-11-16,Industrial Estate Phase 1
+M000082,F02,household,2.0,2015-09-23,Railway Colony
+M000083,F02,household,1.0,2017-03-18,Industrial Estate Phase 1
+M000084,F02,household,2.0,2023-02-26,Industrial Estate Phase 1
+M000085,F02,household,2.0,2018-01-09,Bus Stand Circle
+M000086,F02,industrial,50.0,2016-08-04,Bus Stand Circle
+M000087,F02,commercial,3.0,2017-01-28,Bus Stand Circle
+M000088,F02,commercial,5.0,2018-10-28,Bus Stand Circle
+M000089,F02,household,1.0,2018-08-11,Bus Stand Circle
+M000090,F02,household,2.0,2016-01-09,Industrial Estate Phase 1
+M000091,F02,household,3.0,2021-02-05,Bus Stand Circle
+M000092,F02,industrial,25.0,2018-07-09,Bus Stand Circle
+M000093,F02,household,3.0,2020-12-20,Bus Stand Circle
+M000094,F02,household,2.0,2021-10-31,Railway Colony
+M000095,F02,household,5.0,2016-06-12,Railway Colony
+M000096,F02,commercial,5.0,2020-12-30,Industrial Estate Phase 1
+M000097,F02,commercial,3.0,2015-07-22,Railway Colony
+M000098,F02,household,2.0,2015-12-30,Industrial Estate Phase 1
+M000099,F02,household,2.0,2019-09-15,Bus Stand Circle
+M000100,F02,industrial,15.0,2018-02-20,Railway Colony
+M000101,F03,household,2.0,2020-02-19,Hospital Road
+M000102,F03,commercial,5.0,2021-04-01,Hospital Road
+M000103,F03,household,1.0,2023-04-23,Harbour Road
+M000104,F03,industrial,15.0,2016-04-15,Harbour Road
+M000105,F03,household,1.0,2022-06-25,College Road
+M000106,F03,household,2.0,2016-11-20,Hospital Road
+M000107,F03,household,2.0,2016-03-28,College Road
+M000108,F03,household,2.0,2015-09-12,Harbour Road
+M000109,F03,household,3.0,2020-05-04,Harbour Road
+M000110,F03,household,1.0,2018-04-24,Hospital Road
+M000111,F03,household,2.0,2017-11-04,Harbour Road
+M000112,F03,household,2.0,2020-01-26,College Road
+M000113,F03,industrial,25.0,2021-08-12,Hospital Road
+M000114,F03,commercial,3.0,2018-10-17,College Road
+M000115,F03,commercial,3.0,2021-07-24,College Road
+M000116,F03,commercial,3.0,2023-09-05,Harbour Road
+M000117,F03,household,3.0,2020-08-14,Harbour Road
+M000118,F03,household,2.0,2023-06-06,College Road
+M000119,F03,industrial,25.0,2020-06-08,College Road
+M000120,F03,household,3.0,2017-02-03,College Road
+M000121,F03,household,3.0,2019-07-03,Hospital Road
+M000122,F03,household,3.0,2018-06-25,Harbour Road
+M000123,F03,commercial,5.0,2020-03-06,College Road
+M000124,F03,household,3.0,2021-09-19,Harbour Road
+M000125,F03,household,5.0,2020-08-21,College Road
+M000126,F03,household,3.0,2022-01-11,Hospital Road
+M000127,F03,household,1.0,2019-08-02,College Road
+M000128,F03,household,2.0,2015-08-03,Hospital Road
+M000129,F03,household,3.0,2018-05-22,Harbour Road
+M000130,F03,household,2.0,2022-09-12,College Road
+M000131,F03,household,3.0,2016-10-10,Hospital Road
+M000132,F03,household,5.0,2015-09-11,College Road
+M000133,F03,household,1.0,2018-07-08,Hospital Road
+M000134,F03,industrial,25.0,2015-12-09,Hospital Road
+M000135,F03,household,5.0,2018-11-20,Hospital Road
+M000136,F03,household,2.0,2017-05-28,Hospital Road
+M000137,F03,household,5.0,2017-06-30,College Road
+M000138,F03,household,1.0,2020-06-06,Hospital Road
+M000139,F03,industrial,25.0,2022-10-06,College Road
+M000140,F03,industrial,25.0,2022-12-26,Hospital Road
+M000141,F03,household,5.0,2020-06-17,Hospital Road
+M000142,F03,household,5.0,2019-11-25,Harbour Road
+M000143,F03,household,2.0,2018-09-06,Hospital Road
+M000144,F03,household,2.0,2020-09-14,College Road
+M000145,F03,commercial,10.0,2022-09-02,Hospital Road
+M000146,F03,industrial,15.0,2016-08-16,Harbour Road
+M000147,F03,commercial,5.0,2016-12-12,Hospital Road
+M000148,F03,commercial,10.0,2022-06-11,Harbour Road
+M000149,F03,household,5.0,2016-11-19,Hospital Road
+M000150,F03,household,1.0,2023-08-26,Hospital Road
+M000151,F04,household,2.0,2021-11-02,Hill View Colony
+M000152,F04,household,3.0,2018-07-20,Airport Road
+M000153,F04,household,3.0,2021-02-23,Airport Road
+M000154,F04,household,3.0,2020-11-04,Airport Road
+M000155,F04,household,2.0,2019-01-15,Airport Road
+M000156,F04,household,3.0,2021-09-15,Hill View Colony
+M000157,F04,household,1.0,2016-11-21,Fish Market Lane
+M000158,F04,household,1.0,2019-04-09,Fish Market Lane
+M000159,F04,household,3.0,2021-04-30,Fish Market Lane
+M000160,F04,household,2.0,2023-08-24,Airport Road
+M000161,F04,household,3.0,2016-02-18,Airport Road
+M000162,F04,household,2.0,2022-09-10,Airport Road
+M000163,F04,household,5.0,2022-03-04,Airport Road
+M000164,F04,household,3.0,2020-10-18,Airport Road
+M000165,F04,household,5.0,2018-05-06,Fish Market Lane
+M000166,F04,household,3.0,2021-12-06,Fish Market Lane
+M000167,F04,household,5.0,2016-10-04,Fish Market Lane
+M000168,F04,household,1.0,2019-01-20,Fish Market Lane
+M000169,F04,household,2.0,2016-09-04,Fish Market Lane
+M000170,F04,household,1.0,2020-09-29,Airport Road
+M000171,F04,commercial,3.0,2015-08-09,Hill View Colony
+M000172,F04,household,3.0,2020-10-19,Fish Market Lane
+M000173,F04,commercial,5.0,2018-10-16,Fish Market Lane
+M000174,F04,household,3.0,2018-10-20,Hill View Colony
+M000175,F04,household,3.0,2015-11-05,Fish Market Lane
+M000176,F04,household,5.0,2015-10-04,Airport Road
+M000177,F04,household,1.0,2018-07-09,Hill View Colony
+M000178,F04,household,1.0,2023-03-01,Airport Road
+M000179,F04,household,2.0,2023-10-04,Fish Market Lane
+M000180,F04,household,1.0,2016-08-25,Fish Market Lane
+M000181,F04,household,2.0,2020-12-19,Airport Road
+M000182,F04,household,1.0,2015-09-02,Airport Road
+M000183,F04,commercial,5.0,2020-05-20,Hill View Colony
+M000184,F04,household,2.0,2015-04-06,Fish Market Lane
+M000185,F04,household,3.0,2020-02-29,Airport Road
+M000186,F04,household,2.0,2022-06-07,Fish Market Lane
+M000187,F04,household,1.0,2015-03-05,Fish Market Lane
+M000188,F04,household,2.0,2022-11-14,Fish Market Lane
+M000189,F04,industrial,25.0,2015-10-08,Hill View Colony
+M000190,F04,household,3.0,2018-06-09,Hill View Colony
+M000191,F04,household,3.0,2022-04-16,Airport Road
+M000192,F04,household,2.0,2023-01-25,Airport Road
+M000193,F04,household,3.0,2019-11-30,Airport Road
+M000194,F04,household,2.0,2018-03-12,Hill View Colony
+M000195,F04,commercial,10.0,2023-09-10,Hill View Colony
+M000196,F04,commercial,5.0,2021-04-21,Hill View Colony
+M000197,F04,household,3.0,2019-08-16,Airport Road
+M000198,F04,household,1.0,2015-01-25,Fish Market Lane
+M000199,F04,household,3.0,2020-10-09,Airport Road
+M000200,F04,household,2.0,2018-05-06,Fish Market Lane
+M000201,F05,household,2.0,2018-06-12,Canal Bank Road
+M000202,F05,household,2.0,2019-12-20,Canal Bank Road
+M000203,F05,household,3.0,2019-07-10,Canal Bank Road
+M000204,F05,industrial,15.0,2015-05-23,Canal Bank Road
+M000205,F05,household,3.0,2016-04-06,Mill Road
+M000206,F05,household,1.0,2020-05-25,Garden Street
+M000207,F05,household,3.0,2015-02-06,Canal Bank Road
+M000208,F05,household,2.0,2022-07-16,Canal Bank Road
+M000209,F05,commercial,5.0,2020-06-26,Garden Street
+M000210,F05,household,1.0,2019-11-22,Canal Bank Road
+M000211,F05,commercial,5.0,2019-03-11,Canal Bank Road
+M000212,F05,household,2.0,2017-02-20,Canal Bank Road
+M000213,F05,household,1.0,2015-03-27,Canal Bank Road
+M000214,F05,household,2.0,2023-03-30,Canal Bank Road
+M000215,F05,commercial,5.0,2022-01-30,Mill Road
+M000216,F05,household,3.0,2016-12-13,Canal Bank Road
+M000217,F05,commercial,3.0,2020-06-03,Canal Bank Road
+M000218,F05,household,1.0,2022-11-10,Canal Bank Road
+M000219,F05,household,2.0,2019-12-31,Canal Bank Road
+M000220,F05,household,1.0,2023-09-27,Mill Road
+M000221,F05,household,2.0,2022-12-31,Garden Street
+M000222,F05,household,2.0,2016-02-29,Canal Bank Road
+M000223,F05,household,3.0,2020-08-27,Garden Street
+M000224,F05,household,2.0,2015-12-24,Canal Bank Road
+M000225,F05,household,2.0,2021-11-17,Canal Bank Road
+M000226,F05,commercial,3.0,2019-06-11,Canal Bank Road
+M000227,F05,household,3.0,2016-09-09,Mill Road
+M000228,F05,household,3.0,2018-09-28,Garden Street
+M000229,F05,household,1.0,2017-11-25,Canal Bank Road
+M000230,F05,household,2.0,2022-01-14,Garden Street
+M000231,F05,household,2.0,2017-05-22,Garden Street
+M000232,F05,household,3.0,2020-08-01,Mill Road
+M000233,F05,household,2.0,2021-02-22,Mill Road
+M000234,F05,household,2.0,2021-10-21,Mill Road
+M000235,F05,commercial,10.0,2020-07-20,Mill Road
+M000236,F05,household,5.0,2015-02-25,Mill Road
+M000237,F05,commercial,3.0,2023-06-26,Garden Street
+M000238,F05,commercial,5.0,2017-11-25,Mill Road
+M000239,F05,household,1.0,2017-10-06,Canal Bank Road
+M000240,F05,commercial,10.0,2019-10-28,Canal Bank Road
+M000241,F05,household,1.0,2018-03-25,Mill Road
+M000242,F05,household,3.0,2022-12-15,Mill Road
+M000243,F05,household,1.0,2019-11-03,Canal Bank Road
+M000244,F05,household,3.0,2019-02-27,Garden Street
+M000245,F05,household,1.0,2016-12-01,Garden Street
+M000246,F05,household,2.0,2019-05-19,Garden Street
+M000247,F05,household,5.0,2016-05-26,Canal Bank Road
+M000248,F05,commercial,5.0,2021-02-09,Canal Bank Road
+M000249,F05,household,1.0,2015-08-23,Mill Road
+M000250,F05,household,2.0,2015-08-21,Canal Bank Road
+M000251,F06,household,2.0,2019-04-11,Fort Street
+M000252,F06,household,5.0,2023-06-29,Fort Street
+M000253,F06,household,2.0,2019-06-21,Fort Street
+M000254,F06,household,5.0,2015-10-21,Cross Road 4th Main
+M000255,F06,household,2.0,2020-02-29,Cross Road 4th Main
+M000256,F06,household,2.0,2016-03-16,Sunrise Layout
+M000257,F06,household,5.0,2020-12-25,Sunrise Layout
+M000258,F06,household,5.0,2015-06-25,Sunrise Layout
+M000259,F06,commercial,3.0,2017-01-31,Cross Road 4th Main
+M000260,F06,household,2.0,2021-04-22,Cross Road 4th Main
+M000261,F06,household,3.0,2017-06-06,Cross Road 4th Main
+M000262,F06,household,3.0,2017-02-03,Fort Street
+M000263,F06,household,5.0,2018-07-31,Cross Road 4th Main
+M000264,F06,household,2.0,2018-01-22,Sunrise Layout
+M000265,F06,household,1.0,2021-08-02,Sunrise Layout
+M000266,F06,commercial,5.0,2022-12-15,Fort Street
+M000267,F06,commercial,3.0,2020-02-06,Cross Road 4th Main
+M000268,F06,household,3.0,2015-11-06,Fort Street
+M000269,F06,commercial,5.0,2020-02-19,Fort Street
+M000270,F06,household,3.0,2015-12-19,Sunrise Layout
+M000271,F06,household,2.0,2020-11-14,Sunrise Layout
+M000272,F06,household,1.0,2023-03-14,Fort Street
+M000273,F06,household,1.0,2017-12-21,Cross Road 4th Main
+M000274,F06,household,1.0,2017-10-14,Sunrise Layout
+M000275,F06,household,3.0,2019-05-31,Sunrise Layout
+M000276,F06,household,2.0,2015-04-17,Fort Street
+M000277,F06,household,3.0,2016-07-05,Sunrise Layout
+M000278,F06,household,2.0,2022-11-02,Cross Road 4th Main
+M000279,F06,commercial,3.0,2015-09-22,Sunrise Layout
+M000280,F06,household,2.0,2016-05-07,Sunrise Layout
+M000281,F06,household,1.0,2017-03-25,Cross Road 4th Main
+M000282,F06,commercial,5.0,2022-08-08,Fort Street
+M000283,F06,household,3.0,2017-08-07,Fort Street
+M000284,F06,household,3.0,2017-11-21,Cross Road 4th Main
+M000285,F06,household,2.0,2016-08-24,Fort Street
+M000286,F06,household,2.0,2017-02-23,Fort Street
+M000287,F06,household,3.0,2018-05-18,Sunrise Layout
+M000288,F06,household,3.0,2018-08-15,Sunrise Layout
+M000289,F06,household,2.0,2020-12-22,Fort Street
+M000290,F06,household,1.0,2017-09-19,Cross Road 4th Main
+M000291,F06,household,1.0,2019-06-02,Sunrise Layout
+M000292,F06,household,5.0,2023-04-29,Sunrise Layout
+M000293,F06,household,2.0,2017-12-24,Cross Road 4th Main
+M000294,F06,household,2.0,2016-05-01,Sunrise Layout
+M000295,F06,household,1.0,2016-10-18,Sunrise Layout
+M000296,F06,household,1.0,2018-11-09,Fort Street
+M000297,F06,household,5.0,2017-08-04,Fort Street
+M000298,F06,household,2.0,2019-01-12,Cross Road 4th Main
+M000299,F06,commercial,5.0,2022-12-28,Fort Street
+M000300,F06,commercial,3.0,2018-11-03,Sunrise Layout
+M000301,F07,commercial,3.0,2022-08-07,Orchard Lane
+M000302,F07,commercial,10.0,2023-05-03,Orchard Lane
+M000303,F07,commercial,5.0,2018-02-21,Station Road
+M000304,F07,commercial,3.0,2016-03-27,Orchard Lane
+M000305,F07,household,3.0,2015-06-15,Orchard Lane
+M000306,F07,commercial,3.0,2017-03-21,Station Road
+M000307,F07,commercial,5.0,2015-07-24,Station Road
+M000308,F07,commercial,3.0,2018-07-23,Orchard Lane
+M000309,F07,household,3.0,2019-01-23,Station Road
+M000310,F07,household,3.0,2015-02-16,Orchard Lane
+M000311,F07,commercial,5.0,2016-11-08,Water Works Road
+M000312,F07,household,2.0,2017-07-28,Water Works Road
+M000313,F07,commercial,5.0,2019-10-02,Orchard Lane
+M000314,F07,commercial,3.0,2021-02-25,Water Works Road
+M000315,F07,household,1.0,2015-02-19,Orchard Lane
+M000316,F07,commercial,3.0,2017-04-10,Station Road
+M000317,F07,household,3.0,2018-12-19,Water Works Road
+M000318,F07,commercial,5.0,2023-09-01,Water Works Road
+M000319,F07,household,2.0,2018-10-22,Orchard Lane
+M000320,F07,household,1.0,2021-02-13,Orchard Lane
+M000321,F07,commercial,3.0,2018-06-27,Water Works Road
+M000322,F07,commercial,5.0,2015-12-03,Orchard Lane
+M000323,F07,commercial,5.0,2021-05-08,Station Road
+M000324,F07,commercial,3.0,2019-02-02,Station Road
+M000325,F07,commercial,5.0,2018-08-19,Water Works Road
+M000326,F07,household,2.0,2019-05-24,Orchard Lane
+M000327,F07,household,2.0,2022-04-18,Orchard Lane
+M000328,F07,industrial,15.0,2022-05-11,Water Works Road
+M000329,F07,commercial,10.0,2018-04-30,Station Road
+M000330,F07,commercial,10.0,2021-05-08,Water Works Road
+M000331,F07,commercial,5.0,2020-02-29,Orchard Lane
+M000332,F07,household,2.0,2019-03-01,Orchard Lane
+M000333,F07,commercial,3.0,2021-10-24,Station Road
+M000334,F07,commercial,3.0,2015-11-18,Water Works Road
+M000335,F07,household,3.0,2023-07-12,Water Works Road
+M000336,F07,household,1.0,2017-12-26,Water Works Road
+M000337,F07,commercial,3.0,2022-11-19,Station Road
+M000338,F07,household,1.0,2018-09-19,Water Works Road
+M000339,F07,household,3.0,2018-01-16,Station Road
+M000340,F07,household,2.0,2020-07-18,Station Road
+M000341,F07,commercial,10.0,2017-04-26,Station Road
+M000342,F07,household,1.0,2021-01-28,Orchard Lane
+M000343,F07,household,1.0,2018-11-13,Station Road
+M000344,F07,household,1.0,2015-03-18,Orchard Lane
+M000345,F07,household,1.0,2020-05-03,Water Works Road
+M000346,F07,household,5.0,2019-03-19,Orchard Lane
+M000347,F07,commercial,5.0,2020-10-31,Station Road
+M000348,F07,household,3.0,2021-11-04,Orchard Lane
+M000349,F07,household,1.0,2022-11-01,Station Road
+M000350,F07,household,5.0,2023-04-06,Station Road
+M000351,F08,household,3.0,2021-05-08,Stadium Road
+M000352,F08,commercial,3.0,2023-08-08,Stadium Road
+M000353,F08,household,3.0,2020-01-09,Stadium Road
+M000354,F08,commercial,3.0,2019-03-15,Central Market
+M000355,F08,commercial,3.0,2020-04-16,Stadium Road
+M000356,F08,commercial,5.0,2023-03-05,Central Market
+M000357,F08,household,1.0,2016-12-28,Central Market
+M000358,F08,industrial,50.0,2015-10-18,Central Market
+M000359,F08,industrial,15.0,2023-03-14,Central Market
+M000360,F08,household,3.0,2021-06-01,Stadium Road
+M000361,F08,household,2.0,2018-11-19,Stadium Road
+M000362,F08,commercial,5.0,2016-11-23,Palm Grove Colony
+M000363,F08,commercial,10.0,2022-09-28,Central Market
+M000364,F08,commercial,10.0,2022-04-18,Stadium Road
+M000365,F08,household,2.0,2022-09-01,Palm Grove Colony
+M000366,F08,household,1.0,2022-08-30,Palm Grove Colony
+M000367,F08,commercial,5.0,2019-08-08,Central Market
+M000368,F08,household,2.0,2020-04-12,Central Market
+M000369,F08,commercial,10.0,2022-07-27,Stadium Road
+M000370,F08,commercial,5.0,2016-12-02,Palm Grove Colony
+M000371,F08,commercial,3.0,2021-01-31,Stadium Road
+M000372,F08,commercial,3.0,2018-04-21,Central Market
+M000373,F08,household,1.0,2017-10-28,Stadium Road
+M000374,F08,commercial,3.0,2015-04-04,Stadium Road
+M000375,F08,commercial,3.0,2020-02-02,Central Market
+M000376,F08,household,1.0,2022-12-06,Stadium Road
+M000377,F08,commercial,5.0,2015-02-18,Palm Grove Colony
+M000378,F08,commercial,3.0,2022-09-26,Central Market
+M000379,F08,household,2.0,2015-05-26,Palm Grove Colony
+M000380,F08,household,3.0,2021-06-07,Palm Grove Colony
+M000381,F08,industrial,15.0,2016-04-17,Stadium Road
+M000382,F08,commercial,3.0,2020-08-21,Palm Grove Colony
+M000383,F08,commercial,10.0,2020-04-04,Central Market
+M000384,F08,commercial,5.0,2021-05-21,Stadium Road
+M000385,F08,household,1.0,2018-10-08,Central Market
+M000386,F08,commercial,10.0,2019-04-27,Central Market
+M000387,F08,industrial,25.0,2019-01-11,Stadium Road
+M000388,F08,commercial,5.0,2018-12-05,Stadium Road
+M000389,F08,household,3.0,2015-06-14,Palm Grove Colony
+M000390,F08,household,2.0,2018-08-21,Stadium Road
+M000391,F08,household,3.0,2021-01-24,Central Market
+M000392,F08,industrial,25.0,2018-02-15,Central Market
+M000393,F08,commercial,3.0,2021-04-29,Palm Grove Colony
+M000394,F08,commercial,10.0,2023-01-14,Palm Grove Colony
+M000395,F08,commercial,3.0,2015-03-12,Central Market
+M000396,F08,household,2.0,2017-03-20,Stadium Road
+M000397,F08,household,3.0,2016-01-09,Palm Grove Colony
+M000398,F08,household,2.0,2018-03-25,Palm Grove Colony
+M000399,F08,household,2.0,2020-11-28,Central Market
+M000400,F08,commercial,5.0,2023-06-30,Palm Grove Colony
+M000401,F09,household,1.0,2021-04-25,Highway Service Road
+M000402,F09,household,1.0,2023-07-09,Court Road
+M000403,F09,commercial,5.0,2020-11-14,Court Road
+M000404,F09,household,3.0,2016-01-02,Highway Service Road
+M000405,F09,industrial,25.0,2017-05-01,Highway Service Road
+M000406,F09,household,1.0,2023-03-24,Court Road
+M000407,F09,household,1.0,2022-10-22,Court Road
+M000408,F09,commercial,5.0,2015-01-21,Highway Service Road
+M000409,F09,commercial,10.0,2022-12-15,Quarry Road
+M000410,F09,household,2.0,2018-03-11,Highway Service Road
+M000411,F09,commercial,5.0,2015-03-09,Highway Service Road
+M000412,F09,household,2.0,2020-10-29,Quarry Road
+M000413,F09,household,1.0,2018-05-21,Highway Service Road
+M000414,F09,household,5.0,2017-07-27,Court Road
+M000415,F09,commercial,5.0,2018-09-25,Highway Service Road
+M000416,F09,household,1.0,2016-02-21,Court Road
+M000417,F09,household,2.0,2021-09-17,Quarry Road
+M000418,F09,household,3.0,2023-06-10,Highway Service Road
+M000419,F09,household,2.0,2015-11-12,Highway Service Road
+M000420,F09,commercial,5.0,2015-05-24,Quarry Road
+M000421,F09,commercial,5.0,2015-10-30,Highway Service Road
+M000422,F09,household,3.0,2017-05-15,Quarry Road
+M000423,F09,household,2.0,2016-01-29,Highway Service Road
+M000424,F09,industrial,15.0,2016-08-31,Quarry Road
+M000425,F09,household,5.0,2018-08-15,Court Road
+M000426,F09,household,2.0,2016-02-16,Quarry Road
+M000427,F09,household,3.0,2020-04-15,Highway Service Road
+M000428,F09,industrial,15.0,2022-12-13,Quarry Road
+M000429,F09,household,2.0,2018-11-29,Quarry Road
+M000430,F09,household,2.0,2015-09-11,Highway Service Road
+M000431,F09,commercial,5.0,2018-08-30,Highway Service Road
+M000432,F09,commercial,5.0,2022-05-02,Court Road
+M000433,F09,household,2.0,2015-10-08,Quarry Road
+M000434,F09,commercial,10.0,2022-03-10,Quarry Road
+M000435,F09,industrial,15.0,2017-10-29,Court Road
+M000436,F09,commercial,5.0,2016-12-22,Highway Service Road
+M000437,F09,household,2.0,2022-06-10,Quarry Road
+M000438,F09,commercial,5.0,2022-06-07,Highway Service Road
+M000439,F09,commercial,5.0,2022-07-05,Highway Service Road
+M000440,F09,household,2.0,2016-12-18,Quarry Road
+M000441,F09,household,2.0,2017-12-09,Quarry Road
+M000442,F09,household,2.0,2018-11-30,Quarry Road
+M000443,F09,commercial,3.0,2018-01-23,Quarry Road
+M000444,F09,household,5.0,2023-02-19,Court Road
+M000445,F09,household,5.0,2018-01-17,Court Road
+M000446,F09,household,1.0,2018-07-20,Court Road
+M000447,F09,commercial,10.0,2017-04-15,Quarry Road
+M000448,F09,commercial,3.0,2016-10-13,Highway Service Road
+M000449,F09,household,3.0,2016-04-02,Quarry Road
+M000450,F09,household,2.0,2016-08-23,Quarry Road
+M000451,F10,industrial,25.0,2023-02-09,School Street
+M000452,F10,household,1.0,2018-01-13,School Street
+M000453,F10,commercial,10.0,2016-06-03,School Street
+M000454,F10,industrial,15.0,2019-05-26,Silk Lane
+M000455,F10,commercial,3.0,2019-08-15,School Street
+M000456,F10,household,1.0,2022-02-17,Granite Yard
+M000457,F10,household,2.0,2015-09-06,School Street
+M000458,F10,industrial,15.0,2020-08-12,Silk Lane
+M000459,F10,industrial,25.0,2015-09-07,Granite Yard
+M000460,F10,commercial,5.0,2019-02-21,School Street
+M000461,F10,industrial,25.0,2018-08-06,School Street
+M000462,F10,household,2.0,2022-02-24,Silk Lane
+M000463,F10,commercial,3.0,2015-10-19,Silk Lane
+M000464,F10,household,3.0,2019-11-02,Granite Yard
+M000465,F10,commercial,10.0,2015-01-14,Silk Lane
+M000466,F10,household,2.0,2015-07-06,Granite Yard
+M000467,F10,commercial,3.0,2016-03-18,School Street
+M000468,F10,industrial,15.0,2019-10-13,Silk Lane
+M000469,F10,household,1.0,2017-04-26,Granite Yard
+M000470,F10,household,2.0,2020-09-07,School Street
+M000471,F10,commercial,3.0,2023-01-09,Silk Lane
+M000472,F10,household,2.0,2022-11-11,School Street
+M000473,F10,household,1.0,2017-07-11,Silk Lane
+M000474,F10,industrial,25.0,2021-10-18,Granite Yard
+M000475,F10,household,2.0,2020-12-25,Granite Yard
+M000476,F10,household,3.0,2017-01-14,School Street
+M000477,F10,commercial,3.0,2015-09-02,School Street
+M000478,F10,household,1.0,2015-10-04,Granite Yard
+M000479,F10,industrial,15.0,2020-02-28,Granite Yard
+M000480,F10,household,3.0,2017-03-19,Granite Yard
+M000481,F10,industrial,15.0,2020-12-07,Granite Yard
+M000482,F10,household,3.0,2019-10-01,Granite Yard
+M000483,F10,commercial,5.0,2020-12-01,School Street
+M000484,F10,industrial,50.0,2019-04-21,School Street
+M000485,F10,household,3.0,2015-11-15,Granite Yard
+M000486,F10,household,3.0,2023-04-14,Granite Yard
+M000487,F10,household,3.0,2015-01-21,School Street
+M000488,F10,household,1.0,2019-02-20,School Street
+M000489,F10,commercial,5.0,2019-05-28,Granite Yard
+M000490,F10,household,5.0,2019-10-09,School Street
+M000491,F10,household,2.0,2017-03-23,Silk Lane
+M000492,F10,household,3.0,2019-03-19,Silk Lane
+M000493,F10,commercial,10.0,2019-01-07,Silk Lane
+M000494,F10,commercial,5.0,2022-09-08,School Street
+M000495,F10,household,1.0,2015-04-20,Granite Yard
+M000496,F10,household,1.0,2019-08-12,Granite Yard
+M000497,F10,household,3.0,2016-11-11,Granite Yard
+M000498,F10,industrial,50.0,2021-09-03,Granite Yard
+M000499,F10,commercial,5.0,2018-07-15,School Street
+M000500,F10,commercial,5.0,2017-08-17,Granite Yard
+M000501,F11,industrial,25.0,2021-03-02,Church Street
+M000502,F11,household,3.0,2017-09-16,Beach Road
+M000503,F11,household,1.0,2018-06-22,Beach Road
+M000504,F11,commercial,10.0,2017-02-08,Mosque Road
+M000505,F11,industrial,25.0,2023-02-06,Mosque Road
+M000506,F11,household,2.0,2019-10-07,Church Street
+M000507,F11,industrial,15.0,2022-12-03,Church Street
+M000508,F11,household,3.0,2017-09-10,Church Street
+M000509,F11,commercial,5.0,2016-06-26,Beach Road
+M000510,F11,household,2.0,2017-07-02,Beach Road
+M000511,F11,household,3.0,2019-06-26,Church Street
+M000512,F11,household,2.0,2023-03-28,Church Street
+M000513,F11,household,1.0,2020-05-08,Church Street
+M000514,F11,industrial,25.0,2017-04-04,Beach Road
+M000515,F11,household,3.0,2021-05-23,Beach Road
+M000516,F11,commercial,5.0,2016-06-01,Mosque Road
+M000517,F11,commercial,10.0,2016-08-24,Beach Road
+M000518,F11,household,2.0,2016-01-22,Beach Road
+M000519,F11,industrial,15.0,2017-08-07,Mosque Road
+M000520,F11,commercial,10.0,2016-08-23,Mosque Road
+M000521,F11,household,2.0,2021-02-25,Church Street
+M000522,F11,commercial,3.0,2021-05-16,Mosque Road
+M000523,F11,household,3.0,2018-03-31,Mosque Road
+M000524,F11,industrial,15.0,2021-05-24,Church Street
+M000525,F11,commercial,5.0,2019-12-16,Church Street
+M000526,F11,commercial,10.0,2020-06-16,Beach Road
+M000527,F11,household,2.0,2017-05-27,Beach Road
+M000528,F11,industrial,15.0,2016-05-15,Mosque Road
+M000529,F11,household,2.0,2020-01-14,Beach Road
+M000530,F11,household,2.0,2020-03-20,Mosque Road
+M000531,F11,household,2.0,2022-08-03,Church Street
+M000532,F11,household,2.0,2019-04-20,Beach Road
+M000533,F11,household,1.0,2019-04-10,Mosque Road
+M000534,F11,household,2.0,2021-03-01,Mosque Road
+M000535,F11,household,2.0,2020-07-04,Mosque Road
+M000536,F11,household,2.0,2018-12-09,Church Street
+M000537,F11,household,2.0,2016-12-03,Church Street
+M000538,F11,household,3.0,2022-04-29,Mosque Road
+M000539,F11,industrial,15.0,2022-09-14,Church Street
+M000540,F11,household,2.0,2021-02-06,Mosque Road
+M000541,F11,household,1.0,2023-09-19,Mosque Road
+M000542,F11,industrial,15.0,2020-03-09,Beach Road
+M000543,F11,commercial,10.0,2015-08-14,Mosque Road
+M000544,F11,commercial,10.0,2022-09-18,Church Street
+M000545,F11,household,2.0,2018-08-23,Mosque Road
+M000546,F11,commercial,5.0,2016-08-20,Mosque Road
+M000547,F11,household,2.0,2023-10-05,Church Street
+M000548,F11,commercial,5.0,2019-01-06,Mosque Road
+M000549,F11,household,5.0,2015-02-07,Mosque Road
+M000550,F11,commercial,3.0,2021-06-22,Church Street
+M000551,F12,industrial,50.0,2018-06-18,Lakeshore Drive
+M000552,F12,commercial,5.0,2015-06-24,Cooperative Colony
+M000553,F12,household,3.0,2016-05-15,Tech Park Road
+M000554,F12,household,3.0,2017-01-27,Lakeshore Drive
+M000555,F12,industrial,15.0,2022-09-28,Tech Park Road
+M000556,F12,industrial,15.0,2023-10-01,Tech Park Road
+M000557,F12,household,3.0,2017-04-17,Cooperative Colony
+M000558,F12,commercial,3.0,2019-11-14,Lakeshore Drive
+M000559,F12,industrial,15.0,2022-01-08,Lakeshore Drive
+M000560,F12,industrial,25.0,2021-04-30,Lakeshore Drive
+M000561,F12,commercial,3.0,2018-02-10,Tech Park Road
+M000562,F12,industrial,15.0,2018-04-15,Tech Park Road
+M000563,F12,household,2.0,2017-11-25,Lakeshore Drive
+M000564,F12,household,1.0,2023-07-28,Cooperative Colony
+M000565,F12,commercial,10.0,2018-07-09,Lakeshore Drive
+M000566,F12,household,1.0,2021-04-19,Lakeshore Drive
+M000567,F12,household,1.0,2015-06-13,Tech Park Road
+M000568,F12,industrial,25.0,2022-12-14,Tech Park Road
+M000569,F12,household,3.0,2018-01-24,Cooperative Colony
+M000570,F12,industrial,25.0,2019-08-31,Lakeshore Drive
+M000571,F12,household,2.0,2016-09-06,Cooperative Colony
+M000572,F12,commercial,5.0,2019-08-08,Cooperative Colony
+M000573,F12,household,2.0,2018-08-11,Lakeshore Drive
+M000574,F12,commercial,3.0,2021-05-06,Lakeshore Drive
+M000575,F12,household,2.0,2018-02-05,Tech Park Road
+M000576,F12,household,1.0,2019-10-22,Lakeshore Drive
+M000577,F12,industrial,15.0,2017-09-09,Tech Park Road
+M000578,F12,commercial,3.0,2021-04-17,Cooperative Colony
+M000579,F12,household,1.0,2018-04-30,Tech Park Road
+M000580,F12,household,2.0,2015-09-05,Lakeshore Drive
+M000581,F12,commercial,3.0,2017-11-12,Tech Park Road
+M000582,F12,household,1.0,2023-02-02,Lakeshore Drive
+M000583,F12,industrial,25.0,2022-12-20,Lakeshore Drive
+M000584,F12,industrial,15.0,2018-08-07,Lakeshore Drive
+M000585,F12,household,3.0,2022-07-31,Cooperative Colony
+M000586,F12,household,3.0,2023-05-05,Lakeshore Drive
+M000587,F12,commercial,5.0,2017-01-31,Tech Park Road
+M000588,F12,industrial,15.0,2016-11-10,Tech Park Road
+M000589,F12,household,3.0,2018-08-29,Lakeshore Drive
+M000590,F12,industrial,15.0,2017-05-18,Cooperative Colony
+M000591,F12,industrial,15.0,2022-11-15,Tech Park Road
+M000592,F12,household,1.0,2016-04-12,Cooperative Colony
+M000593,F12,household,2.0,2022-03-31,Lakeshore Drive
+M000594,F12,industrial,15.0,2016-02-21,Lakeshore Drive
+M000595,F12,industrial,50.0,2015-09-28,Cooperative Colony
+M000596,F12,commercial,5.0,2017-04-09,Cooperative Colony
+M000597,F12,household,1.0,2020-08-10,Cooperative Colony
+M000598,F12,household,2.0,2021-02-23,Cooperative Colony
+M000599,F12,household,5.0,2019-11-30,Lakeshore Drive
+M000600,F12,industrial,15.0,2022-11-10,Tech Park Road
