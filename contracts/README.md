@@ -1,16 +1,23 @@
 # Contracts
 
-The agreement that lets five squads work independently.
+The agreement that lets each area build independently (brief 5 and 9.1).
 
 | File | Purpose |
 |---|---|
-| `tables.sql` | Starter definition of the shared tables |
-| `conventions.md` | Time, units, identifiers, errors, versioning, secrets, health endpoints |
-| `api/*.yaml` | Starter OpenAPI specification for each service |
+| `tables.sql` | The shared tables (the database is created from `infra/db/init/` and `infra/db/migrations/`, which follow it) |
+| `conventions.md` | Time (store UTC, show Asia/Kolkata), units, identifiers, errors, versioning, secrets, health endpoints |
+| `api/<service>.yaml` | OpenAPI file for platform, anomaly, forecast, knowledge and agent |
 
 ## Rules
-- The Platform squad owns this folder. Anyone may propose a change by pull request.
-- A change needs approval from every squad that consumes the thing being changed.
-- Additive changes (a new field, a new endpoint) are fine. Breaking changes need a new API version.
-- The specifications are a **starting point**. The owning squad completes them with examples, constraints and any extra endpoints.
-- Contract tests (see `tests/integration/README.md`) check that real services match these files.
+- Additive changes (a new field, a new endpoint) are fine. Renaming or removing breaks the console, the agent and
+  the contract tests; a breaking change needs `/api/v2`.
+- A change is proposed by pull request and agreed with every area that consumes it.
+
+## Check it by hand
+- Each service's `tests/test_contract.py` checks that every path, method and query parameter in its file here exists in the running app:
+  `cd services/<service> && python -m pytest tests/test_contract.py -q`.
+- With the stack running, compare `http://localhost:8080/docs` (platform) with `api/platform.yaml`.
+
+## What is left
+- The contract tests do not compare response bodies with the schemas yet. Adding that check would catch a renamed
+  or removed field before the console or the agent breaks (brief 9.1, pass gate 5).

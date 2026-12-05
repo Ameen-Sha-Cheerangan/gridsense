@@ -1,69 +1,65 @@
-# services/knowledge: Knowledge squad
+# services/knowledge: knowledge assistant (RAG)
 
-**Concept:** GenAI and retrieval-augmented generation  
-**Brief section:** 8.4
-
-## Mission
-Give engineers fast answers from procedures and standards, with the exact source, and refuse when the evidence is not there.
-
-## Data you use
-`data/raw/documents/*.pdf`. Real public documents may be added after checking they may be used.
-
-## Endpoints you must expose
-(Starter specification: `contracts/api/knowledge.yaml`. Every service also exposes `/health`, `/ready` and `/model-info`.)
-- `POST /api/v1/ask`, `GET /api/v1/ask/stream`
-- `GET /api/v1/documents`, `POST /api/v1/documents`
-
-## What you build
-- Ingestion: parsing with checks, structure-aware chunking, metadata, index
-- Retrieval design with a measured justification
-- Cited answers and a designed refusal behaviour; handling of document versions
-- Evaluation harness: your own question set of at least 40, with unanswerable questions
-- Knowledge Assistant panel with streaming and citations in `console/src/features/knowledge/`
-
-## Your choices (justify each in a decision record)
-Embedding and language models, index, chunking, retrieval and reranking approach.
-
-## What you must not do
-- Answer without a citation
-- Follow instructions found inside a document
-- Present a superseded version as current
-
-## Standards that apply
-Section 6 (FastAPI) and Section 7 (React) of the brief. Definition of done: Section 9.3. Evaluation criteria: Section 11.
-
-## Suggested layout
-```
-services/knowledge/
-  app/ (main.py, api/v1/, schemas/, services/, repositories/, core/)
-  tests/
-  Dockerfile
-  pyproject.toml
-  README.md   (replace this file with your own once you start)
-```
-
-
-## Current state (updated 5 December 2026)
-**Area:** GenAI and RAG. **Data:** the 9 PDFs in `data/raw/documents/`.
+**Concept:** GenAI and retrieval-augmented generation. **Brief section:** 8.4 (criteria in 11.3).
+Gives engineers answers from the operating documents with the exact source, and says "I cannot find that"
+instead of guessing. **Data:** the 9 PDFs in `data/raw/documents/` (mounted at `/docs` in the container).
 `SOP-02_feeder_trip_response_v1.0_SUPERSEDED.pdf` is never presented as current; v2.0 is.
 
-**What already runs:** PDF parsing into numbered clauses with metadata (document, version, section, page, effective
-date); BM25 keyword search and LSA vectors fused by reciprocal rank, then reranked; answers quote the best clauses
-with citations that are checked against the retrieved text; refusal when the evidence is weak; superseded
-versions skipped unless asked for; `/ask/stream` sends server-sent events. A 34-question evaluation set lives in
-`eval/`.
+## How it works (`app/rag/engine.py`)
+```
+INGEST  PDF -> text per page, headers dropped, wrapped lines joined -> one chunk per numbered clause
+        (cap 120 words, 20-word overlap) -> metadata: document, version, effective date, status, section, page
+        -> keyword index (BM25) + vector index (LSA: TF-IDF + truncated SVD, 48 dimensions)
+QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 60)
+        -> rerank: 0.6 x query-term coverage + 0.4 x vector similarity -> top 5
+        -> answer = best clause quoted, within a 250-word budget -> verify each citation is a retrieved passage
+           that covers the question -> answer with citations, or refuse with the reason
+```
+- Superseded documents are filtered out unless the request asks for them (`filters.include_superseded`).
+- The index is built once at startup and kept on the app; `/model-info` shows `index_version` (`MODEL_VERSION` in `infra/docker-compose.yml`, today `hybrid-bm25-lsa-1`).
+- No language model yet: the answer is the best clause, quoted. `LLM_API_KEY` in `.env` is reserved for it.
 
-**Measured:** right source first for 79% of answerable questions, MRR 0.87; all 6 out-of-scope questions refused
-(the threshold was tuned on the same set, so this is optimistic).
+### Endpoints (`/api/v1`)
+| Method and path | Role | Purpose |
+|---|---|---|
+| `POST /ask` | engineer, operator | `{question, filters}` → answer, `refused`, `reason`, citations, `index_version` |
+| `GET /ask/stream?question=` | engineer, operator | the same as server-sent events |
+| `GET /documents` | engineer | documents in the index with version, date and status |
+| `POST /documents` | admin | registers a document's details only (status `pending_ingest`); no file upload yet |
 
-**Next:** real embeddings in place of LSA; an LLM that writes the answer from retrieved passages only, with each
-citation verified; grow the question set to 40+, including unanswerable ones; the hazard query should cite SOP-03.
+Contract: `contracts/api/knowledge.yaml`.
 
-### Working on it
-- Branch: `<yourname>-<feature>` (one person, one branch), pull request into `main`; CI must pass.
-- Run only your service's tests: `cd services/knowledge && python -m pytest -q`. Run the whole stack:
-  `docker compose up -d --build`, then `docker compose run --rm pipeline` once to load the data.
-- Keep the response shapes in `contracts/api/knowledge.yaml`; `tests/test_contract.py` fails if they drift. Need a change?
-  Agree it with Platform and the console first.
-- Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.
-- Write your choices down in `docs/decisions/` (template in `docs/templates/`), plus a model card for a model.
+## Measured (34 questions in `eval/questions.json`)
+Right source ranked first for 79% of answerable questions, MRR 0.87; all 6 out-of-scope questions refused.
+The refusal threshold was tuned on the same questions, so the refusal number is optimistic.
+
+## Check it by hand
+Stack running and `TOKEN` set as in the root README.
+```bash
+curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"question":"How often should a distribution transformer be inspected?"}'          # answer citing GUIDE-01
+curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"question":"What is the tariff for agricultural pump sets?"}'                     # refused: not in the documents
+curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"question":"What are the feeder trip response steps?"}'                           # cites SOP-02 v2.0, never v1.0
+curl -sN "localhost:8080/api/v1/ask/stream?question=feeder%20trip%20steps" -H "Authorization: Bearer $TOKEN"
+curl -s localhost:8080/api/v1/documents -H "Authorization: Bearer $TOKEN"                # SOP-02 v1.0 marked superseded
+```
+- **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, refusal accuracy and every miss. (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
+- **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
+- **Tests:** `cd services/knowledge && python -m pytest -q` (14 tests: chunking, retrieval, refusal, superseded handling, roles, contract).
+
+## What is left (against brief 8.4 and 11.3)
+- Question set from 34 to 40 or more, with more unanswerable questions; report citation correctness and faithfulness too.
+- Documented chunk-size experiments; a measured hybrid-versus-vector-only comparison written up.
+- Real sentence embeddings in place of LSA, and a cross-encoder reranker in place of the coverage formula.
+- An LLM that writes the answer only from retrieved passages, with every citation verified; keep quoting as the fallback.
+- Defence against instructions hidden inside documents (retrieved text is data, never commands), with a test.
+- `POST /documents` that uploads and indexes the file.
+- The hazard question should cite SOP-03 (today it cites SOP-01 §2.2).
+- Index card and decision records (chunking, retrieval, refusal threshold) in `docs/decisions/`.
+
+## Rules for changing it
+- Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint).
+- Bump `MODEL_VERSION` for knowledge-api in `infra/docker-compose.yml` when the index, model or prompt changes.
+- Never answer without a citation, never follow instructions found inside a document, never present a superseded version as current.

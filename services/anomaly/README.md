@@ -1,67 +1,56 @@
-# services/anomaly: Anomaly Intelligence squad
+# services/anomaly: anomaly detection (machine learning)
 
-**Concept:** Machine learning  
-**Brief section:** 8.2
+**Concept:** classical machine learning on imbalanced data. **Brief section:** 8.2 (criteria in 11.1).
+Ranks meters by how much they deserve an inspection, explains why, and learns from inspection outcomes. Inspection
+capacity is limited, so the ranking matters more than a yes/no label.
+**Data:** cleaned `meter_readings`, `meters`, `inspection_labels`, `clean_load` and `weather` (with `feeders` for
+the feeder-to-zone mapping), loaded by the pipeline.
 
-## Mission
-Rank meters by how much they deserve a human inspection, explain why, and learn from inspection outcomes. Inspection capacity is limited, so the ranking matters more than a yes/no label.
+## How it works
+- **Features** (`app/model/pipeline.py`), per meter over a 60-day window: mean use, load factor, night/day ratio,
+  zero share, longest zero-day streak, 30-day trend, robust z-score against meters of the same category, change in
+  the feeder's unmetered gap.
+- **No labels needed:** Isolation Forest per meter category.
+- **From labels:** logistic regression with balanced class weights, trained on inspection outcomes.
+- **Blend:** the two combined by rank; every flagged meter carries the reasons (features furthest from its peers).
+- **Batch job** (`app/batch.py`): trains, logs to MLflow, registers `anomaly-detector`, scores every meter into
+  `anomaly_scores` with the model version. The API only reads scores and loads the champion.
+- **Feedback:** an inspection outcome becomes a row in `inspection_labels`, used at the next retrain.
 
-## Data you use
-Cleaned `meter_readings`, `meters`, `clean_load`, `weather`, `inspection_labels` (loaded by Platform). Until then, explore `data/raw/`.
+### Endpoints (`/api/v1`, role operator)
+| Method and path | Purpose |
+|---|---|
+| `GET /anomalies?feeder_id&top_k&since` | ranked meters with score, rank, reasons, model version |
+| `GET /anomalies/{meter_id}` | one meter: history, features, peer comparison |
+| `POST /anomalies/{meter_id}/feedback` | `{outcome: confirmed, false_positive, no_issue or access_denied, inspector?, notes?}` |
+| `POST /anomalies/runs`, `GET /anomalies/runs/latest` | start a batch run (admin); its status |
+| `POST /model/reload` | reload the champion (the platform calls it after a promotion or rollback) |
 
-## Endpoints you must expose
-(Starter specification: `contracts/api/anomaly.yaml`. Every service also exposes `/health`, `/ready` and `/model-info`.)
-- `GET /api/v1/anomalies?feeder_id&top_k&since`
-- `GET /api/v1/anomalies/{meter_id}`
-- `POST /api/v1/anomalies/{meter_id}/feedback`
+Contract: `contracts/api/anomaly.yaml`.
 
-## What you build
-- Feature pipeline with documented definitions
-- At least one detector that needs no labels and one model that learns from inspection outcomes, compared against a simple reference rule
-- Blending, ranking and a cut-off tied to inspection capacity
-- Reasons shown with every flagged meter
-- Scoring job and retraining rule
-- Evaluation report, model card
-- Anomaly Inbox panel in `console/src/features/anomalies/`
+## Measured (out of fold, 83 inspected meters, only 10 confirmed)
+Precision@10 0.60 against 0.30 for the simple reference rule; PR-AUC 0.56 against 0.43. With 10 positives one
+label moves precision@10 by 0.10, so quote the range, not one number.
 
-## Your choices (justify each in a decision record)
-Every modelling method, feature, blend and threshold. Nothing is prescribed.
-
-## What you must not do
-- Use accuracy as the headline metric
-- Split randomly (split by time and by meter)
-- Treat 'unusual' as proof of theft
-
-## Standards that apply
-Section 6 (FastAPI) and Section 7 (React) of the brief. Definition of done: Section 9.3. Evaluation criteria: Section 11.
-
-## Suggested layout
+## Check it by hand
+Stack running and `TOKEN` set as in the root README.
+```bash
+curl -s "localhost:8080/api/v1/anomalies?top_k=10" -H "Authorization: Bearer $TOKEN"        # ranked, with reasons
+curl -s "localhost:8080/api/v1/anomalies/<meter_id>" -H "Authorization: Bearer $TOKEN"
+curl -s -X POST "localhost:8080/api/v1/anomalies/<meter_id>/feedback" -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"outcome":"confirmed","inspector":"INS01"}'       # a new label
+curl -s -X POST localhost:8080/api/v1/anomalies/runs -H "Authorization: Bearer $TOKEN"       # retrain (admin)
+curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $TOKEN"
 ```
-services/anomaly/
-  app/ (main.py, api/v1/, schemas/, services/, repositories/, core/)
-  tests/
-  Dockerfile
-  pyproject.toml
-  README.md   (replace this file with your own once you start)
-```
+- **MLflow** (http://localhost:5000): model `anomaly-detector`, its runs with `blend_pr_auc`, `sanity_passed`, cost metrics and lineage tags.
+- **Console:** Anomaly Inbox: ranked table, meter detail, reason chips, confirm / false-positive buttons.
+- **Tests:** `cd services/anomaly && python -m pytest -q` (20 tests: features, pipeline, sanity checks, API, contract).
 
-
-## Current state (updated 5 December 2026)
-**Area:** machine learning. **Data:** cleaned `meter_readings`, `meters`, `inspection_labels`,
-`clean_load` and `weather` (with `feeders` for the feeder-to-zone mapping), loaded by the pipeline.
-
-**What already runs:** daily features per meter over a 60-day window (mean use, load factor, night/day ratio, zero
-share, zero-day streak, 30-day trend, robust z-score against meters of the same category, change in the feeder's
-unmetered gap); Isolation Forest per category (no labels); a balanced logistic regression on inspection outcomes;
-the two blended by rank; reasons for every flagged meter; feedback writes `inspection_labels`. Code:
-`app/model/pipeline.py` (model), `app/batch.py` (training, MLflow, scoring job), `app/api/v1/routes.py` (API).
-
-**Measured (out of fold, 83 inspected meters, only 10 confirmed):** precision@10 0.60 against 0.30 for the simple
-reference rule; PR-AUC 0.56 against 0.43.
-
-**To improve next:** feature engineering (weather-adjusted use, feeder load context), the blend and the cut-off
-tied to inspection capacity, an honest evaluation report given only 10 positives, the model card, and the Anomaly
-Inbox panel (`console/src/features/anomalies/`).
+## What is left (against brief 8.2 and 11.1)
+- Two features from the brief: `feeder_corr` (correlation with feeder load) and `temp_sensitivity` (slope against temperature).
+- Cut-off tied to inspection capacity, stated and justified.
+- Evaluation report: split design, Precision@k and Recall@k at capacity, PR-AUC, analysis of false positives.
+- Model card and decision records (features, blend weights, threshold).
 
 ### What the platform needs from your model (do not break these)
 The nightly scheduler retrains your model only when monitoring raises a trigger, then the **model gate** decides
@@ -84,7 +73,7 @@ Keep `POST /api/v1/model/reload` working: the platform calls it after a promotio
 - Branch: `<yourname>-<feature>` (one person, one branch), pull request into `main`; CI must pass.
 - Run only your service's tests: `cd services/anomaly && python -m pytest -q`. Run the whole stack:
   `docker compose up -d --build`, then `docker compose run --rm pipeline` once to load the data.
-- Keep the response shapes in `contracts/api/anomaly.yaml`; `tests/test_contract.py` fails if they drift. Need a change?
+- Keep the response shapes in `contracts/api/anomaly.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint). Need a change?
   Agree it with Platform and the console first.
 - Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.
 - Write your choices down in `docs/decisions/` (template in `docs/templates/`), plus a model card for a model.

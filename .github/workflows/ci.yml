@@ -14,6 +14,10 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-latest
+    # On a pull request the filter lists changed files through the GitHub API, which needs pull-requests: read.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       services: ${{ steps.filter.outputs.changes }}
     steps:

@@ -1,12 +1,25 @@
 # docs
 
-- `GridSense_Capstone_Project_Brief.pdf` : the brief.
-- `templates/` : use these for everything you document.
-
-| Template | Used for |
+| File | What it is |
 |---|---|
-| `decision_record.md` | One per important choice: context, options, decision, consequences |
-| `model_card.md` | Model or index or prompt card for each squad's intelligent component |
-| `runbook_entry.md` | How to tell your service is unhealthy and what to do |
-| `data_quality_report.md` | Platform squad: what the pipeline found and fixed |
-| `xfactor_proposal.md` | Extra initiative, written before you build it (Section 12) |
+| `GridSense_Capstone_Project_Brief.pdf` | The brief: architecture, flows, standards per area (section 8), evaluation (sections 10 to 11) |
+| `runbook.md` | Start, stop and check; how to tell it is unhealthy; service down; failed pipeline; model rollback; gate decisions; stale feeder; drift; failed migration; escalation |
+| `data_quality_report.md` | Written by every pipeline run: rows read, loaded and quarantined by reason, fixes applied |
+| `decisions/0001-cleaning-rules.md` | How each raw-data problem is cleaned, and why |
+| `decisions/0002-gateway-auth-and-cors.md` | One gateway, token checked in every service, CORS allow-list |
+| `decisions/0003-model-gate.md` | The written model-gate policy: the checks, margins, budgets, holdouts, rollback |
+| `decisions/0004-drift-and-staleness.md` | Drift detectors, thresholds, staleness and the retraining triggers |
+| `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
+
+## Documents still to write (brief 9.4)
+Number new decision records from 0005 and copy the template from `templates/`.
+
+| Area | Missing |
+|---|---|
+| Platform and MLOps | one-page architecture note with a diagram |
+| Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
+| Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
+| Knowledge assistant | index card; decisions on chunking, retrieval, reranking, refusal threshold; evaluation report |
+| Operations agent | decisions on tool design, priority weights and guardrails; scenario-suite report; prompt card once an LLM is used |
+
+Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).
