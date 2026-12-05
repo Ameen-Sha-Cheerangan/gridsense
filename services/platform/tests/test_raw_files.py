@@ -78,3 +78,13 @@ def test_no_connection_string_means_local_folder(monkeypatch, tmp_path):
     monkeypatch.delenv("AZURE_STORAGE_CONNECTION_STRING", raising=False)
     monkeypatch.setenv("RAW_DATA_DIR", str(tmp_path))
     assert raw_store.open_store().kind == "local"
+
+
+def test_report_write_failure_does_not_fail_the_run(monkeypatch, tmp_path):
+    from pipeline import run
+    from pipeline.rules import Quarantine
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    monkeypatch.setattr(run, "REPORT", blocker / "report.md")     # parent is a file: mkdir fails
+    text = run.write_report("run-x", {}, Quarantine(), {}, 1.0)
+    assert "Data quality report" in text

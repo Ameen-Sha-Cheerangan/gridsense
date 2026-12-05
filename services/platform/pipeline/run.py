@@ -246,8 +246,11 @@ def write_report(run_id: str, stats: dict, q: Quarantine, frames: dict[str, pd.D
               "- Rows above 3 x sanctioned kW (meters) or 2.5 x rated kW (feeders) are in quarantine, not in the tables.",
               ""]
     text = "\n".join(lines)
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(text, encoding="utf-8")
+    try:                                 # a local copy for the repo; the stored copy is saved with the run
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text(text, encoding="utf-8")
+    except OSError as e:                 # e.g. a read-only or foreign-owned mount: never fail the load for it
+        log.warning("could not write %s: %s", REPORT, e)
     return text
 
 
