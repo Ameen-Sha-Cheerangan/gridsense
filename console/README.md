@@ -1,19 +1,46 @@
 # console: the React application
 
-One application, one panel per squad. React with TypeScript (strict), built with Vite.
+**Brief section:** 7 (criteria in 11.7). One application with one panel per area, so the operator sees a single
+product. React 19 with TypeScript (strict), built with Vite, TanStack Query for server data, React Router.
+In the stack it is built into the `gateway` image and served at http://localhost:8080.
 
-| Panel | Owner | Folder |
-|---|---|---|
-| Shell, Operator Home, Platform Health | Platform | `src/app/`, `src/features/platform/` |
-| Anomaly Inbox | Anomaly | `src/features/anomalies/` |
-| Forecast Explorer | Forecast | `src/features/forecast/` |
-| Knowledge Assistant | Knowledge | `src/features/knowledge/` |
-| Operations Console | Agent | `src/features/operations/` |
+## How it is built
+| Path | What it does |
+|---|---|
+| `src/api/client.ts` | The one way to call an API: adds the token and `X-Request-ID`, turns every error into `{code, message, request_id}`, sends you to login on 401 |
+| `src/api/types.ts` | Request and response types, matching `contracts/api/*.yaml` |
+| `src/app/App.tsx`, `src/app/auth.tsx` | Routes, login, auth guard, role-aware navigation, layout |
+| `src/shared/states.tsx`, `src/shared/LineChart.tsx` | Loading, error (with request ID), empty and degraded views; the chart |
+| `src/features/<area>/` | One folder per panel |
 
-Request and response shapes come from `contracts/api/*.yaml` and are typed in `src/api/types.ts`; agree a
-change with the service before using it. Shared pieces (`src/api/` client, `src/shared/` components) change by
-pull request.
+The token is kept in `sessionStorage`: it survives a page reload but not a closed tab, and it is never put in a
+URL or logged. The trade-off: any script running on the page could read it, so the page loads no third-party scripts.
 
-Run it: `npm ci && npm run dev` (Vite on :5173, proxies `/api` to the gateway on :8080, so start the stack first).
-Check before a pull request: `npx tsc -b && npm run build`.
-Read Section 7 of the brief. Every view must handle loading, error, empty and degraded states.
+## Panels
+| Panel | Route | Roles | What it shows |
+|---|---|---|---|
+| Operator Home | `/` | all | tomorrow's peak per feeder, high-priority anomalies, runs awaiting approval, system health |
+| Anomaly Inbox | `/anomalies` | operator | ranked meters, filters, meter detail against peers, reason chips, confirm / false-positive |
+| Forecast Explorer | `/forecast` | operator, planner | feeder selector, actual against forecast, peak marker, accuracy against baselines, model version |
+| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal |
+| Operations Console | `/operations` | operator | complaint inbox, step-by-step trace, priority terms, approve / reject (buttons disabled while sending) |
+| Platform Health | `/platform` | admin | services, pipeline runs, quarantine, drift, models, releases, gate and rollback, raw file upload |
+
+`admin` sees every panel.
+
+## Check it by hand
+```bash
+npm ci && npm run dev            # Vite on :5173, proxies /api to the gateway on :8080 (start the stack first)
+npx tsc -b && npm run build      # type check and build: run before every pull request
+```
+- Log in as each demo user: each sees only its panels; an unknown route goes back to Home.
+- `docker compose stop forecast-api`, reload Forecast Explorer and Operator Home: a degraded card names the service, the rest still works. Start it again afterwards.
+- Approve a run in the Operations Console: the buttons are disabled while it runs; deciding the same run again shows the 409 message with its request ID.
+- Every forecast shows its model version.
+
+## What is left (against brief 7.2)
+- A confirmation step before approve, reject and inspection feedback that says what will happen (brief 7.2, action safety).
+- Show times in Asia/Kolkata explicitly: `src/shared/states.tsx` formats with the browser's own time zone today.
+- Component tests for the non-trivial logic (none yet).
+- Feedback control on Knowledge Assistant answers.
+- Panel updates when the knowledge assistant and agent add LLM fields (types first in `src/api/types.ts`).

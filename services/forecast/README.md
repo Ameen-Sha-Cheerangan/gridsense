@@ -1,68 +1,56 @@
-# services/forecast: Forecasting squad
+# services/forecast: load forecasting (deep learning)
 
-**Concept:** Deep learning (time series)  
-**Brief section:** 8.3
+**Concept:** deep learning for time series. **Brief section:** 8.3 (criteria in 11.2).
+Predicts each feeder's load for every hour of the next day, and shows honestly how it compares with simpler models.
+**Data:** cleaned `clean_load`, `weather`, `holidays`, `outage_events`, and `feeders` (zone and `rated_kw`).
 
-## Mission
-Predict each feeder's load for every hour of the next day, and show honestly how it compares with simpler alternatives.
+## How it works
+- **Model today: ridge regression** (`app/model/ridge.py`, `app/model/data.py`), one model for all feeders. Inputs:
+  load lags of 24, 48, 168 and 336 hours (all known a day ahead), the mean of the same hour over the last 7 days,
+  temperature 24 h earlier, hour of day, weekday, holiday; load scaled per feeder.
+- **Evaluation:** rolling-origin backtest, 4 weekly origins, refit at each, on a fixed holdout
+  (`load-holdout-v1: 4 x 7 days ending 2024-09-30 23:00 IST`), against same hour yesterday and same hour last week.
+- **Batch job** (`app/batch.py`): trains, logs to MLflow, registers `load-forecaster`, writes the next 24 hours per
+  feeder to `forecasts` with the model version. The API only reads and loads the champion.
+- **Staleness:** `/forecast/{feeder_id}` sets `data_stale` when a feeder's data is more than 6 hours behind.
 
-## Data you use
-Cleaned `clean_load`, `weather`, `holidays`, `outage_events`. Until then, explore `data/raw/`.
+### Endpoints (`/api/v1`)
+| Method and path | Role | Purpose |
+|---|---|---|
+| `GET /forecast/{feeder_id}?horizon=24` (1 to 168) | operator, planner | hourly forecast, model version, `data_stale`, `last_actual` |
+| `GET /forecast/summary` | operator, planner | tomorrow's peak and energy for every feeder |
+| `GET /forecast/{feeder_id}/accuracy?window=7d` | operator, planner | errors against actuals and baselines |
+| `POST /forecast/runs`, `GET /forecast/runs/latest` | admin | start a batch run; its status |
+| `POST /model/reload` | admin | reload the champion (called by the platform after a promotion or rollback) |
 
-## Endpoints you must expose
-(Starter specification: `contracts/api/forecast.yaml`. Every service also exposes `/health`, `/ready` and `/model-info`.)
-- `GET /api/v1/forecast/{feeder_id}?horizon=24`
-- `GET /api/v1/forecast/summary`
-- `GET /api/v1/forecast/{feeder_id}/accuracy?window`
+Contract: `contracts/api/forecast.yaml`.
 
-## What you build
-- Baselines (naive and a simple regression) on the same test
-- A deep sequence model with documented windowing, scaling and split
-- Rolling-origin evaluation and written error analysis by hour, weekday, holiday and feeder
-- Scheduled forecast job writing `forecasts` with the model version
-- Model card, retraining rule
-- Forecast Explorer panel in `console/src/features/forecast/`
+## Measured on the fixed holdout
+WAPE **5.4%**, against 7.2% for the same hour last week and 11.3% for the same hour yesterday. A new model is
+promoted only with a WAPE at least 2% lower (relative) than the champion's.
 
-## Your choices (justify each in a decision record)
-Architecture, window length, features, loss, training settings.
-
-## What you must not do
-- Fit scalers on anything but training data
-- Shuffle time series data across the split
-- Ignore how outages and gaps appear in the history
-
-## Standards that apply
-Section 6 (FastAPI) and Section 7 (React) of the brief. Definition of done: Section 9.3. Evaluation criteria: Section 11.
-
-## Suggested layout
+## Check it by hand
+Stack running and `TOKEN` set as in the root README.
+```bash
+curl -s "localhost:8080/api/v1/forecast/F03?horizon=24" -H "Authorization: Bearer $TOKEN"
+curl -s localhost:8080/api/v1/forecast/summary -H "Authorization: Bearer $TOKEN"
+curl -s "localhost:8080/api/v1/forecast/F03/accuracy?window=14d" -H "Authorization: Bearer $TOKEN"
+curl -s "localhost:8080/api/v1/forecast/F03?horizon=0" -H "Authorization: Bearer $TOKEN"     # 422: horizon validated
+curl -s -X POST localhost:8080/api/v1/forecast/runs -H "Authorization: Bearer $TOKEN"        # retrain (admin)
 ```
-services/forecast/
-  app/ (main.py, api/v1/, schemas/, services/, repositories/, core/)
-  tests/
-  Dockerfile
-  pyproject.toml
-  README.md   (replace this file with your own once you start)
-```
+- **MLflow:** model `load-forecaster`, runs with `wape`, `sanity_passed`, `predict_ms`, `model_bytes` and lineage tags.
+- **Console:** Forecast Explorer: feeder selector, actual against forecast, peak marker, accuracy cards, model version.
+- **Tests:** `cd services/forecast && python -m pytest -q` (16 tests: features, backtest, sanity, API, contract).
 
-
-## Current state (updated 5 December 2026)
-**Area:** deep learning. **Data:** cleaned `clean_load`, `weather`, `holidays`,
-`outage_events`, and `feeders` (zone and `rated_kw`), loaded by the pipeline.
-
-**What already runs (the baseline a deep model must beat):** one ridge regression for all feeders on lags
-(24, 48, 168, 336 h, all known a day ahead), the mean of the same hour over the last 7 days, the temperature 24 h
-earlier, hour of day, weekday and holiday, with load scaled per feeder. Rolling-origin backtest (4 weekly origins, refit at each). Writes the next 24 hours per feeder to
-`forecasts`; `/forecast` flags `data_stale` when a feeder is over 6 hours behind. Code: `app/model/ridge.py`,
-`app/model/data.py`, `app/batch.py`, `app/api/v1/routes.py`.
-
-**Measured on the fixed holdout:** WAPE **5.4%**, against 7.2% for the same hour last week and 11.3% for the same
-hour yesterday. To be promoted, a new model needs a WAPE at least 2% lower (relative) than the champion's.
-
-**To build next:** the deep sequence model (LSTM, GRU, TCN or similar) with documented windows, scaling fitted on
-training data only, and outages handled in the history; evaluation on the same rolling-origin holdout; error
-analysis by hour, weekday, holiday and feeder; the model card. Save the model as an MLflow artifact and change
-`load_champion()` in `app/batch.py` to load it (today it reads the ridge weights from `model/model.json`). Train it
-in the batch job, not in the API: services only load the champion, so they start in seconds.
+## What is left (against brief 8.3 and 11.2)
+- **The deep sequence model** (LSTM, GRU, TCN or similar) with a feeder embedding: documented windows, scaling
+  fitted on training data only, outages handled in the history, early stopping, gradient clipping, fixed seeds,
+  every run in MLflow. Evaluate on the same rolling-origin holdout; save it as an MLflow artifact and change
+  `load_champion()` in `app/batch.py` to load it (today it reads the ridge weights from `model/model.json`).
+  If it does not beat ridge by the margin, ship ridge and say why: the brief counts that as a pass.
+- Error analysis by hour, weekday, holiday, temperature band and feeder, with written explanations.
+- Which weather is used in training and in production (actual against forecast weather), stated.
+- Model card and decision records.
 
 ### What the platform needs from your model (do not break these)
 The nightly scheduler retrains your model only when monitoring raises a trigger, then the **model gate** decides
@@ -85,7 +73,7 @@ Keep `POST /api/v1/model/reload` working: the platform calls it after a promotio
 - Branch: `<yourname>-<feature>` (one person, one branch), pull request into `main`; CI must pass.
 - Run only your service's tests: `cd services/forecast && python -m pytest -q`. Run the whole stack:
   `docker compose up -d --build`, then `docker compose run --rm pipeline` once to load the data.
-- Keep the response shapes in `contracts/api/forecast.yaml`; `tests/test_contract.py` fails if they drift. Need a change?
+- Keep the response shapes in `contracts/api/forecast.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint). Need a change?
   Agree it with Platform and the console first.
 - Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.
 - Write your choices down in `docs/decisions/` (template in `docs/templates/`), plus a model card for a model.

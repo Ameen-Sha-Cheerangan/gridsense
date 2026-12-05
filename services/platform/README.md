@@ -1,61 +1,59 @@
 # services/platform: Platform and MLOps
 
-Status: MVP running. Auth, pipeline status, drift and model list endpoints; ingestion pipeline; Compose stack.
+**Concept:** data engineering, MLOps, DevOps. **Brief section:** 8.1 (and 9 for integration).
+Everything the other four services stand on: the cleaned data, login and roles, the model lifecycle, monitoring.
 
-## Run it
+## What runs
+| Part | Code | What it does |
+|---|---|---|
+| Raw file store | `pipeline/raw_store.py` | Raw CSVs live in Azurite blob storage (`gridsense-raw/current/`); a replaced file is kept under `history/`; each run writes its manifest (files and checksums), quarantine and report to `gridsense-processed/runs/<run_id>/` |
+| Cleaning pipeline | `pipeline/rules.py` (pure rules), `pipeline/run.py` | Extract, validate, quarantine with a reason, load in one transaction, write `docs/data_quality_report.md`. Re-running gives the same counts. Rules and reasons: `docs/decisions/0001-cleaning-rules.md` |
+| Schema migrations | `pipeline/migrate.py`, `infra/db/migrations/` | Numbered SQL files applied once each by the `migrate` container before anything else starts |
+| Nightly scheduler | `pipeline/scheduler.py` | 02:00 IST: pipeline (3 tries with backoff) → score forecast errors against actuals → monitoring → per model, score with the champion, or retrain and gate when a trigger fires |
+| Error scoring | `pipeline/score_errors.py` | Served forecasts vs actuals once a full IST day has arrived → `forecast_errors` |
+| Login and roles | `app/api/v1/auth.py`, `app/core/security.py` | JWT with roles `operator`, `engineer`, `planner`, `admin`; 401 without a token, 403 for the wrong role; every service checks tokens with the same secret |
+| Drift and staleness | `app/services/drift.py` | PSI and KS on model inputs, forecast error drift, label drift, per-feeder staleness, and a `retrain` block per model. Thresholds: `docs/decisions/0004-drift-and-staleness.md` |
+| Model gate and rollback | `app/services/model_gate.py` | Promotes a challenger only if lineage is recorded, sanity passes, budgets hold, the holdout is the same and the score beats the champion. Every decision is a row in `model_releases`; the serving service is reloaded and health-checked. Policy: `docs/decisions/0003-model-gate.md` |
 
+### Endpoints (`/api/v1`)
+| Method and path | Role | Purpose |
+|---|---|---|
+| `POST /auth/login`, `GET /auth/me` | any | issue and inspect tokens |
+| `GET /platform/pipeline-status` | admin | last runs, row counts, quarantine by reason |
+| `GET /platform/drift`, `GET /platform/monitoring` | admin | drift report; everything the scheduler reads, with triggers |
+| `GET /platform/services` | admin | health of every service (Platform Health panel) |
+| `GET /platform/models`, `GET /platform/releases` | admin | registered models and aliases; history of gate decisions |
+| `POST /platform/models/{name}/gate`, `POST /platform/models/{name}/rollback` | admin | gate the challenger; move champion back |
+| `GET /platform/raw-files`, `POST /platform/raw-files` | admin | list and upload raw CSVs (50 MB limit) |
+
+Plus `/health`, `/ready`, `/model-info`, `/metrics`. Contract: `contracts/api/platform.yaml`.
+
+## Check it by hand
+Stack running and `TOKEN` set as in the root README.
 ```bash
-cp .env.example .env            # then fill in values (any random strings for the passwords)
-docker compose up -d --build    # db, mlflow, platform-api, gateway
-docker compose run --rm pipeline   # load the cleaned data (about 4 minutes, safe to re-run)
+docker compose run --rm pipeline                     # run twice: the row counts must not change
+curl -s localhost:8080/api/v1/platform/pipeline-status -H "Authorization: Bearer $TOKEN"
+curl -s localhost:8080/api/v1/platform/monitoring    -H "Authorization: Bearer $TOKEN"   # drift, staleness, triggers
+curl -s localhost:8080/api/v1/platform/models        -H "Authorization: Bearer $TOKEN"   # champion per model
+curl -s -X POST localhost:8080/api/v1/platform/models/load-forecaster/gate -H "Authorization: Bearer $TOKEN"
+curl -s localhost:8080/api/v1/platform/releases      -H "Authorization: Bearer $TOKEN"   # the decision just made
+docker compose exec scheduler python -m pipeline.scheduler --once                       # one nightly cycle
 ```
+- **Roles:** log in as `operator` and call `/platform/models`: expect 403. No token: 401. Both come back as `{code, message, request_id}`.
+- **Console:** Platform Health shows services, pipeline runs, quarantine, drift, models, releases, and the gate and rollback buttons.
+- **Quarantine:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT reason, count(*) FROM quarantine_rows GROUP BY 1"`.
+- **Alerts and dashboard:** http://localhost:9093/alerts (8 rules), Grafana "GridSense platform health" on :3001.
+- **Degraded mode:** `docker compose stop forecast-api`; Platform Health marks it down and the console's forecast views show a degraded card; `docker compose start forecast-api` to bring it back.
+- **Tests:** `cd services/platform && python -m pytest -q` (57 tests: cleaning rules, migrations, drift kinds, gate, scheduler, raw files, API roles and errors, contract).
 
-| What | Where |
-|---|---|
-| Gateway (all APIs) | http://localhost:8080 |
-| Platform API docs | http://localhost:8080/api/v1/auth/... (or `docker compose exec platform-api` port 8000, `/docs`) |
-| MLflow | http://localhost:5000 |
-| Postgres | localhost:5432, database `gridsense` |
-| Data quality report | `docs/data_quality_report.md` (regenerated by every pipeline run) |
-| Cleaning decisions | `docs/decisions/0001-cleaning-rules.md` |
-
-Demo users: `operator`, `engineer`, `planner`, `admin`. Password: `DEMO_PASSWORD` from `.env`.
-
-```bash
-curl -X POST localhost:8080/api/v1/auth/login -H "Content-Type: application/json" \
-     -d '{"username":"admin","password":"gridsense"}'
-```
-
-## For the other squads
-
-**Read the cleaned data from a notebook** (read-only user `app_rw`, password `APP_DB_PASSWORD` from `.env`):
-
-```python
-import pandas as pd
-from sqlalchemy import create_engine
-eng = create_engine("postgresql+psycopg://app_rw:<APP_DB_PASSWORD>@localhost:5432/gridsense")
-load = pd.read_sql("SELECT * FROM clean_load WHERE feeder_id = 'F01'", eng)
-load["ts_local"] = load.ts_start.dt.tz_convert("Asia/Kolkata")   # hour-of-day features need IST
-```
-
-**Log experiments to MLflow:** `mlflow.set_tracking_uri("http://localhost:5000")`.
-Register your production model and give it the alias `champion`; `/api/v1/platform/models` lists it.
-
-**Check tokens in your service:** copy `app/core/security.py` (`current_user`, `require_role`) and set the
-same `JWT_SECRET`. 401 without a valid token, 403 for the wrong role.
-
-**Join the stack:** add your service to `infra/docker-compose.yml` with the name the gateway already expects
-(`anomaly-api`, `forecast-api`, `knowledge-api`, `agent-api`, port 8000, `/health` endpoint).
-Until then the gateway answers your routes with a 503 envelope.
+## What is left
+- One-page architecture note with a diagram (brief 9.4).
+- `.github/CODEOWNERS` (brief 9.2), to be added once all collaborators have joined.
+- Alert delivery (Alertmanager to email or chat); alerts are visible in Prometheus and Grafana today.
 
 ## Layout
-
 ```
-app/          FastAPI service: core/ (config, security, errors, logging), api/, schemas/, services/, repositories/
-pipeline/     rules.py (pure cleaning rules, unit-tested), run.py (extract, validate, load, report)
-tests/        pytest: cleaning rules, PSI, API auth/roles/errors
+app/        FastAPI service: core/ (config, security, errors, logs, MLflow client), api/, schemas/, services/, repositories/
+pipeline/   raw_store, rules, run, migrate, scheduler, score_errors (command-line jobs, same image)
+tests/      unit, API and contract tests
 ```
-
-## Not done yet (MVP cuts)
-Orchestrator schedule (the pipeline is a one-shot job), staleness alerts, Grafana dashboards,
-model gate tests, React shell. See the plan in the team channel.
