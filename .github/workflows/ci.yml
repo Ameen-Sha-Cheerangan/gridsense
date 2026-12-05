@@ -8,6 +8,8 @@ on:
 # One image tag for every step of every job: images are tagged with the commit, never "latest" or "dev".
 env:
   GIT_SHA: ${{ github.sha }}
+  # Label value that links every pushed image to this repository on ghcr.io.
+  IMAGE_SOURCE: ${{ github.server_url }}/${{ github.repository }}
 
 jobs:
   changes:

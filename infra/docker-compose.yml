@@ -11,6 +11,10 @@ x-storage: &storage
   BLOB_RAW_CONTAINER: gridsense-raw
   BLOB_PROCESSED_CONTAINER: gridsense-processed
 
+# Links each pushed image to its repository on ghcr.io (CI sets IMAGE_SOURCE; empty locally).
+x-image-labels: &image-labels
+  org.opencontainers.image.source: ${IMAGE_SOURCE:-}
+
 x-service-defaults: &service-defaults
   env_file: ../.env
   restart: unless-stopped
@@ -99,7 +103,9 @@ services:
 
   platform-api:
     <<: *service-defaults
-    build: ../services/platform
+    build:
+      context: ../services/platform
+      labels: *image-labels
     image: gridsense/platform:${GIT_SHA:-dev}
     environment:
       <<: *storage
@@ -114,7 +120,9 @@ services:
   # The four squad services start from services/_template. Each verifies the platform's tokens itself.
   anomaly-api:
     <<: *service-defaults
-    build: ../services/anomaly
+    build:
+      context: ../services/anomaly
+      labels: *image-labels
     image: gridsense/anomaly:${GIT_SHA:-dev}
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
@@ -129,7 +137,9 @@ services:
 
   forecast-api:
     <<: *service-defaults
-    build: ../services/forecast
+    build:
+      context: ../services/forecast
+      labels: *image-labels
     image: gridsense/forecast:${GIT_SHA:-dev}
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
@@ -144,7 +154,9 @@ services:
 
   knowledge-api:
     <<: *service-defaults
-    build: ../services/knowledge
+    build:
+      context: ../services/knowledge
+      labels: *image-labels
     image: gridsense/knowledge:${GIT_SHA:-dev}
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
@@ -160,7 +172,9 @@ services:
 
   agent-api:
     <<: *service-defaults
-    build: ../services/agent
+    build:
+      context: ../services/agent
+      labels: *image-labels
     image: gridsense/agent:${GIT_SHA:-dev}
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
@@ -177,7 +191,9 @@ services:
   # One-off job, not a long-running service: docker compose run --rm pipeline
   pipeline:
     image: gridsense/platform:${GIT_SHA:-dev}
-    build: ../services/platform
+    build:
+      context: ../services/platform
+      labels: *image-labels
     command: ["python", "-m", "pipeline.run"]
     env_file: ../.env
     environment:
@@ -241,7 +257,9 @@ services:
     restart: unless-stopped
 
   gateway:                       # nginx + the built React console
-    build: ../console
+    build:
+      context: ../console
+      labels: *image-labels
     image: gridsense/gateway:${GIT_SHA:-dev}
     ports: ["8080:80"]
     volumes:
