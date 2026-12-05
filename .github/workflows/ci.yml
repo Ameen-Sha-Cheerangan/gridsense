@@ -109,7 +109,8 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          # GHCR_TOKEN: a classic token with write:packages, kept as a repository secret; the built-in token is the fallback.
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Build and push
         run: |
           cp .env.example .env
