@@ -71,6 +71,16 @@ def test_1_loaded_data_reaches_the_forecast(http, login):
     assert len(fc["points"]) >= 24
 
 
+def test_1b_every_model_has_a_champion_without_training(http, login):
+    """First start registers a stand-in champion that needs no training for a model that has none (no model is
+    trained by compose up, the scheduler or CI); an imported trained model may have replaced it since."""
+    models = {m["name"]: m for m in http.get(f"{G}/platform/models", headers=login("admin")).json()["models"]}
+    assert {"load-forecaster", "anomaly-detector"} <= set(models), models
+    assert all(models[n]["champion"] for n in ("load-forecaster", "anomaly-detector")), models
+    if os.environ.get("INTEGRATION_FRESH_STACK"):          # CI: a fresh stack has only the stand-ins
+        assert all(models[n]["champion_standin"] for n in ("load-forecaster", "anomaly-detector")), models
+
+
 def test_2_inspection_outcome_becomes_a_label(http, login):
     h = login("operator")
     top = http.get(f"{G}/anomalies", params={"limit": 5}, headers=h).json()["items"]

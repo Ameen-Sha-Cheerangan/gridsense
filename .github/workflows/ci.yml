@@ -88,13 +88,20 @@ jobs:
           cp .env.example .env
           sed -i 's/^\(DB_PASSWORD\|PIPELINE_DB_PASSWORD\|APP_DB_PASSWORD\|JWT_SECRET\|DEMO_PASSWORD\)=$/\1=ci-${{ github.run_id }}/' .env
           docker compose up -d --build --wait
-          docker compose run --rm pipeline
+      - name: Wait for the scheduler's first start (loads the data, registers stand-in champions, trains nothing)
+        run: |
+          for i in $(seq 1 90); do
+            line=$(docker compose logs scheduler 2>/dev/null | grep -m1 "first start: done" || true)
+            if [ -n "$line" ]; then echo "$line"; echo "$line" | grep -q "ok=True"; exit $?; fi
+            sleep 10
+          done
+          echo "first start did not finish in 15 minutes"; docker compose logs --tail 100 scheduler; exit 1
       - name: Smoke test
         run: ./scripts/smoke.sh http://localhost:8080
       - name: Integration scenarios
         run: |
           pip install httpx pytest
-          INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q
+          INTEGRATION_DEGRADED=1 INTEGRATION_FRESH_STACK=1 python -m pytest tests/integration -q
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 200

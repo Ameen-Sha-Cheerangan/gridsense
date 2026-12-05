@@ -85,6 +85,12 @@ from app.core.mlflow_rest import MlflowRest  # noqa: E402
 from app.services import model_gate  # noqa: E402
 
 
+def is_standin(ml: MlflowRest, name: str, version: str) -> bool:
+    """A stand-in champion needs no training (seasonal naive, peer-distance rule): its version carries standin=true."""
+    tags = ml.version(name, version).get("tags", [])
+    return any(t.get("key") == "standin" and t.get("value") == "true" for t in tags)
+
+
 def model_list(tracking_uri: str | None) -> dict:
     """Registered models with their champion and challenger aliases, read from MLflow's REST API."""
     if not tracking_uri:
@@ -100,14 +106,17 @@ def model_list(tracking_uri: str | None) -> dict:
     for m in r.json().get("registered_models", []):
         aliases = {a["alias"]: a["version"] for a in m.get("aliases", [])}
         cfg = model_gate.GATES.get(m["name"], model_gate.DEFAULT_GATE)
-        value = None
+        value, standin = None, None
         if aliases.get("champion"):
             try:
-                value = model_gate._metric(MlflowRest(tracking_uri, timeout=3.0), m["name"], aliases["champion"], cfg["metric"])
+                ml = MlflowRest(tracking_uri, timeout=3.0)
+                value = model_gate._metric(ml, m["name"], aliases["champion"], cfg["metric"])
+                standin = is_standin(ml, m["name"], aliases["champion"])
             except Exception as exc:                # the list still renders without the number
                 log.warning("metric lookup failed for %s: %s", m["name"], exc)
         models.append({"name": m["name"], "champion": aliases.get("champion"),
                        "challenger": aliases.get("challenger"), "metric": value, "metric_name": cfg["metric"],
+                       "champion_standin": standin,
                        "gate": f'{cfg["direction"]} is better, margin {cfg["delta"]:.0%}'})
     return {"models": models, "source": "mlflow"}
 
@@ -128,19 +137,22 @@ def staleness(conn) -> list[dict]:
     return out
 
 
-def _served_versions(tracking_uri: str | None) -> dict[str, str | None]:
+def _served_versions(tracking_uri: str | None) -> tuple[dict[str, str | None], set[str]]:
+    """Champion version label per model, and the models whose champion is a stand-in."""
     if not tracking_uri:
-        return {}
+        return {}, set()
     try:
         ml = MlflowRest(tracking_uri, timeout=3.0)
-        return {m: (f"{m}-v{v}" if (v := ml.aliases(m).get("champion")) else None) for m in MODELS}
+        champs = {m: ml.aliases(m).get("champion") for m in MODELS}
+        return ({m: (f"{m}-v{v}" if v else None) for m, v in champs.items()},
+                {m for m, v in champs.items() if v and is_standin(ml, m, v)})
     except Exception as exc:
         log.warning("mlflow unavailable for monitoring: %s", exc)
-        return {}
+        return {}, set()
 
 
 def monitoring_report(conn, tracking_uri: str | None, fresh: bool = False) -> dict:
-    served = _served_versions(tracking_uri)
+    served, standins = _served_versions(tracking_uri)
     errors = []
     for r in repo.error_windows(conn):
         ed = error_drift(r["recent_wape"], r["reference_wape"])
@@ -157,6 +169,8 @@ def monitoring_report(conn, tracking_uri: str | None, fresh: bool = False) -> di
     for m, key in MODELS.items():
         if tracking_uri and not served.get(m):
             triggers[m].append("no champion registered")
+        if m in standins:
+            triggers[m].append("the champion is a stand-in that needs no training; a trained model has not been imported")
         for d in drift:
             if d["model"] == key and (d["status"] == "major" or (d.get("ks") or 0) > KS_MAJOR):
                 triggers[m].append(f"input drift on {d['feature']} (PSI {d['psi']}, KS {d.get('ks')})")
@@ -166,7 +180,7 @@ def monitoring_report(conn, tracking_uri: str | None, fresh: bool = False) -> di
     if labels["status"] == "drift":
         triggers["anomaly-detector"].append(f"label drift: confirmed rate {labels['reference_rate']} -> {labels['recent_rate']}")
     stale_feeders = [s["feeder_id"] for s in stale if s["stale"]]
-    return {"served": served, "error_drift": errors[:5], "label_drift": labels, "staleness": stale,
+    return {"served": served, "standin_champions": sorted(standins), "error_drift": errors[:5], "label_drift": labels, "staleness": stale,
             "stale_feeders": stale_feeders, "data_drift": drift,
             "retrain": {m: {"needed": bool(r), "reasons": r} for m, r in triggers.items()},
             "thresholds": {"stale_hours": STALE_HOURS, "psi_major": 0.25, "ks_major": KS_MAJOR,

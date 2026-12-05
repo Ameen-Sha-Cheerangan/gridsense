@@ -158,7 +158,8 @@ function ModelsCard() {
               <tbody>{d.models.map((m) => (
                 <tr key={m.name}>
                   <td>{m.name}<span className="muted small block">{m.gate}</span></td>
-                  <td>v{m.champion ?? "–"}</td><td>{m.challenger ? `v${m.challenger}` : "–"}</td>
+                  <td>v{m.champion ?? "–"}{m.champion_standin &&
+                    <span className="muted small block">stand-in, not trained</span>}</td><td>{m.challenger ? `v${m.challenger}` : "–"}</td>
                   <td className="num">{m.metric == null ? "–" : `${m.metric_name ?? ""} ${m.metric.toFixed(3)}`}</td>
                   <td className="actions">
                     <button className="btn btn-quiet small" disabled={!m.challenger || act.isPending}
@@ -262,13 +263,13 @@ function TriggersCard() {
             <ul className="plain">
               {Object.entries(d.retrain).map(([m, r]) => (
                 <li key={m}><strong>{m}</strong>{" "}
-                  {r.needed ? <Status kind="warning">retrain tonight</Status> : <Status kind="good">no trigger</Status>}
+                  {r.needed ? <Status kind="warning">retrain needed</Status> : <Status kind="good">no trigger</Status>}
                   {r.reasons.length > 0 && <ul className="small">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
                   <span className="muted small block">serving {d.served[m] ?? "–"}</span>
                 </li>
               ))}
             </ul>
-            <p className="muted small">With no trigger the night only scores with the champion; nothing is trained or registered.</p>
+            <p className="muted small">Each night only scores with the champion; the stack never trains. A trigger marks the model as needing a model trained offline, which is imported and then gated.</p>
           </>
         )}
       </QueryView>

@@ -14,7 +14,7 @@ browser ──> gateway (nginx, :8080) ──┬─ console (React)             
                                      ├─ /api/v1/ask, /documents  ─> knowledge-api  cited answers (RAG)
                                      └─ /api/v1/triage, /runs    ─> agent-api      complaint triage, calls the other three
 shared:  Postgres (tables in contracts/tables.sql) · MLflow (runs, registry, champion alias) · Azurite (raw CSVs)
-jobs:    migrate (schema) · pipeline (clean and load) · scheduler (nightly: load, score errors, monitor, score or retrain + gate)
+jobs:    migrate (schema) · pipeline (clean and load) · scheduler (first start: load + stand-in champions; nightly: load, score errors, monitor, score; never trains)
 watch:   Prometheus (:9093, 8 alert rules) · Grafana (:3001, "GridSense platform health")
 ```
 Services never import each other's code. They talk over HTTP and through the shared tables. Each one checks the
@@ -25,7 +25,7 @@ login token itself, returns errors as `{code, message, request_id}`, and exposes
 ```bash
 cp .env.example .env                       # fill in the passwords; any values work locally
 docker compose up -d --build               # whole stack; console at http://localhost:8080
-docker compose run --rm pipeline           # load the data once (about 4 minutes, safe to re-run)
+docker compose logs -f scheduler | grep -m1 "first start: done"   # fresh stack: data loaded, stand-in models (~5 min)
 docker compose exec scheduler python -m pipeline.scheduler --once   # one nightly cycle now
 docker compose down                        # stop; add -v only to wipe the database
 ```

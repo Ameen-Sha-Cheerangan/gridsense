@@ -242,6 +242,10 @@ components:
               champion: *id001
               challenger: *id001
               metric: *id003
+              champion_standin:
+                type: boolean
+                nullable: true
+                description: The champion is a stand-in that needs no training (seasonal naive, peer-distance rule)
     Error:
       type: object
       required:

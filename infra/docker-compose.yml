@@ -207,8 +207,10 @@ services:
       raw-seed: { condition: service_completed_successfully }
     profiles: ["jobs"]
 
-  # Nightly (02:00 IST): pipeline (retried) -> live error scoring -> monitoring -> per model either score with the
-  # champion, or (on a drift/error/label trigger) retrain -> gate via the platform API. Run now:
+  # First start: loads the data when no pipeline run has succeeded yet, and registers a stand-in champion that needs
+  # no training for a model that has none, then scores. Nightly (02:00 IST): pipeline (retried) -> live error
+  # scoring -> monitoring -> per model, score with the champion. Nothing is trained: a drift/error/label trigger is
+  # only reported as "retrain needed" (RETRAIN_POLICY=off). Run now:
   #   docker compose exec scheduler python -m pipeline.scheduler --once
   scheduler:
     image: gridsense/platform:${GIT_SHA:-dev}
@@ -225,7 +227,7 @@ services:
       FORECAST_URL: http://forecast-api:8000
       REPORT_PATH: /reports/data_quality_report.md
       SCHEDULE_HOUR: "2"
-      RETRAIN_POLICY: ${RETRAIN_POLICY:-triggered}
+      RETRAIN_POLICY: ${RETRAIN_POLICY:-off}
     volumes:
       - ../docs:/reports
     depends_on:
