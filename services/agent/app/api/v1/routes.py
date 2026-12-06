@@ -1,7 +1,9 @@
 """Operations Agent API (contracts/api/agent.yaml). Thin HTTP layer; the logic is in app/services/triage.py.
 
-Model "rules-1": no LLM yet. To add one, pass an LLM-backed extractor to run_triage(); its output is
-validated against Extraction, retried once, then escalated, exactly like the rules.
+Model "rules-2": no LLM yet (extractor rules-2, planner rules-planner-1; versions on every plan). To add one, pass
+an LLM-backed extractor and planner to run_triage(): the extractor's output is validated against Extraction, retried
+once, then escalated, with the rules as the fallback when the provider is down; the planner's proposals are checked
+by code exactly like the rules planner's.
 """
 import json
 import uuid

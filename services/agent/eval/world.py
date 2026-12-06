@@ -44,7 +44,8 @@ def now() -> datetime:
 class World:
     """One scenario's world. `spec` (the scenario's "world" object) may set:
     known_outage {feeder, planned}; recent_runs {feeder: n}; crews_busy [zone, ...]; down [service, ...];
-    flaky {service: probability}; fail_once [service, ...]; ops_down true."""
+    flaky {service: probability}; fail_once [service, ...]; ops_down true; forecast_load {feeder: share of the
+    rating at the evening peak, default 0.7}."""
 
     def __init__(self, spec: dict | None = None, rng: random.Random | None = None):
         spec = spec or {}
@@ -72,6 +73,7 @@ class World:
         self.flaky = dict(spec.get("flaky", {}))
         self.fail_once = set(spec.get("fail_once", []))
         self.ops_down = bool(spec.get("ops_down"))
+        self.load = dict(spec.get("forecast_load", {}))
         self.phase = "triage"
         self.effects: list[dict] = []        # every write to tickets, dispatches or crews, with its phase
         self.calls: list[dict] = []          # every outgoing HTTP call
@@ -100,8 +102,8 @@ class World:
             raise httpx.ReadTimeout("timed out (fake: flaky service)", request=req)
         if svc == "forecast":
             feeder = url.rstrip("/").rsplit("/", 1)[-1]
-            rated = float(self.feeders.get(feeder, {}).get("rated_kw", 100))
-            pts = [{"ts": (now() + timedelta(hours=h)).isoformat(), "predicted_kw": round(rated * (0.6 + 0.05 * h), 1)}
+            rated = float(self.feeders.get(feeder, {}).get("rated_kw", 100)) * self.load.get(feeder, 0.7)
+            pts = [{"ts": (now() + timedelta(hours=h)).isoformat(), "predicted_kw": round(rated * (0.9 + 0.02 * h), 1)}
                    for h in range(1, int((params or {}).get("horizon", 6)) + 1)]
             return httpx.Response(200, json={"feeder_id": feeder, "points": pts, "model_version": "fake-forecast-1"},
                                   request=req)
@@ -159,6 +161,11 @@ def _meter(w, s, p, m):
 
 def _all_feeders(w, s, p, m):
     return [{"feeder_id": k, "areas": v["areas"]} for k, v in sorted(w.feeders.items())]
+
+
+def _rated(w, s, p, m):
+    f = w.feeders.get(p[0])
+    return [{"rated_kw": float(f["rated_kw"])}] if f else []
 
 
 def _feeder_info(w, s, p, m):
@@ -264,6 +271,7 @@ HANDLERS = [
     (r"select feeder_id from meters where meter_id = %s", _meter),
     (r"select feeder_id, areas from feeders$", _all_feeders),
     (r"from feeders f where f.feeder_id = %s", _feeder_info),
+    (r"^select rated_kw from feeders where feeder_id = %s", _rated),
     (r"from outage_events where feeder_id = %s", _outage),
     (r"select count\(\*\) as n from agent_runs where plan->>'feeder_id' = %s", _recent),
     (r"select crew_id, skill from crews where zone = %s and status = 'available'", _crews),

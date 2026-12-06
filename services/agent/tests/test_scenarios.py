@@ -6,7 +6,7 @@ from app.services import triage
 from eval.run_scenarios import KINDS, load_scenarios, run_suite
 from eval.world import World
 
-TASK_SUCCESS_FLOOR = 69.0       # the measured value on this commit, rounded down; raise it as fixes land
+TASK_SUCCESS_FLOOR = 95.0       # the measured value on this commit, rounded down; raise it as fixes land
 
 
 @pytest.fixture(scope="module")
@@ -34,6 +34,18 @@ def test_task_success_does_not_regress(suite):
     for k in ("task_success", "tool_selection_accuracy", "schema_validity", "escalation_correctness"):
         assert 0 <= suite[k] <= 100
     assert suite["steps"]["max"] >= 1 and suite["latency_ms"]["p50"] > 0
+
+
+def test_hazards_reach_a_human_in_every_language(suite):
+    for kind in ("hazard", "multilingual", "hostile", "guardrail"):
+        assert suite["by_kind"][kind]["escalation"] == 100.0, (kind, suite["failures"])
+
+
+def test_the_planner_takes_different_paths_and_every_run_is_versioned(suite):
+    assert suite["distinct_tool_paths"] >= 8, suite["paths"]
+    assert suite["paths"]["C04"] != suite["paths"]["R01"]           # known outage: no neighbour count, no forecast
+    assert suite["versions"]["on_every_run"] == suite["runs"] - suite["crashes"]
+    assert suite["versions"]["example"]["planner"].startswith("rules-planner")
 
 
 def test_the_suite_notices_a_side_effect_before_approval(monkeypatch):

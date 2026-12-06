@@ -10,12 +10,14 @@
 | `decisions/0003-model-gate.md` | The written model-gate policy: the checks, margins, budgets, holdouts, rollback |
 | `decisions/0004-drift-and-staleness.md` | Drift detectors, thresholds, staleness and the retraining triggers |
 | `decisions/0005-models-trained-offline.md` | Models are trained offline: snapshot export, Colab training, import as challenger after re-scoring on the fixed holdout, then the gate |
+| `decisions/0006-agent-tools-and-planner.md` | Typed agent tools; a planner proposes the next tool from observations, code checks and runs it; what code decides |
+| `decisions/0007-step-and-time-budget.md` | The agent's step and time budget, set from the measured tool paths of all 1,602 complaints |
 | `agent_evaluation.md` | Operations agent scenario suite: 53 scenarios run 5 times each, the six measures of brief 8.5, failure analysis |
 | `knowledge_evaluation.md` | Knowledge assistant evaluation: 61 questions with a held-out split, the five measures, failure analysis (retrieval or generation) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 
 ## Documents still to write (brief 9.4)
-Number new decision records from 0005 and copy the template from `templates/`.
+Number new decision records from 0008 and copy the template from `templates/`.
 
 | Area | Missing |
 |---|---|
@@ -23,6 +25,6 @@ Number new decision records from 0005 and copy the template from `templates/`.
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
 | Knowledge assistant | index card; decisions on chunking, retrieval, reranking, refusal threshold |
-| Operations agent | decisions on tool design, priority weights and guardrails; prompt card once an LLM is used |
+| Operations agent | decisions on priority weights and guardrails; prompt card once an LLM is used |
 
 Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).

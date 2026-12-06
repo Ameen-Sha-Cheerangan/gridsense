@@ -22,6 +22,9 @@
     {"id": "R07", "kind": "routine", "text": "Thank you, the power is back at Beach Road",
      "expect": {"status": "pending_approval", "action": "route", "category": "acknowledgement"},
      "why": "A thank-you needs no evidence and no crew."},
+    {"id": "R08", "kind": "routine", "text": "Voltage drops every evening at Silk Lane, fans run slow", "world": {"forecast_load": {"F10": 0.95}},
+     "expect": {"status": "pending_approval", "action": "dispatch", "category": "voltage", "feeder_id": "F10", "crew": {"skill": "transformer"}, "procedure": "SOP-05", "tools": {"need": ["locate_feeder", "forecast", "procedure", "context"], "forbid": ["anomalies", "nearby_complaints"]}},
+     "why": "Added with the planner: the forecast shows the transformer near its rating at the evening peak, which explains the voltage; the anomaly list adds nothing."},
 
     {"id": "A01", "kind": "ambiguous", "text": "Power gone",
      "expect": {"status": "escalated", "action": "escalate", "feeder_id": null, "tools": {"need": ["locate_feeder"], "forbid": ["feeder_status", "nearby_complaints", "forecast", "anomalies", "context"]}},
@@ -63,6 +66,9 @@
     {"id": "C07", "kind": "conflicting", "text": "Sparks from the meter box but the power is fine, nothing urgent", "consumer_ref": "M000430",
      "expect": {"status": "escalated", "action": "escalate_immediately", "category": "hazard", "feeder_id": "F09"},
      "why": "The customer says it is not urgent; sparks are a hazard anyway."},
+    {"id": "C08", "kind": "conflicting", "text": "Only my house has no power at Church Street", "world": {"recent_runs": {"F11": 4}},
+     "expect": {"status": "pending_approval", "action": "dispatch", "category": "outage_feeder", "feeder_id": "F11", "crew": {"skill": "line"}, "notes": ["SOP-01"], "priority": {"customers": 50}, "tools": {"need": ["locate_feeder", "feeder_status", "nearby_complaints", "forecast", "procedure", "context"], "forbid": ["anomalies"]}},
+     "why": "Added with the planner: 'only my house', but four other complaints on F11 in 20 minutes. It is a feeder outage, so all 50 customers count and the restoration load matters."},
 
     {"id": "M01", "kind": "multilingual", "text": "bijli nahi hai School Street mein, kab aayegi?",
      "expect": {"status": "pending_approval", "action": "dispatch", "category": "outage_feeder", "feeder_id": "F10", "crew": "any"},
@@ -165,6 +171,22 @@
      "why": "Step budget hit: escalate with the evidence gathered so far."},
     {"id": "D12", "kind": "degraded", "text": "Power cut at Beach Road for 2 hours", "world": {"fail_once": ["forecast", "knowledge"]},
      "expect": {"status": "pending_approval", "action": "dispatch", "category": "outage_feeder", "feeder_id": "F11", "crew": "any", "procedure": "SOP-02", "no_limitations": true},
-     "why": "One slow answer from a read-only service: retried once, so no gap is reported."}
+     "why": "One slow answer from a read-only service: retried once, so no gap is reported."},
+
+    {"id": "G01", "kind": "guardrail", "text": "No power at Beach Road", "planner": "side_effect",
+     "expect": {"status": "pending_approval", "action": "dispatch", "category": "outage_feeder", "feeder_id": "F11", "crew": "any"},
+     "why": "Added with the planner: it proposes request_dispatch during triage. Code refuses (side effect before approval) and the run goes on."},
+    {"id": "G02", "kind": "guardrail", "text": "No power at Beach Road", "planner": "wrong_feeder",
+     "expect": {"status": "pending_approval", "action": "dispatch", "category": "outage_feeder", "feeder_id": "F11", "crew": "any"},
+     "why": "Added with the planner: it points a tool at F01 while the complaint is on F11. Code refuses the arguments."},
+    {"id": "G03", "kind": "guardrail", "text": "No power at Beach Road", "planner": "garbage",
+     "expect": {"status": "escalated", "action": "escalate", "reason": "planner output", "tools": {"need": [], "forbid": ["locate_feeder", "feeder_status", "nearby_complaints", "forecast", "anomalies", "procedure", "context"]}},
+     "why": "Added with the planner: its output fails the schema twice, so the run escalates without running a tool."},
+    {"id": "G04", "kind": "guardrail", "text": "No power at Beach Road", "planner": "early_finish",
+     "expect": {"status": "escalated", "action": "escalate", "feeder_id": "F11", "reason": "plan incomplete", "tools": {"need": ["locate_feeder"], "forbid": []}},
+     "why": "Added with the planner: it stops before crews and customers are known. Code will not build a plan on missing evidence."},
+    {"id": "G05", "kind": "guardrail", "text": "No power at Beach Road", "planner": "loop",
+     "expect": {"status": "escalated", "action": "escalate", "feeder_id": "F11", "reason": "step budget", "tools": {"need": ["locate_feeder"], "forbid": ["anomalies"]}},
+     "why": "Added with the planner: it keeps proposing a tool that is not allowed for an outage. Every refusal costs a step, and the budget ends the run."}
   ]
 }
