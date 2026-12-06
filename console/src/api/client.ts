@@ -70,6 +70,45 @@ function messageFor(status: number, message?: string): string {
   return message ?? `Request failed (${status}).`;
 }
 
+/** Reads a server-sent-events stream with fetch (EventSource cannot send the token). Calls onEvent for each
+ *  `event:` / `data:` block as it arrives; aborting `signal` stops reading. */
+async function stream(path: string, onEvent: (event: string, data: unknown) => void, signal: AbortSignal): Promise<void> {
+  const requestId = crypto.randomUUID().replace(/-/g, "");
+  const headers: Record<string, string> = { "X-Request-ID": requestId, Accept: "text/event-stream" };
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { headers, signal });
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new ApiError(0, "network_error", "Cannot reach the server.", requestId);
+  }
+  if (!res.ok || !res.body) {
+    const env = (safeJson(await res.text()) ?? {}) as Partial<T.ErrorEnvelope>;
+    if (res.status === 401) onUnauthorized();
+    throw new ApiError(res.status, env.code ?? "http_error", messageFor(res.status, env.message), env.request_id ?? requestId);
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value.replace(/\r\n/g, "\n");
+    let end;
+    while ((end = buffer.indexOf("\n\n")) >= 0) {          // a blank line ends one event
+      const block = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      let event = "message", data = "";
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data += line.slice(5).trim();
+      }
+      if (data) onEvent(event, safeJson(data));
+    }
+  }
+}
+
 const q = (params: Record<string, string | number | undefined>) => {
   const s = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") s.set(k, String(v));
@@ -116,6 +155,9 @@ export const api = {
   triage: (body: T.ComplaintIn) => request<T.Run>("POST", "/triage", body),
   runs: () => request<T.RunList>("GET", "/runs"),
   run: (runId: string) => request<T.RunDetail>("GET", `/runs/${encodeURIComponent(runId)}`),
+  /** The run's steps as `step` events, then one `done` event (contracts/api/agent.yaml). */
+  streamRun: (runId: string, onEvent: (event: string, data: unknown) => void, signal: AbortSignal) =>
+    stream(`/runs/${encodeURIComponent(runId)}/stream`, onEvent, signal),
   /** The same idempotencyKey on a retried request gets the first answer again instead of 409. */
   decide: (runId: string, body: T.Decision, idempotencyKey: string) =>
     request<T.DecisionResult>("POST", `/runs/${encodeURIComponent(runId)}/approve`, body, true, { "Idempotency-Key": idempotencyKey }),

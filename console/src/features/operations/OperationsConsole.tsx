@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api } from "../../api/client";
-import type { Plan, PlanVersions, RunDetail, RunStatus } from "../../api/types";
+import type { Plan, PlanVersions, RunDetail, RunStatus, Step } from "../../api/types";
 import { useAuth } from "../../app/auth";
 import { Card, ErrorBox, fmt, QueryView, Status } from "../../shared/states";
 
@@ -141,18 +141,53 @@ function RunBody({ d }: { d: RunDetail }) {
       {Object.keys(terms).length > 0 && (
         <p className="small muted">Priority: {Object.entries(terms).filter(([, v]) => v > 0).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.toFixed(1)}`).join(" + ") || "no factors"}</p>
       )}
-      <details>
-        <summary>Evidence gathered ({d.steps.length} steps)</summary>
-        <ol className="steps">{d.steps.map((s) => (
-          <li key={s.step_no}>
-            <strong>{TOOL_NAMES[s.tool] ?? s.tool}</strong>{" "}
-            {s.result.ok === false ? <Status kind="serious">unavailable</Status> : null}
-            <code className="small block">{JSON.stringify(s.result)}</code>
-          </li>
-        ))}</ol>
-      </details>
+      <Trace key={d.status} runId={d.run_id} />
       {plan.versions && <p className="small muted">{versionsText(plan.versions)}</p>}
       {(d.status === "pending_approval" || d.status === "escalated") && <Decide runId={d.run_id} plan={plan} />}
+    </>
+  );
+}
+
+/** The run's steps from GET /runs/{id}/stream, each shown as it arrives. Cancel stops reading and keeps the steps
+ *  already received. Keyed by the run's status, so a run that finishes is streamed again. */
+function Trace({ runId }: { runId: string }) {
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [phase, setPhase] = useState<"streaming" | "done" | "cancelled" | "failed">("streaming");
+  const [error, setError] = useState<unknown>(null);
+  const ctrl = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    ctrl.current = c;
+    setSteps([]);
+    setPhase("streaming");
+    api.streamRun(runId, (event, data) => {
+      if (event === "step") setSteps((s) => [...s, data as Step]);
+      if (event === "done") setPhase("done");
+    }, c.signal)
+      .then(() => setPhase((p) => (p === "streaming" ? "done" : p)))
+      .catch((e) => { if (!c.signal.aborted) { setError(e); setPhase("failed"); } });
+    return () => c.abort();
+  }, [runId]);
+  const cancel = () => { ctrl.current?.abort(); setPhase("cancelled"); };
+  return (
+    <>
+      <h3>Evidence gathered</h3>
+      <p className="small" role="status">
+        {phase === "streaming" && <><span className="spinner" aria-hidden="true" /> Receiving steps… {steps.length} so far{" "}
+          <button className="btn btn-quiet small" onClick={cancel}>Cancel</button></>}
+        {phase === "done" && `${steps.length} steps`}
+        {phase === "cancelled" && <Status kind="warning">Cancelled after {steps.length} steps: the trace below is partial</Status>}
+      </p>
+      {phase === "failed" && <ErrorBox error={error} />}
+      <ol className="steps">{steps.map((s) => (
+        <li key={s.step_no}>
+          <details>
+            <summary><strong>{TOOL_NAMES[s.tool] ?? s.tool}</strong>{" "}
+              {s.result.ok === false ? <Status kind="serious">unavailable</Status> : null}</summary>
+            <code className="small block">{JSON.stringify(s.result)}</code>
+          </details>
+        </li>
+      ))}</ol>
     </>
   );
 }
