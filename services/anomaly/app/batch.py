@@ -1,32 +1,50 @@
 """Batch scoring job: python -m app.batch   (also triggered by POST /api/v1/anomalies/runs or the scheduler).
 
-Trains, evaluates, logs the run to MLflow, registers the model (first = champion, later = challenger),
-and writes the ranked list to anomaly_scores. The API serves the newest run.
-
-retrain=False (what the scheduler runs; it never trains): score with the champion. When the registry has no
+retrain=False (what the scheduler runs; it never trains): score with the champion. A trained champion (imported from
+an offline run, docs/decisions/0005) is loaded from its stored model.joblib and only applied. When the registry has no
 champion, the stand-in that needs no training (pipeline.run_standin, a peer-distance rule) is evaluated on the fixed
-holdout, logged with the gate's evidence, registered as champion and used. Trained models are imported, not trained here.
+holdout, logged with the gate's evidence, registered as champion and used.
+
+retrain=True (an admin's request only; never the scheduler or CI): fits, evaluates, logs the run and model.joblib to
+MLflow, registers the model (first = champion, later = challenger) and writes the ranked list to anomaly_scores. Models
+for the stack are trained offline and imported (app/offline/import_model.py); this path stays for development.
 """
 import json
 import logging
 import sys
 import time
 
+import httpx
 import psycopg
 from psycopg.rows import dict_row
 
 from app.core.config import get_settings
 from app.core.mlflow_rest import MlflowRest, lineage, register_with_alias
-from app.model.pipeline import (FEATURES, HOLDOUT_VERSION, STANDIN_FEATURES, STANDIN_KIND, WINDOW_DAYS, run,
-                                run_standin, sanity, save)
+from app.model import pipeline
+from app.model.pipeline import (FEATURES, HOLDOUT_VERSION, STANDIN_FEATURES, STANDIN_KIND, WINDOW_DAYS, run_standin,
+                                sanity, save)
 
 log = logging.getLogger("anomaly.batch")
 MODEL_NAME = "anomaly-detector"
+MODEL_FILE = "model.joblib"
 
 
 def is_standin(ml: MlflowRest, version: str) -> bool:
     tags = ml.version(MODEL_NAME, version).get("tags", [])
     return any(t.get("key") == "standin" and t.get("value") == "true" for t in tags)
+
+
+def stored_model(ml: MlflowRest, version: str) -> dict:
+    """The fitted model of a registered version, from its model.joblib artifact."""
+    source = ml.version(MODEL_NAME, version)["source"]
+    try:
+        blob = ml.read_artifact_bytes(source, MODEL_FILE)
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code != 404:
+            raise
+        raise RuntimeError(f"{MODEL_NAME} v{version} has no stored {MODEL_FILE} (registered before models were "
+                           f"stored): import an offline-trained model and gate it, or roll back") from None
+    return pipeline.load_model(blob)
 
 
 def register_standin(conn, ml: MlflowRest | None) -> tuple[dict, str, dict]:
@@ -66,57 +84,57 @@ def register_standin(conn, ml: MlflowRest | None) -> tuple[dict, str, dict]:
                              "release_evidence": {**evidence, **tags}}
 
 
+def score_only(conn, ml: MlflowRest | None) -> dict:
+    """Refresh the scores with the champion and label them with its version; nothing is fitted. No champion: the
+    stand-in is registered first. A stand-in champion: the rule scores. A trained champion: its stored model."""
+    champ = ml.aliases(MODEL_NAME).get("champion") if ml else None   # MLflow down: raise, change nothing
+    if champ is None or is_standin(ml, champ):
+        if champ is None:
+            result, model_version, extra = register_standin(conn, ml)
+        else:
+            result, model_version, extra = run_standin(conn), f"{MODEL_NAME}-v{champ}", {}
+        model_kind = STANDIN_KIND
+    else:
+        model = stored_model(ml, champ)
+        result, model_version, extra = pipeline.score(model, pipeline.load(conn)), f"{MODEL_NAME}-v{champ}", {}
+        model_kind = model["kind"]
+    checks = sanity(result, result["n_meters"])
+    run_id = save(conn, result, model_version)
+    summary = {"mode": "score_only", "run_id": run_id, "model_version": model_version, "model": model_kind,
+               "meters": result["n_meters"], "sanity": checks, **extra}
+    log.info("anomaly scoring done %s", json.dumps(summary, default=str))
+    return summary
+
+
 def main(retrain: bool = True) -> dict:
-    """retrain=False: refresh the scores with the champion and label them with its version; nothing is trained.
-    With no champion, or a stand-in champion, the peer-distance rule scores (registered first if there is no
-    champion). A trained blend champion is re-scored with its own code and settings, which refits Isolation Forest
-    on today's meters by design."""
     s = get_settings()
     with psycopg.connect(s.database_url, row_factory=dict_row) as conn:
         if not retrain:
-            ml = MlflowRest(s.mlflow_tracking_uri) if s.mlflow_tracking_uri else None
-            champ = ml.aliases(MODEL_NAME).get("champion") if ml else None   # MLflow down: raise, change nothing
-            if champ is None or is_standin(ml, champ):
-                if champ is None:
-                    result, model_version, extra = register_standin(conn, ml)
-                else:
-                    result, model_version, extra = run_standin(conn), f"{MODEL_NAME}-v{champ}", {}
-                checks = sanity(result, result["n_meters"])
-                run_id = save(conn, result, model_version)
-                summary = {"mode": "score_only", "run_id": run_id, "model_version": model_version,
-                           "model": STANDIN_KIND, "meters": result["n_meters"], "sanity": checks, **extra}
-                log.info("anomaly scoring done %s", json.dumps(summary, default=str))
-                return summary
+            return score_only(conn, MlflowRest(s.mlflow_tracking_uri) if s.mlflow_tracking_uri else None)
         t0 = time.perf_counter()
-        result = run(conn)
+        result = pipeline.run(conn)
         score_seconds = time.perf_counter() - t0
         m = result["metrics"]
         checks = sanity(result, result["n_meters"])
-        artifact = {"features": FEATURES, "coefficients": m.get("coefficients"), "as_of": result["as_of"]}
+        blob = pipeline.dump_model(result["model"])
         evidence = {"sanity_passed": int(checks["passed"]), "score_seconds": round(score_seconds, 2),
-                    "model_bytes": len(json.dumps(artifact))}
+                    "model_bytes": len(blob)}
         tags = {**lineage(conn), "holdout_version": HOLDOUT_VERSION, "gate_metric": "blend_pr_auc",
-                "sanity_checks": json.dumps(checks["checks"])}
+                "sanity_checks": json.dumps(checks["checks"]), "trained": "true"}
         version, alias, mlflow_run = None, None, None
-        if not retrain:                                  # a trained champion: re-score with its code and settings
-            run_id = save(conn, result, f"{MODEL_NAME}-v{champ}")
-            summary = {"mode": "score_only", "run_id": run_id, "model_version": f"{MODEL_NAME}-v{champ}",
-                       "meters": result["n_meters"], "sanity": checks}
-            log.info("anomaly scoring done %s", json.dumps(summary))
-            return summary
         if s.mlflow_tracking_uri:
             try:
                 ml = MlflowRest(s.mlflow_tracking_uri)
                 info = ml.start_run("anomaly", f"blend-{result['as_of']}", {"squad": "anomaly", "as_of": result["as_of"]})
                 mlflow_run = info["run_id"]
                 ml.log(mlflow_run,
-                       params={"features": ",".join(FEATURES), "window_days": WINDOW_DAYS,
-                               "unsupervised": "IsolationForest(300) per category",
-                               "supervised": "LogisticRegression(balanced, C=0.5)", "blend": "0.5 rank + 0.5 rank",
-                               "evaluation": "out-of-fold, features as of inspection date"},
+                       params={"features": ",".join(FEATURES), "window_days": WINDOW_DAYS, **pipeline.SETTINGS,
+                               "seed": result["model"]["seed"]},
                        metrics={**{k: v for k, v in m.items() if isinstance(v, (int, float))}, **evidence},
                        tags=tags)
-                src = ml.log_json_artifact(info, "model/model.json", artifact)
+                ml.log_json_artifact(info, "model/model.json", {"features": FEATURES, "coefficients": m.get("coefficients"),
+                                                                "as_of": result["as_of"]})
+                src = ml.log_artifact_bytes(info, f"model/{MODEL_FILE}", blob)
                 ml.end_run(mlflow_run)
                 version, alias = register_with_alias(ml, MODEL_NAME, info, src)
             except Exception as e:                       # tracking is not allowed to stop scoring

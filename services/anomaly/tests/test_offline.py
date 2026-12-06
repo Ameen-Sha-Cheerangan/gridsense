@@ -197,3 +197,163 @@ def test_train_runs_from_the_snapshot_alone(snapshot, tmp_path):
     summary = json.loads(out.stdout[:out.stdout.rindex("}") + 1])
     assert summary["sanity_passed"] and summary["snapshot"] == snapshot.name
     assert (tmp_path / "m").is_dir() and len(list((tmp_path / "m").glob("*/model.joblib"))) == 1
+
+
+# ---- import (app/offline/import_model.py) and nightly scoring of an imported champion (app/batch.py) ----
+
+class RegistryFake:
+    """MLflow as far as the import and the score-only run use it: runs, artifacts, versions, aliases."""
+
+    def __init__(self, champion=None):
+        self.alias = {"champion": champion} if champion else {}
+        self.versions, self.artifacts, self.logged = {}, {}, None
+
+    def start_run(self, exp, name, tags=None):
+        return {"run_id": "r9", "artifact_uri": "mlflow-artifacts:/1/r9/artifacts"}
+
+    def log(self, run_id, params=None, metrics=None, tags=None):
+        self.logged = {"params": params, "metrics": metrics, "tags": tags}
+
+    def log_artifact_bytes(self, info, path, data, content_type=None):
+        self.artifacts[f"{info['artifact_uri']}/{path}"] = data
+        return f"{info['artifact_uri']}/{path.rsplit('/', 1)[0]}"
+
+    def log_json_artifact(self, info, path, obj):
+        return self.log_artifact_bytes(info, path, json.dumps(obj, default=str).encode())
+
+    def read_artifact_bytes(self, uri, path):
+        import httpx
+        if f"{uri}/{path}" not in self.artifacts:
+            raise httpx.HTTPStatusError("404", request=httpx.Request("GET", "http://x"),
+                                        response=httpx.Response(404))
+        return self.artifacts[f"{uri}/{path}"]
+
+    def end_run(self, run_id):
+        pass
+
+    def aliases(self, name):
+        return dict(self.alias)
+
+    def register(self, name, source, run_id, tags=None):
+        v = str(len(self.versions) + 2)
+        self.versions[v] = {"source": source, "tags": [{"key": k, "value": x} for k, x in (tags or {}).items()]}
+        return v
+
+    def set_alias(self, name, alias, v):
+        self.alias[alias] = v
+
+    def version(self, name, v):
+        return self.versions.get(v, {"source": "mlflow-artifacts:/1/r0/artifacts/model", "tags": []})
+
+
+class RecordingConn:
+    """Answers lineage's query and records the scores and the release row."""
+
+    def __init__(self):
+        self.inserts, self.scores = [], []
+
+    def execute(self, sql, params=None):
+        if sql.startswith("INSERT INTO model_releases"):
+            self.inserts.append(params)
+
+        class R:
+            def fetchone(self):
+                return {"run_id": "run-now"}
+        return R()
+
+    def cursor(self):
+        conn = self
+
+        class C:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def executemany(self, sql, rows):
+                conn.scores.extend(rows)
+        return C()
+
+
+@pytest.fixture
+def trained(snapshot, tmp_path, monkeypatch):
+    """A model folder written by train.py, and the stack's database serving the same tables."""
+    from app.offline.train import train
+    meta = train(snapshot, tmp_path / "models")
+    monkeypatch.setattr(pipeline, "load", lambda conn: pipeline.build(training_frames()))
+    return tmp_path / "models" / meta["model_id"]
+
+
+def test_import_registers_a_challenger_with_the_gates_evidence(trained):
+    from app.offline.import_model import import_model
+    ml, conn = RegistryFake(champion="1"), RecordingConn()
+    out = import_model(conn, ml, trained, by="tester")
+    assert out["version"] == "2" and ml.alias == {"champion": "1", "challenger": "2"}     # champion untouched
+    assert out["reproduced"] and out["blend_pr_auc"] == out["offline_blend_pr_auc"]
+    m, t = ml.logged["metrics"], ml.logged["tags"]
+    assert m["sanity_passed"] == 1 and m["score_seconds"] >= 0 and m["model_bytes"] == len(
+        (trained / "model.joblib").read_bytes()) and "blend_pr_auc" in m
+    assert t["data_version"] == "run-1" and t["holdout_version"] == pipeline.HOLDOUT_VERSION and t["git_sha"]
+    assert t["imported"] == "true" and t["snapshot_id"].startswith("anomaly-run-1-")
+    assert ml.versions["2"]["source"] + "/model.joblib" in ml.artifacts
+    model, from_v, to_v, by, reason, detail = conn.inserts[0]           # the 'register' row
+    assert (model, from_v, to_v, by) == ("anomaly-detector", "1", "2", "tester") and "re-scored here" in reason
+    assert json.loads(detail)["evidence"]["reproduced"] == 1
+    assert {r[5] for r in conn.scores} == {"anomaly-detector-v2"} and len(conn.scores) == 30
+
+
+def test_import_with_no_champion_still_only_registers_a_challenger(trained):
+    from app.offline.import_model import import_model
+    ml = RegistryFake()
+    import_model(RecordingConn(), ml, trained)
+    assert ml.alias == {"challenger": "2"}
+
+
+@pytest.mark.parametrize("damage, message", [
+    ("tamper", "does not match the sha256"),
+    ("sklearn", "scikit-learn"),
+    ("pipeline", "other pipeline code"),
+    ("holdout", "holdout mismatch"),
+])
+def test_import_refuses_and_registers_nothing(trained, monkeypatch, damage, message):
+    from app.offline.import_model import ImportRefused, import_model
+    meta_path = trained / "metadata.json"
+    meta = json.loads(meta_path.read_text())
+    if damage == "tamper":
+        with open(trained / "model.joblib", "ab") as f:
+            f.write(b"x")
+    elif damage == "sklearn":
+        meta["environment"]["packages"]["scikit-learn"] = "0.0.1"
+    elif damage == "pipeline":
+        meta["code"]["pipeline_sha256"] = "0" * 64
+    else:
+        t = training_frames()
+        t["inspection_labels"].loc[6, "outcome"] = "confirmed"
+        monkeypatch.setattr(pipeline, "load", lambda conn: pipeline.build(t))
+    meta_path.write_text(json.dumps(meta))
+    ml, conn = RegistryFake(champion="1"), RecordingConn()
+    with pytest.raises(ImportRefused, match=message):
+        import_model(conn, ml, trained)
+    assert ml.versions == {} and ml.alias == {"champion": "1"} and conn.inserts == [] and conn.scores == []
+
+
+def test_nightly_scoring_applies_the_stored_champion_and_fits_nothing(trained, monkeypatch):
+    from app import batch
+    from app.offline.import_model import import_model
+    ml = RegistryFake(champion="1")
+    import_model(RecordingConn(), ml, trained)
+    ml.alias = {"champion": "2"}                                       # the gate promoted it
+    no_fitting(monkeypatch)
+    conn = RecordingConn()
+    out = batch.score_only(conn, ml)
+    assert out["model_version"] == "anomaly-detector-v2" and out["model"] == pipeline.MODEL_KIND
+    assert out["sanity"]["passed"] and {r[5] for r in conn.scores} == {"anomaly-detector-v2"}
+
+
+def test_a_trained_champion_without_a_stored_model_fails_loudly(monkeypatch):
+    from app import batch
+    monkeypatch.setattr(pipeline, "load", lambda conn: pipeline.build(training_frames()))
+    no_fitting(monkeypatch)
+    with pytest.raises(RuntimeError, match="import an offline-trained model"):
+        batch.score_only(RecordingConn(), RegistryFake(champion="1"))
