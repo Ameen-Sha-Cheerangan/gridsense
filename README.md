@@ -63,7 +63,7 @@ Each folder's README has its own "Check it by hand" section.
 | Anomaly detection (ML) | `services/anomaly/` | Isolation Forest + logistic regression blend, reasons, feedback loop | two brief features, evaluation report, model card |
 | Load forecasting (DL) | `services/forecast/` | ridge baseline, WAPE 5.4% | the deep sequence model, error analysis, model card |
 | Knowledge assistant (RAG) | `services/knowledge/` | hybrid search, citations, refusal, streaming | 40+ questions, full metrics, real embeddings, LLM answer, injection test |
-| Operations agent | `services/agent/` | tools over HTTP, priority in code, approval, tickets, audit | LLM extraction and tool choice, 30+ scenario suite |
+| Operations agent | `services/agent/` | tools over HTTP, priority in code, approval, tickets, audit, Gemini extraction and tool choice with the rules as fallback, 74-scenario suite | rate limits; versions and hand-overs in the console (B13) |
 | Console | `console/` | six panels, role-aware, four view states | component tests |
 
 CI on `main` runs lint, the tests of each changed service, a Compose build, the full-stack scenarios and image
