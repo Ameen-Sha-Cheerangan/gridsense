@@ -22,7 +22,7 @@ from pathlib import Path
 
 APP_ROOT = Path(__file__).resolve().parents[1]           # the `app` package
 CODE_FILES = ["app/__init__.py", "app/model/__init__.py", "app/model/pipeline.py",
-              "app/offline/__init__.py", "app/offline/snapshot.py"]
+              "app/offline/__init__.py", "app/offline/snapshot.py", "app/offline/train.py"]
 PACKAGES = ["numpy", "pandas", "scipy", "scikit-learn", "joblib", "threadpoolctl", "pyarrow"]
 
 README = """GridSense anomaly snapshot {snapshot_id}
