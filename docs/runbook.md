@@ -50,8 +50,9 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 
 **Database down** (`docker compose ps` shows `db` stopped or unhealthy): start it with `docker compose start db`.
 Meanwhile the agent still takes complaints: triage answers 202 with an escalated run, kept until the database is
-back and then stored (`services/agent/README.md`). After `docker compose start db`,
-the first request to platform-api, anomaly-api or knowledge-api can fail once on a stale connection; repeat it.
+back and then stored (`services/agent/README.md`). After `docker compose start db` (or a restart), every service's
+pool checks each connection before handing it out and replaces the ones that died, so the first request works
+(checked 6 Dec: `/ready` 200 on all five services straight after `docker compose restart db`; 503 before the check).
 
 ## Pipeline failed
 1. Console → Platform Health → pipeline runs: which step and how many rows were quarantined, by reason.
