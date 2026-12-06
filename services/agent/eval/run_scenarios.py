@@ -57,6 +57,7 @@ from fastapi import HTTPException  # noqa: E402
 from app.core.db import get_conn, get_conn_or_none  # noqa: E402
 from app.main import app  # noqa: E402
 from app.core.llm import FakeLLM, LLMClient  # noqa: E402
+from app.core.ratelimit import RateLimiter  # noqa: E402
 from app.services import outbox, triage  # noqa: E402
 from app.services.planner import VIEW_CLOSE, VIEW_OPEN, LLMPlanner, PlannerView, PlanStep, RulesPlanner  # noqa: E402
 from app.services.triage import LLMExtractor  # noqa: E402
@@ -416,6 +417,9 @@ def run_suite(repeats: int = 5, seed: int = 7, only: set[str] | None = None, pro
         with ExitStack() as stack:
             stack.enter_context(mock.patch("app.main.open_pool", lambda dsn: _NoPool()))
             client = stack.enter_context(TestClient(app, raise_server_exceptions=True))
+            # One test user sends hundreds of triages: the suite measures the agent, not the rate limits
+            # (decision record 0015, tests/test_rate_limits.py).
+            app.state.limits = {k: RateLimiter(10**9) for k in app.state.limits}
             for sc in scenarios:
                 for i in range(repeats):
                     if provider == "live":

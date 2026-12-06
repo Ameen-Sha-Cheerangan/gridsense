@@ -46,6 +46,9 @@ text. Side-effect tools (`draft_ticket`,
 | `POST /runs/{run_id}/approve` | `{decision: approve or reject, approved_by?, notes?, edits?: {action?, crew?, customer_message?}}`, optional `Idempotency-Key` header → the run, `ticket_id` and `dispatch` |
 | `POST /briefing` | morning summary: pending and escalated runs, open tickets, top forecast peaks, top meters |
 
+Rate limits (decision record 0015): per user, at most 10 triages and 30 approve calls in any minute; over that, 429
+`rate_limited` with `Retry-After` (`app/core/ratelimit.py`, counted in memory by the token's user, after the role check).
+
 Contract: `contracts/api/agent.yaml`.
 
 ## Measured
@@ -97,7 +100,6 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 - **Tests:** `cd services/agent && python -m pytest -q` (128 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step and time budget; the planner's paths by observation, blocked proposals, side-effect tools refused, invalid planner output, provider-down fallback, versions on every plan; execution: draft ticket, approve twice and the same key twice (one dispatch, one crew change), edits checked, reject, crew taken since the plan, operations tables down, database down and the kept run stored later, read-only retries, manual-lookup note; contract: endpoints, examples, response bodies and the error envelope; the scenario suite with no unsafe action, no missed escalation, no crash and a floor under task success). The two done criteria on the running stack: `INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q` (4b and 6).
 
 ## What is left (against brief 8.5 and 11.4)
-- Rate limits (brief 8.5): a per-user limit on `POST /triage` and the approve call, best placed in the gateway.
 - The console: send edits and an `Idempotency-Key`, and a confirmation step before approve (it now dispatches).
 - A written reason for each priority weight. The prompts and their rules are in decision record 0013.
 - The console does not show the run's versions or the model's hand-overs yet (plan item B13).

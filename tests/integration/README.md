@@ -15,6 +15,7 @@ service's `tests/test_contract.py`.
 | `test_3_knowledge_cites_and_refuses` | a cited answer for an in-scope question, a refusal for an out-of-scope one |
 | `test_4_triage_approve_ticket_audit` | a complaint is triaged, approved by a named user, ticketed once, audited |
 | `test_4b_approving_twice_dispatches_once` | a ticket is drafted at triage; an approval with edits dispatches the chosen crew; the same request again gets the same answer, another decision 409; Postgres holds one dispatch, one audit entry, the crew `dispatched`, the ticket `open` |
+| `test_rate_limit_is_per_user` | a burst of triages from one user gets 429 with the error envelope after 10 in a minute; another user still gets 202 (decision record 0015) |
 | `test_5_agent_degrades_when_forecast_is_down` | with forecast-api stopped, triage still returns a plan with the limitation recorded |
 | `test_6_database_down_gives_an_escalated_run` | with the database stopped, triage answers 202 with an escalated run (no feeder guessed), readable at once; it is stored in `agent_runs` when the database is back |
 

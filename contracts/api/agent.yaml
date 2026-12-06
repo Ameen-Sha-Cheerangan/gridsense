@@ -38,6 +38,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Over the per-user rate limit (decision record 0015); Retry-After gives the seconds to wait
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate_limited
+                message: 'rate limit: at most 10 triage calls a minute per user; retry in 42 s'
+                request_id: 3f2b9c1e7a4d4e0b
       requestBody:
         required: true
         content:
@@ -201,6 +211,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Over the per-user rate limit (decision record 0015); Retry-After gives the seconds to wait
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate_limited
+                message: 'rate limit: at most 30 approve calls a minute per user; retry in 42 s'
+                request_id: 3f2b9c1e7a4d4e0b
       parameters:
       - name: run_id
         in: path

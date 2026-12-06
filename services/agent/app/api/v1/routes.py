@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_conn, get_conn_or_none
+from app.core.ratelimit import limited
 from app.core.security import require_role
 from app.services import outbox
 from app.services.planner import LLMPlanner
@@ -28,6 +29,9 @@ from app.services.triage import Complaint, DispatchArgs, LLMExtractor, call_serv
 
 router = APIRouter(tags=["operations"])
 Operator = Annotated[dict, Depends(require_role("operator"))]
+# The same role check, then one call counted against the user's limit (429 over it, decision record 0015)
+TriageCaller = Annotated[dict, Depends(limited("triage", "operator"))]
+Approver = Annotated[dict, Depends(limited("approve", "operator"))]
 Cfg = Annotated[Settings, Depends(get_settings)]
 DECIDABLE = ("pending_approval", "escalated")      # a human may decide either
 
@@ -123,7 +127,7 @@ def _flush(conn) -> None:
 
 
 @router.post("/triage", response_model=Run, status_code=202)
-def triage(body: Complaint, request: Request, user: Operator, settings: Cfg, conn=Depends(get_conn_or_none)):
+def triage(body: Complaint, request: Request, user: TriageCaller, settings: Cfg, conn=Depends(get_conn_or_none)):
     _flush(conn)
     run_id = f"RUN-{uuid.uuid4().hex[:10].upper()}"
     out, steps = run_triage(body, conn, _headers(request), _urls(settings), run_id=run_id, **_models(request))
@@ -208,7 +212,7 @@ def _final_plan(conn, plan: dict, edits: Edits | None) -> tuple[dict, dict]:
 
 
 @router.post("/runs/{run_id}/approve", response_model=DecisionResult)
-def approve(run_id: str, body: Decision, request: Request, user: Operator, conn=Depends(get_conn),
+def approve(run_id: str, body: Decision, request: Request, user: Approver, conn=Depends(get_conn),
             idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
     """The only path to a side effect. A run is decided once (row lock, then a status check: a second decision gets
     409, or the first answer again when it carries the same Idempotency-Key). Approval opens the drafted ticket and,

@@ -156,6 +156,21 @@ def test_4b_approving_twice_dispatches_once(http, login):
         assert counts == "1,1,dispatched,open", counts
 
 
+def test_rate_limit_is_per_user(http, login):
+    """A burst of triages from one user gets 429 after the limit (10 a minute, decision record 0015); another user
+    is not affected. The burst is sent as admin so the operator's own count stays low."""
+    burst, h = login("admin"), {"text": "Why is my bill so high this month?", "channel": "app"}
+    codes = []
+    for _ in range(11):
+        codes.append(http.post(f"{G}/triage", headers=burst, json=h).status_code)
+        if codes[-1] != 202:
+            break
+    assert codes[-1] == 429 and set(codes[:-1]) == {202}, codes
+    r = http.post(f"{G}/triage", headers=burst, json=h)
+    assert r.status_code == 429 and r.json()["code"] == "rate_limited" and r.headers.get("Retry-After"), r.text
+    assert http.post(f"{G}/triage", headers=login("operator"), json=h).status_code == 202
+
+
 @pytest.mark.skipif(os.environ.get("INTEGRATION_DEGRADED") != "1", reason="set INTEGRATION_DEGRADED=1 to stop a container")
 def test_5_agent_degrades_when_forecast_is_down(http, login):
     compose = ["docker", "compose", "-f", str(ROOT / "compose.yaml")]
