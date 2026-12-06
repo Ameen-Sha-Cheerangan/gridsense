@@ -48,10 +48,12 @@ def is_accepted(doc_id: str, section: str, golds: set[tuple[str, str]]) -> bool:
     return (doc_id, section.split(" ")[0]) in golds          # "4.1 (part 2)" counts as clause 4.1
 
 
-def rank_of(order: list[int], index, golds: set[tuple[str, str]]) -> int | None:
+def rank_of(order: list[int], index, golds: set[tuple[str, str]], accept=None) -> int | None:
+    """Rank of the first accepted passage. `accept(passage, golds)` replaces the clause-label rule (eval/chunking.py
+    uses it for chunks that are not clauses)."""
     for r, i in enumerate(order, 1):
         p = index.passages[i]
-        if is_accepted(p.doc_id, p.section, golds):
+        if accept(p, golds) if accept else is_accepted(p.doc_id, p.section, golds):
             return r
     return None
 
@@ -93,6 +95,21 @@ def retrieval_orders(index, q: str) -> dict[str, list[int]]:
     cos[~allowed] = -1
     return {"bm25": list(np.argsort(-bm)[:10]), "dense": list(np.argsort(-cos)[:10]),
             "hybrid": [h["i"] for h in retrieve(index, q, top=10)]}
+
+
+def retrieval_scores(index, qs: list[dict], accept=None) -> dict:
+    """Hit@1/3/5 and MRR per method (bm25, dense, hybrid) over the answerable questions in `qs`."""
+    answerable = [item for item in qs if item["doc"] is not None]
+    res = {m: {"hit1": 0, "hit3": 0, "hit5": 0, "mrr": 0.0} for m in ("bm25", "dense", "hybrid")}
+    for item in answerable:
+        for m, order in retrieval_orders(index, item["q"]).items():
+            rank = rank_of(order, index, accepted(item), accept)
+            if rank:
+                res[m]["hit1"] += rank <= 1
+                res[m]["hit3"] += rank <= 3
+                res[m]["hit5"] += rank <= 5
+                res[m]["mrr"] += 1 / rank
+    return {m: {k: round(v / max(len(answerable), 1), 3) for k, v in d.items()} for m, d in res.items()}
 
 
 def refusal_sweep(index, items: list[dict]) -> list[dict]:

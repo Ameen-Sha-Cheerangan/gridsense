@@ -39,7 +39,7 @@ DOC_ID = r"(?:SOP|STD|GUIDE)-\d+"
 HANDOFF = re.compile(r"\b(?:handled under|dealt with under|covered by|follow|see|refer to|as set out in)\s+"
                      r"(?:the\s+)?(" + DOC_ID + r")\b", re.IGNORECASE)
 SECTION = re.compile(r"^(\d+)\.\s+(.*)")
-CHUNK_WORDS, OVERLAP_WORDS = 120, 20
+CHUNK_WORDS, OVERLAP_WORDS = 120, 20      # measured against other caps and fixed windows: decision record 0011
 RRF_K = 60
 
 # Text addressed to an assistant rather than to field staff. Narrow on purpose: procedures say "ignore the reading"

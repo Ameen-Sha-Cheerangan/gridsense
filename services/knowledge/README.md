@@ -9,7 +9,8 @@ documents through `POST /documents`; they are kept in Postgres (`knowledge_docum
 ## How it works (`app/rag/engine.py`)
 ```
 INGEST  PDF -> text per page, headers dropped, wrapped lines joined -> one chunk per numbered clause
-        (cap 120 words, 20-word overlap; a PDF without numbered clauses is split by page)
+        (cap 120 words, 20-word overlap, chosen by experiment: decision record 0011; a PDF without
+        numbered clauses is split by page)
         -> metadata: document, version, effective date, status, section, page, hand-offs ("handled under SOP-03")
         -> keyword index (BM25) + vector index (LSA: TF-IDF + truncated SVD, 48 dimensions)
 QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 60)
@@ -82,16 +83,18 @@ curl -s -X POST localhost:8080/api/v1/documents -H "Authorization: Bearer $ADMIN
 docker compose exec knowledge-api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/ready').read())"
 ```
 - **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, citation correctness, faithfulness, refusal accuracy per split, a refusal-threshold sweep on dev only, and every failure labelled retrieval or generation (`--json` for the raw numbers). (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
+- **Chunking experiment:** `python -m eval.chunking ../../data/raw/documents` scores clause chunks (caps 15–120,
+  overlaps 0–20) against fixed windows (30–120 words) with the same Hit@k and MRR, in a few seconds; results and the
+  choice in [decision record 0011](../../docs/decisions/0011-chunking.md).
 - **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
-- **Tests:** `cd services/knowledge && python -m pytest -q` (57 tests: chunking, retrieval, hand-offs, refusal, superseded handling, prompt injection, roles, uploads (indexed at once, kept across a restart, versions, rejections), the index built in the lifespan and `/ready`, `index_version` from `MODEL_VERSION`, contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
+- **Tests:** `cd services/knowledge && python -m pytest -q` (59 tests: chunking and the chunking experiment, retrieval, hand-offs, refusal, superseded handling, prompt injection, roles, uploads (indexed at once, kept across a restart, versions, rejections), the index built in the lifespan and `/ready`, `index_version` from `MODEL_VERSION`, contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
 - A refusal decision that checks whether a passage answers the question, not only topic overlap (held-out refusal accuracy 0.727; see the evaluation report), then a fresh held-out set to check it.
-- Documented chunk-size experiments; a measured hybrid-versus-vector-only comparison written up.
 - Real sentence embeddings in place of LSA, and a cross-encoder reranker in place of the coverage formula.
 - An LLM that writes the answer only from retrieved passages, with every citation verified; keep quoting as the fallback.
 - Deleting or replacing an uploaded document (today: upload a higher version); a reload for more than one replica.
-- Index card and decision records (chunking, retrieval, refusal threshold) in `docs/decisions/`.
+- Index card and decision records (retrieval, refusal threshold) in `docs/decisions/`.
 
 ## Rules for changing it
 - Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).

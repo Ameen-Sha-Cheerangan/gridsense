@@ -186,7 +186,9 @@ shows the clause it came from.
 ## 6. What uses this harness next
 - **A10** (embeddings, cross-encoder): add `hybrid + rerank` as a fourth row in the retrieval table; target the
   seven wrong-passage failures and the refusal overlap.
-- **A11** (chunk sizes): Hit@k and MRR per setting from the same 43 answerable questions.
+- **A11** (done): Hit@k and MRR per chunk setting from the same 44 answerable questions
+  (`python -m eval.chunking`, decision record 0011). Clause chunks with the 120-word cap stay: cutting a clause cost
+  4.5 points of Hit@1, and 120-word windows reach Hit@5 1.000 only by handing the answer step five times the text.
 - **A9** (language-model answer): faithfulness becomes a real measure, and refusal moves to the model with the
   quote path as fallback. Re-check on a fresh held-out set.
 - **A12** (done): the "fallen wire" dev question now cites SOP-03.
