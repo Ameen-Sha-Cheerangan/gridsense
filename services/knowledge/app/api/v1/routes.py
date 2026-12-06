@@ -31,7 +31,13 @@ def get_library(request: Request) -> Library:
     return request.app.state.library
 
 
+def get_generator(request: Request):
+    """The grounded answer step (app/rag/grounded.py), or None to quote only."""
+    return getattr(request.app.state, "generator", None)
+
+
 Lib = Annotated[Library, Depends(get_library)]
+Gen = Annotated[object, Depends(get_generator)]
 
 
 def current_index(lib: Library) -> Index:
@@ -57,12 +63,23 @@ class Citation(BaseModel):
     verified: bool = True
 
 
+class Generation(BaseModel):
+    """How the answer was produced: llm (written by the model, every claim checked), quote (the best passage,
+    because no model is configured or it is down: `fallback` says why) or none (refused before generation)."""
+    mode: str
+    model: str | None = None
+    prompt_version: str | None = None
+    fallback: str | None = None
+    unsupported_claims: int = 0
+
+
 class Answer(BaseModel):
     answer: str | None
     refused: bool
     reason: str | None
     citations: list[Citation]
     index_version: str
+    generation: Generation
 
 
 class Doc(BaseModel):
@@ -84,14 +101,15 @@ class DocIn(BaseModel):
 
 
 @router.post("/ask", response_model=Answer)
-def ask(body: Question, user: Reader, lib: Lib):
-    return answer(current_index(lib), body.question, body.filters)
+def ask(body: Question, user: Reader, lib: Lib, generator: Gen):
+    return answer(current_index(lib), body.question, body.filters, generator=generator)
 
 
 @router.get("/ask/stream")
-def ask_stream(user: Reader, lib: Lib, question: str = Query(min_length=3, max_length=1000)):
-    """Server-sent events: 'token' events with the answer words, then one 'citations' event, then 'done'."""
-    a = answer(current_index(lib), question)
+def ask_stream(user: Reader, lib: Lib, generator: Gen, question: str = Query(min_length=3, max_length=1000)):
+    """Server-sent events: 'token' events with the answer words, then one 'citations' event, then 'done'.
+    The answer is generated and checked whole first: no unchecked text is ever streamed."""
+    a = answer(current_index(lib), question, generator=generator)
 
     def events():
         for word in (a["answer"] or a["reason"] or "").split(" "):

@@ -42,11 +42,13 @@ def ready(request: Request):
 def model_info(request: Request, settings: Annotated[Settings, Depends(get_settings)]):
     lib = getattr(request.app.state, "library", None)
     index = lib.index if lib else None
+    generator = getattr(request.app.state, "generator", None)
     return {"service": settings.service_name, "version": settings.service_version,
             "model_version": settings.model_version, "git_sha": settings.git_sha,
             "index": {"version": index.version if index else None, "state": _index_state(request),
                       "documents": len(index.docs) if index else 0, "passages": len(index.passages) if index else 0,
-                      "chunk_words": lib.cap if lib else None, "overlap_words": lib.overlap if lib else None}}
+                      "chunk_words": lib.cap if lib else None, "overlap_words": lib.overlap if lib else None},
+            "llm": generator.info() if generator else None}
 
 
 @router.get("/metrics", response_class=PlainTextResponse)

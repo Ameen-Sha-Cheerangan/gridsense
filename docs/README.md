@@ -13,10 +13,12 @@
 | `decisions/0006-agent-tools-and-planner.md` | Typed agent tools; a planner proposes the next tool from observations, code checks and runs it; what code decides |
 | `decisions/0007-step-and-time-budget.md` | The agent's step and time budget, set from the measured tool paths of all 1,602 complaints |
 | `decisions/0008-agent-guardrails-and-execution.md` | Agent guardrails: side effects by tool, approval with edits, idempotent dispatch, retries, degraded mode with the database down |
+| `decisions/0009-language-model.md` | The language model: hosted Gemini (`gemini-3.1-flash-lite`) behind one small `httpx` client configured from `.env`; timeout, cooldown, free-tier privacy with synthetic data, quoting when it is down |
 | `decisions/0010-knowledge-documents-and-index.md` | Knowledge index built at start and checked by `/ready`; uploaded PDFs kept in Postgres and indexed at once; versions; `index_version` from `MODEL_VERSION`; hand-off clauses yield to the procedure they name |
 | `decisions/0011-chunking.md` | Chunk sizes and overlaps measured (clause chunks against fixed windows): clause chunks, 120-word cap, 20-word overlap |
+| `decisions/0012-grounded-answers.md` | Grounded answers: claims with passage ids, every claim checked in code (numbers, wording), caveat or refusal; measured against the quote path |
 | `agent_evaluation.md` | Operations agent scenario suite: 73 scenarios run 5 times each, the six measures of brief 8.5, failure analysis |
-| `knowledge_evaluation.md` | Knowledge assistant evaluation: 61 questions with a held-out split, the five measures, failure analysis (retrieval or generation) |
+| `knowledge_evaluation.md` | Knowledge assistant evaluation: 85 questions with a fresh held-out split, the five measures for the quote path and the language model, failure analysis (retrieval, generation, fallback) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 
 ## Documents still to write (brief 9.4)
@@ -27,7 +29,7 @@ Number new decision records from 0009 and copy the template from `templates/`.
 | Platform and MLOps | one-page architecture note with a diagram |
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
-| Knowledge assistant | index card; decisions on retrieval, reranking, refusal threshold |
+| Knowledge assistant | index card; decisions on retrieval, reranking and the refusal gate |
 | Operations agent | decision on priority weights; prompt card once an LLM is used |
 
 Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).

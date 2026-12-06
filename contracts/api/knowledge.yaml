@@ -17,8 +17,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Answer'
               example:
-                answer: 'According to SOP-03 (version 2.0), section 4.2: earthing resistance should be below 5 ohms, measured in
-                  dry weather.'
+                answer: Earthing resistance should be below 5 ohms, measured in dry weather. [SOP-03 §4.2]
                 refused: false
                 reason: null
                 citations:
@@ -30,6 +29,12 @@ paths:
                   effective: '2025-01-01'
                   verified: true
                 index_version: hybrid-bm25-lsa-2
+                generation:
+                  mode: llm
+                  model: gemini:gemini-3.1-flash-lite
+                  prompt_version: grounded-1
+                  fallback: null
+                  unsupported_claims: 0
         '401':
           description: No or invalid token
           content:
@@ -263,6 +268,14 @@ paths:
                   passages: 69
                   chunk_words: 120
                   overlap_words: 20
+                llm:
+                  provider: gemini
+                  model: gemini-3.1-flash-lite
+                  configured: true
+                  timeout_s: 4.0
+                  cooling_down_s: 0
+                  last_failure: null
+                  prompt_version: grounded-1
 components:
   schemas:
     Question:
@@ -298,6 +311,28 @@ components:
           items:
             $ref: '#/components/schemas/Citation'
         index_version: *id001
+        generation:
+          $ref: '#/components/schemas/Generation'
+    Generation:
+      type: object
+      description: 'How the answer was produced. mode llm: written by the language model, every claim checked
+        against the passages it cites; quote: the best passage quoted, because no model is configured or it is down
+        (fallback says why; the answer''s reason says so too); none: refused before any generation.'
+      properties:
+        mode:
+          type: string
+          enum: [llm, quote, none]
+        model:
+          type: string
+          nullable: true
+        prompt_version:
+          type: string
+          nullable: true
+        fallback:
+          type: string
+          nullable: true
+        unsupported_claims:
+          type: integer
     Doc:
       type: object
       properties:

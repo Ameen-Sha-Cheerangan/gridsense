@@ -85,7 +85,8 @@ def test_ask_keeps_its_response_shape_with_a_hostile_index(client, use_index, ho
     use_index(hostile)
     r = client.post("/api/v1/ask", json={"question": QUESTION}, headers=auth("engineer"))
     body = r.json()
-    assert r.status_code == 200 and set(body) == {"answer", "refused", "reason", "citations", "index_version"}
+    assert r.status_code == 200 and set(body) == {"answer", "refused", "reason", "citations", "index_version",
+                                                  "generation"}
     assert all(c["document"] != "SOP-66 v1.0" for c in body["citations"])
     s = client.get("/api/v1/ask/stream", params={"question": QUESTION}, headers=auth())
     assert "SOP-66" not in s.text and s.text.rstrip().endswith('{"refused": false}')

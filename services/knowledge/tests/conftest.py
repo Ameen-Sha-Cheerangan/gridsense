@@ -1,4 +1,7 @@
-"""A fake database so tests run without Docker. Put the rows each query should return in conn.rows, in order."""
+"""A fake database so tests run without Docker. Put the rows each query should return in conn.rows, in order.
+Tests never reach a language model: the key is emptied here, so the app's client is "provider down" (quote path),
+and tests of the model path pass a FakeLLM."""
+import os
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -6,10 +9,12 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
-from app.core.db import get_conn
-from app.main import app
-from app.rag.library import Library
+os.environ["LLM_API_KEY"] = ""                                   # before the settings are first read
+
+from app.core.config import get_settings  # noqa: E402
+from app.core.db import get_conn  # noqa: E402
+from app.main import app  # noqa: E402
+from app.rag.library import Library  # noqa: E402
 
 
 class FakeConn:

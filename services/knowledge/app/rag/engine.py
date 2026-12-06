@@ -3,13 +3,13 @@
 INGESTION  PDF -> parse + clean (headers dropped, wrapped lines joined) -> chunk by structure (one numbered
            clause, size cap with overlap) -> metadata (doc, version, effective date, status, section, page)
            -> embed -> index (dense + keyword).
-QUERY      question (+ filters) -> retrieve (dense top-k + BM25 top-k) -> fuse (RRF) -> rerank -> assemble
-           (budget, source labels) -> generate (extractive today: the best passage, quoted) -> verify
-           (each citation exists and supports the question) -> answer with citations, or refuse.
+QUERY      question (+ filters) -> retrieve (dense top-k + BM25 top-k) -> fuse (RRF) -> rerank -> gate (refuse at
+           once when no passage covers the question) -> generate: a language model writes claims from the fenced
+           passages (app/rag/grounded.py) -> verify (each claim against the passages it cites) -> answer with
+           citations, or refuse. When the model is down or not configured: quote the best verified passage.
 
 "Dense" vectors here are LSA (TF-IDF + truncated SVD, numpy only): a small stand-in for neural embeddings
-so the whole path runs offline. The Knowledge squad swaps embed() for a sentence-embedding model and
-generate() for an LLM call with a grounded prompt; the rest of the pipeline stays.
+so the whole path runs offline. A sentence-embedding model can replace embed(); the rest of the pipeline stays.
 
 Hand-offs: a clause that sends the reader to another procedure ("handled under SOP-03") is a pointer, not the answer.
 When one is retrieved, the referenced procedure's best matching clauses are put ahead of it (follow_handoffs()).
@@ -28,6 +28,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from app.core.llm import ProviderDown
 
 STOP = set("a an the of to in on for and or is are be by with what which when who how do does i we you it this that "
            "at from as if any should must can my our there their than then about into per after before".split())
@@ -68,9 +70,12 @@ def _defang(text: str) -> str:
     return text.replace("<<<", "‹‹‹").replace(">>>", "›››")
 
 
-def fence(passages: list["Passage"]) -> str:
-    """Retrieved passages as labelled data blocks, the only form in which a generator sees document text."""
-    return "\n".join(f"{FENCE_OPEN} {_defang(p.label)}>>>\n{_defang(p.text)}\n{FENCE_CLOSE}" for p in passages)
+def fence(passages: list["Passage"], ids: list[str] | None = None) -> str:
+    """Retrieved passages as labelled data blocks, the only form in which a generator sees document text.
+    With `ids`, each label starts with the id the generator cites it by ("P1 | SOP-03 v1.1 §2.1 p1")."""
+    labels = [f"{i} | {p.label}" for i, p in zip(ids, passages)] if ids else [p.label for p in passages]
+    return "\n".join(f"{FENCE_OPEN} {_defang(label)}>>>\n{_defang(p.text)}\n{FENCE_CLOSE}"
+                     for label, p in zip(labels, passages))
 
 
 def stem(t: str) -> str:
@@ -305,15 +310,28 @@ def verify(index: Index, query: str, hit: dict, min_coverage=0.5, min_dense=0.5,
                        (hit["dense"] >= min_dense and hit["coverage"] >= min_dense_coverage))
 
 
-def answer(index: Index, question: str, filters: dict | None = None, budget_words: int = 250) -> dict:
+def answer(index: Index, question: str, filters: dict | None = None, budget_words: int = 250,
+           generator=None) -> dict:
+    """Retrieve, gate, then generate. `generator` (app/rag/grounded.py) writes a checked answer from the passages
+    with a language model; without one, or when it raises ProviderDown, the best verified passage is quoted and the
+    answer says why. Every answer has `generation`: how it was produced (mode llm, quote or none)."""
     hits = retrieve(index, question, filters)
     # A passage that gives the assistant instructions is retrieved like any other, but never used or cited.
-    supported = [h for h in hits if verify(index, question, h) and not instruction_like(h["passage"].text)]
-    if not supported:
+    usable = [h for h in hits if not instruction_like(h["passage"].text)]
+    supported = [h for h in usable if verify(index, question, h)]
+    meta = {"mode": "none", "model": getattr(generator, "model", None),
+            "prompt_version": getattr(generator, "prompt_version", None), "fallback": None, "unsupported_claims": 0}
+    if not supported:                  # nothing on topic: refused before any model call
         best = hits[0] if hits else None
         why = ("No passage in the indexed documents matches this question." if best is None else
                f"I cannot find that in the documents (best match covers {best['coverage']:.0%} of the question).")
-        return {"answer": None, "refused": True, "reason": why, "citations": [], "index_version": index.version}
+        return {"answer": None, "refused": True, "reason": why, "citations": [], "index_version": index.version,
+                "generation": meta}
+    if generator is not None:          # the model reads every usable passage, not only those over the gate
+        try:
+            return {**generator(question, usable), "index_version": index.version}
+        except ProviderDown as e:
+            meta["fallback"] = e.reason
     # Assemble: verified passages within a word budget, each with its source label.
     used, words = [], 0
     for h in supported:
@@ -327,4 +345,7 @@ def answer(index: Index, question: str, filters: dict | None = None, budget_word
     cites = [{"document": f"{h['passage'].doc_id} v{h['passage'].version}", "section": h["passage"].section,
               "page": h["passage"].page, "score": round(h["score"], 3), "snippet": h["passage"].text[:300],
               "effective": h["passage"].effective, "verified": True} for h in used[:3]]
-    return {"answer": text, "refused": False, "reason": None, "citations": cites, "index_version": index.version}
+    reason = (f"Language model unavailable ({meta['fallback']}): this answer quotes the best matching passage."
+              if meta["fallback"] else None)
+    return {"answer": text, "refused": False, "reason": reason, "citations": cites, "index_version": index.version,
+            "generation": {**meta, "mode": "quote"}}
