@@ -5,11 +5,28 @@
 
 ## Context
 The brief (Figure 6) asks that a retrained model replaces the served one only when it is better, and that a bad
-release can be undone in one step. Anomaly and Forecast retrain nightly.
+release can be undone in one step. Training the models is slow, so they are trained offline (Google Colab or a
+stronger machine), imported and reused; `docker compose up`, the scheduler and CI never train (5 December 2026).
+The gate is how an imported model replaces the served one.
 
 ## Decision
 - Every model is registered in MLflow. The served version carries the alias **champion**; a newly trained version
   gets **challenger** (the very first version becomes champion directly).
+- **Stand-in champions.** When a model has no champion, its service's score-only run (started by the scheduler at
+  first start and every night) registers a **stand-in that needs no training** and serves it:
+
+| Model | Stand-in | Code | Gate metric it records on the fixed holdout |
+|---|---|---|---|
+| load-forecaster | seasonal naive: the load of the same hour one week earlier | `services/forecast/app/model/standin.py` | `wape` over the same 4 × 7 days as the ridge backtest, nothing fitted (equals a trained run's `seasonal_naive_7d_wape`) |
+| anomaly-detector | peer-distance rule: percentile rank of max(0, −peer_z) + 4 × zero_share, peers = same category | `services/anomaly/app/model/pipeline.py` (`run_standin`) | PR-AUC on the `anomaly-holdout-v1` labels, features as of each inspection date, logged under the gate's metric name `blend_pr_auc` (equals a trained run's `baseline_pr_auc`) |
+
+  The stand-in's MLflow run (named `standin-…`, tags `standin=true`, `trained=false`) carries the same evidence as a
+  trained model's: the gate metric, `sanity_passed` with `sanity_checks`, the cost metrics (`predict_ms` or
+  `score_seconds`, `model_bytes`), and the lineage tags `git_sha`, `data_version`, `holdout_version`. Its registered
+  version is tagged `standin=true`. So an imported model is gated against a real number: it must beat the baseline
+  by the margin, exactly as it would have to beat a trained champion. A stand-in is only registered when there is no
+  champion; it never replaces one. While a stand-in is champion, monitoring reports "retrain needed" (0004) and
+  Platform Health labels the version "stand-in, not trained".
 - The gate (`services/platform/app/services/model_gate.py`) compares one metric logged on each version's run:
 
 | Model | Metric | Better is | Margin δ | Promote when |
@@ -44,11 +61,22 @@ release can be undone in one step. Anomaly and Forecast retrain nightly.
 - **Rollback** moves `champion` back to the last entry of `champion_history`. Services read the champion alias
   (forecast loads its weights; anomaly serves the newest scores written by the champion version), so a rollback
   changes what users see within the 5-minute cache.
-- Runs: the scheduler (`python -m pipeline.scheduler`) runs at 02:00 IST: pipeline (retried with backoff) →
-  live error scoring → monitoring → per model, score with the champion, or retrain → gate when monitoring raises
-  a trigger (decision record 0004). It never retrains or scores after a failed load, and it gates through the
-  platform API so the release is recorded and the service reloaded. An admin can also call `POST /api/v1/platform/models/{name}/gate` and `/rollback`;
-  both are written to `audit_log`.
+- Runs: the scheduler (`python -m pipeline.scheduler`) loads the data at first start when no pipeline run has
+  succeeded, then runs at 02:00 IST: pipeline (retried with backoff) → live error scoring → monitoring → per model,
+  score with the champion (registering the stand-in when there is none). With `RETRAIN_POLICY=off`, the default and
+  the only value used in the stack and CI, a trigger is reported, never acted on (decision record 0004). It never
+  scores after a failed load. A challenger reaches the gate only when someone registers one (today `POST
+  /api/v1/{anomalies,forecast}/runs?retrain=true` by an admin; later the import of an offline-trained model); an admin
+  then calls `POST /api/v1/platform/models/{name}/gate` (or the console button) and `/rollback`; both are written
+  to `audit_log`, and the gate goes through the platform API so the release is recorded and the service reloaded.
+
+## Consequences
+- A fresh stack (`docker compose down -v`, `up -d --build`) serves both stand-ins after the first start (about the
+  pipeline's 4 minutes) and MLflow holds no training run, only the two `standin-…` evaluation runs.
+- The anomaly stand-in's PR-AUC sits under the metric name `blend_pr_auc` because the gate compares one named metric;
+  the run's `gate_metric_note` parameter says so.
+- A trained anomaly champion is still re-scored with its own code, which refits Isolation Forest on today's meters;
+  that stays until imported models are applied as stored artifacts.
 
 ## Checked live (4 December 2026)
 Forecast challenger with equal WAPE was rejected (needs 2% better); anomaly challenger was promoted and then rolled

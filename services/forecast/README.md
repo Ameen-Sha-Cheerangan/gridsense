@@ -53,8 +53,10 @@ curl -s -X POST localhost:8080/api/v1/forecast/runs -H "Authorization: Bearer $T
 - Model card and decision records.
 
 ### What the platform needs from your model (do not break these)
-The nightly scheduler retrains your model only when monitoring raises a trigger, then the **model gate** decides
-whether it replaces the one being served (`docs/decisions/0003-model-gate.md`). Your batch job (`app/batch.py`)
+The stack never trains: the scheduler only scores with the champion, and a monitoring trigger is reported as
+"retrain needed". On a fresh stack the champion is a stand-in that needs no training (seasonal naive, registered by the
+score-only run). A model trained offline is registered as challenger, then the **model gate** decides whether it
+replaces the one being served (`docs/decisions/0003-model-gate.md`). Your batch job (`app/batch.py`)
 must keep logging this evidence to MLflow, or the gate rejects the model:
 
 | Where | Name | What |
@@ -72,7 +74,8 @@ Keep `POST /api/v1/model/reload` working: the platform calls it after a promotio
 ### Working on it
 - Branch: `<yourname>-<feature>` (one person, one branch), pull request into `main`; CI must pass.
 - Run only your service's tests: `cd services/forecast && python -m pytest -q`. Run the whole stack:
-  `docker compose up -d --build`, then `docker compose run --rm pipeline` once to load the data.
+  `docker compose up -d --build`; the scheduler's first start loads the data and registers the stand-in
+  (`docker compose logs -f scheduler | grep -m1 "first start: done"`, about 5 minutes).
 - Keep the response shapes in `contracts/api/forecast.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint). Need a change?
   Agree it with Platform and the console first.
 - Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.

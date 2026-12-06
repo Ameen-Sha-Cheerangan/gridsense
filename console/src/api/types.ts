@@ -22,6 +22,7 @@ export interface DriftReport { items: DriftItem[] }
 export interface ModelEntry {
   name: string; champion: string | null; challenger: string | null;
   metric: number | null; metric_name?: string | null; gate?: string | null;
+  champion_standin?: boolean | null;
 }
 export interface ModelList { models: ModelEntry[]; source: string }
 export interface ServiceState {
@@ -51,7 +52,8 @@ export interface LabelDrift {
 }
 export interface FeederStaleness { feeder_id: string; last_actual: string | null; hours_behind: number | null; stale: boolean }
 export interface Monitoring {
-  served: Record<string, string | null>; error_drift: ErrorDrift[]; label_drift: LabelDrift;
+  served: Record<string, string | null>; standin_champions?: string[];
+  error_drift: ErrorDrift[]; label_drift: LabelDrift;
   staleness: FeederStaleness[]; stale_feeders: string[]; data_drift: DriftItem[];
   retrain: Record<string, { needed: boolean; reasons: string[] }>;
   thresholds: Record<string, number>;

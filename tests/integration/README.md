@@ -10,6 +10,7 @@ service's `tests/test_contract.py`.
 | `test_errors_share_one_envelope` | every service answers errors as `{code, message, request_id}` |
 | `test_roles_are_enforced` | no token gives 401, the wrong role gives 403 |
 | `test_1_loaded_data_reaches_the_forecast` | loaded data comes out of the forecast API with a model version |
+| `test_1b_every_model_has_a_champion_without_training` | both models have a champion after the first start; with `INTEGRATION_FRESH_STACK=1` (CI) both are the stand-ins that need no training |
 | `test_2_inspection_outcome_becomes_a_label` | feedback in the Anomaly API is stored in `inspection_labels` |
 | `test_3_knowledge_cites_and_refuses` | a cited answer for an in-scope question, a refusal for an out-of-scope one |
 | `test_4_triage_approve_ticket_audit` | a complaint is triaged, approved by a named user, ticketed once, audited |
@@ -17,9 +18,11 @@ service's `tests/test_contract.py`.
 
 ## Run them
 ```bash
-docker compose up -d && docker compose run --rm pipeline     # stack up and data loaded
+docker compose up -d       # the scheduler's first start loads the data and registers stand-in champions (~5 min):
+docker compose logs -f scheduler | grep -m1 "first start: done"
 python -m pytest tests/integration -q                         # skips everything if the gateway is not answering
 INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q  # also scenario 5 (stops and restarts forecast-api); CI sets this
+INTEGRATION_FRESH_STACK=1 python -m pytest tests/integration -q  # after down -v: both champions must be the stand-ins; CI sets this
 ```
 Settings: `GATEWAY_URL` (default http://localhost:8080) and `DEMO_PASSWORD` (read from `.env` when not set).
 

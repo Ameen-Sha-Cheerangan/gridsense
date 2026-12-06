@@ -73,6 +73,9 @@ def fit(df: pd.DataFrame, alpha: float = 1.0) -> dict:
 
 
 def predict(df: pd.DataFrame, model: dict) -> np.ndarray:
+    if model.get("kind") == "seasonal_naive_7d":              # the stand-in champion: no coefficients
+        from app.model import standin
+        return standin.predict(df)
     ok = df[[f"lag{h}" for h in LAGS] + ["same_hour_mean7"]].notna().all(axis=1).to_numpy()
     out = np.full(len(df), np.nan)
     if ok.any():

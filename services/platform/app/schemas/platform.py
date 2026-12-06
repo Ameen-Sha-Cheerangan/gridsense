@@ -60,6 +60,7 @@ class ModelEntry(BaseModel):
     metric: float | None = Field(None, description="champion's value of its gate metric")
     metric_name: str | None = None
     gate: str | None = Field(None, description="promotion rule")
+    champion_standin: bool | None = Field(None, description="the champion is a stand-in that needs no training")
 
 
 class ModelList(BaseModel):

@@ -204,8 +204,14 @@ def run(conn, top_reasons: int = 3, seed: int = 7) -> dict:
         metrics["coefficients"] = dict(zip(FEATURES, np.round(clf.coef_[0], 4).tolist()))
 
     score = 0.5 * pct(unsup_now) + 0.5 * pct(sup_now)
+    return {"rows": ranked_rows(pop, score, top_reasons), "metrics": metrics, "as_of": str(end.date()),
+            "features": FEATURES, "n_meters": len(pop), "window_days": WINDOW_DAYS}
+
+
+def ranked_rows(pop: pd.DataFrame, score: pd.Series, top_reasons: int = 3) -> list[dict]:
+    """Rank meters by score and explain each with its largest deviations from its category's peers."""
     z = pop.groupby("category")[FEATURES].transform(robust_z)
-    ranked = score.sort_values(ascending=False)
+    ranked = score.sort_values(ascending=False, kind="stable")
     out_rows = []
     for rank, (meter, s) in enumerate(ranked.items(), 1):
         reasons = []
@@ -218,8 +224,35 @@ def run(conn, top_reasons: int = 3, seed: int = 7) -> dict:
                 size = f"{zv:+.1f} robust SD" if abs(zv) < 10 else ("over 10 robust SD" if zv > 0 else "below -10 robust SD")
                 reasons.append(f"{text} ({size})")
         out_rows.append({"meter_id": meter, "score": round(float(s), 4), "rank": rank, "reasons": reasons})
-    return {"rows": out_rows, "metrics": metrics, "as_of": str(end.date()), "features": FEATURES,
-            "n_meters": len(pop), "window_days": WINDOW_DAYS}
+    return out_rows
+
+
+# Stand-in champion that needs no training. Models are trained offline and imported; until one is, the nightly
+# score-only run registers this rule as champion when the registry has none. It is baseline_scores(): distance below
+# the meter's category peers plus the share of hours reading zero. Nothing is fitted.
+STANDIN_KIND = "peer_distance_rule"
+STANDIN_FEATURES = ["peer_z", "zero_share"]
+
+
+def run_standin(conn, top_reasons: int = 3, k: int = 10) -> dict:
+    """Score every meter with the peer-distance rule, and evaluate the rule on the fixed holdout labels (features as of
+    each inspection date, as for the trained model) so the gate has a champion number to compare with."""
+    d = load(conn)
+    end = d.daily["day"].max() + pd.Timedelta(days=1)
+    pop = features_at(d, end)
+    metrics: dict = {}
+    if len(d.labels) and d.labels["y"].sum() >= 1:
+        lab_all = labelled_rows(d, pop)
+        lab = lab_all[pd.to_datetime(lab_all["inspected_on"]) <= HOLDOUT_CUTOFF]
+        y, s = lab["y"].to_numpy().astype(int), baseline_scores(lab).to_numpy()
+        if y.sum():
+            m = at_k(y, s, k)
+            metrics = {f"standin_precision_at_{k}": m["precision"], f"standin_recall_at_{k}": m["recall"],
+                       f"standin_lift_at_{k}": m["lift"], "standin_pr_auc": average_precision_score(y, s),
+                       "labelled_meters": len(lab), "labelled_positives": int(y.sum())}
+    score = pct(baseline_scores(pop))
+    return {"rows": ranked_rows(pop, score, top_reasons), "metrics": metrics, "as_of": str(end.date()),
+            "features": STANDIN_FEATURES, "n_meters": len(pop), "window_days": WINDOW_DAYS}
 
 
 def save(conn, result: dict, model_version: str) -> str:

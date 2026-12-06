@@ -12,12 +12,13 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 ## Start, stop, check
 | Task | Command |
 |---|---|
-| Start everything (runs schema migrations first) | `docker compose up -d --build` |
-| Load the data (safe to rerun) | `docker compose run --rm pipeline` |
+| Start everything (runs schema migrations first; on a fresh stack the scheduler loads the data and registers stand-in champions, about 5 minutes) | `docker compose up -d --build`, then `docker compose logs -f scheduler \| grep -m1 "first start: done"` |
+| Start from nothing | `docker compose down -v`, `docker compose up -d --build`, wait for "first start: done", `docker compose restart gateway` |
+| Load the data again (safe to rerun) | `docker compose run --rm pipeline` |
 | Upload a new or corrected raw CSV | console → Platform Health → Raw data files, or `curl -X POST localhost:8080/api/v1/platform/raw-files -H "Authorization: Bearer $TOKEN" -F file=@meters.csv` (add `-F name=meter_readings/2024-10.csv.gz` for a monthly file) |
 | List the raw CSVs in storage | `docker compose exec platform-api python -m pipeline.raw_store list` |
 | Run the nightly cycle now | `docker compose exec scheduler python -m pipeline.scheduler --once` |
-| Same, but retrain both models regardless of triggers | `docker compose exec -e RETRAIN_POLICY=always scheduler python -m pipeline.scheduler --once` |
+| What the models are and whether they need retraining | console → Platform Health → Models ("stand-in, not trained") and Retraining triggers, or `curl -s localhost:8080/api/v1/platform/monitoring -H "Authorization: Bearer $TOKEN"` (`retrain`, `standin_champions`) |
 | Health of every service | console → Platform Health, or `curl -s localhost:8080/api/v1/platform/services -H "Authorization: Bearer $TOKEN"` |
 | Smoke test | `scripts/smoke.sh http://localhost:8080` |
 | Alerts | Prometheus http://localhost:9093/alerts, Grafana http://localhost:3001 |
@@ -30,6 +31,8 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 | QuarantineHigh (> 5%) | a source file is malformed | [Pipeline failed](#pipeline-failed) |
 | FeederDataStale | a feeder is > 6 h behind the others; its forecast shows "data stale" | [Stale feeder](#stale-feeder) |
 | DriftMajor, ForecastErrorDrift, LabelDrift | inputs, forecast error or inspection outcomes moved | [Drift](#drift) |
+| RetrainNeeded | a model's trigger held for 1 h (drift, error, labels, no champion, or a stand-in champion) | [Retrain needed](#retrain-needed) |
+| Panels empty after `up` on a fresh stack | the first start is still loading (about 5 minutes) or failed | [First start](#first-start) |
 | Console shows "Service unavailable" with a request ID | one backend is down; the other panels still work | search the logs for the request ID |
 | `migrate` exited with an error | a migration failed, or an applied file was edited | [Migration failed](#migration-failed) |
 
@@ -46,7 +49,15 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
    `docker compose run --rm pipeline`. Each run's manifest, quarantined rows and report are in
    `gridsense-processed/runs/<run_id>/`. The load is one
    transaction, so a failed run left yesterday's data in place; services kept serving it.
-4. The scheduler already retried 3 times with backoff (60 s, 120 s) and skipped retraining and scoring.
+4. The scheduler already retried 3 times with backoff (60 s, 120 s) and skipped scoring.
+
+## First start
+1. `docker compose logs scheduler | grep "first start"`: "no successful pipeline run yet; loading the data now",
+   then "first start: done ok=True" with the report.
+2. `ok=False`: the pipeline failed (see [Pipeline failed](#pipeline-failed)) or a model's scoring run failed
+   (`docker compose logs anomaly-api forecast-api`; MLflow must be up). Fix it and `docker compose restart scheduler`:
+   the first start runs again because no load succeeded or a model still has no champion. Nothing is trained either way.
+3. Panels still empty after "ok=True": `docker compose restart gateway`.
 
 ## Roll back a model
 A promoted model behaves badly (complaints, error drift):
@@ -54,7 +65,8 @@ A promoted model behaves badly (complaints, error drift):
    `curl -X POST localhost:8080/api/v1/platform/models/load-forecaster/rollback -H "Authorization: Bearer $TOKEN"`.
 2. The response shows `from_version`, `to_version` and `release.ready` (the service was reloaded and answered `/ready`).
 3. Check: Platform Health → Release history has a `rollback` row; the forecast/anomaly panels show the old version.
-4. To undo the rollback, retrain and gate again; rollback only moves backwards.
+4. To undo the rollback, register the model again as challenger and gate it; rollback only moves backwards.
+5. A stand-in champion (v1 on a fresh stack) has no previous champion: rollback answers "no previous champion recorded".
 
 ## Gate decisions
 - `reject`: read the check list in the release row; the failed check says why (budget, sanity, margin…).
@@ -70,9 +82,16 @@ A promoted model behaves badly (complaints, error drift):
 
 ## Drift
 1. Platform Health → Monitoring: PSI/KS per feature, error-drift ratio, label rates, and the retrain triggers.
-2. The next nightly run retrains the affected model automatically and the gate decides; to act now, run the
-   nightly cycle with `--once`.
+2. Nothing retrains automatically: the trigger marks the model "retrain needed" ([Retrain needed](#retrain-needed)).
 3. If drift is caused by bad data (a unit change, a broken meter), fix the data, not the model.
+
+## Retrain needed
+1. Platform Health → Retraining triggers: the reasons. "The champion is a stand-in…" means no trained model has
+   been imported yet; it is expected on a fresh stack.
+2. The stack never trains (`RETRAIN_POLICY=off`). Train the model offline (Google Colab or a stronger machine) on
+   the current data, import it as challenger, then gate it (console → Models → Gate). The gate keeps the champion
+   unless the new model beats it on the fixed holdout by the margin.
+3. Until then the champion keeps serving; nightly scoring continues.
 
 ## Migration failed
 1. `docker compose logs migrate`.

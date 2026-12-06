@@ -1,8 +1,9 @@
 """Forecast API (contracts/api/forecast.yaml).
 
-Serves the CHAMPION model from the MLflow registry (ridge today; the squad's LSTM/GRU replaces it by
-registering a better version that passes the platform's model gate). If MLflow or the model is unavailable
-it falls back to the seasonal-naive baseline and says so in model_version.
+Serves the CHAMPION model from the MLflow registry. On a fresh stack that is the stand-in that needs no training
+(seasonal naive, app/model/standin.py); a model trained offline replaces it by being registered and passing the
+platform's model gate. If MLflow or the model is unavailable it falls back to the seasonal-naive baseline and says
+so in model_version.
 """
 import logging
 import math
@@ -113,8 +114,8 @@ def _run_batch(retrain: bool = True):
 def start_run(background: BackgroundTasks, user: Annotated[dict, Depends(require_role("admin"))],
               retrain: bool = True):
     """Backtest, score errors, train, register, and write the next 24 hours for every feeder.
-    retrain=false: score only with the current champion, register nothing (the nightly default when
-    monitoring raises no retraining trigger)."""
+    retrain=false (what the scheduler runs): forecast with the current champion and train nothing; with no
+    champion yet, the stand-in that needs no training is registered as champion first."""
     if _job["state"] == "running":
         raise HTTPException(409, "a forecast run is already running")
     background.add_task(_run_batch, retrain)

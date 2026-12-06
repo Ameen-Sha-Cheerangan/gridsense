@@ -233,8 +233,8 @@ def _run_batch(retrain: bool = True):
 def start_run(background: BackgroundTasks, user: Annotated[dict, Depends(require_role("admin"))],
               retrain: bool = True):
     """Start a batch scoring run (train, evaluate, log to MLflow, write anomaly_scores).
-    retrain=false: score only with the current champion, register nothing (the nightly default when
-    monitoring raises no retraining trigger)."""
+    retrain=false (what the scheduler runs): score with the current champion and train nothing; with no
+    champion yet, the stand-in that needs no training (a peer-distance rule) is registered as champion first."""
     if _job["state"] == "running":
         raise HTTPException(409, "a scoring run is already running")
     background.add_task(_run_batch, retrain)

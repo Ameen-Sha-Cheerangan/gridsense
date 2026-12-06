@@ -5,6 +5,10 @@
 3. Fit on all data, log to MLflow with the model as a JSON artifact, register (first = champion,
    later = challenger, which waits for the platform's model gate).
 4. Forecast batch: next 24 hours for every feeder into forecasts, from the CHAMPION model.
+
+retrain=False (what the scheduler runs; it never trains): forecast with the champion only. When the registry has no
+champion, the stand-in that needs no training (app/model/standin.py, seasonal naive) is evaluated on the fixed
+holdout, logged with the gate's evidence, registered as champion and used. Trained models are imported, not trained here.
 """
 import json
 import logging
@@ -16,6 +20,7 @@ from psycopg.rows import dict_row
 from app.core.config import get_settings
 from app.core.mlflow_rest import MlflowRest, lineage, register_with_alias
 from app.model.data import load_frame
+from app.model import standin
 from app.model.ridge import fit, future_rows, predict, rolling_origin, sanity
 
 log = logging.getLogger("forecast.batch")
@@ -71,11 +76,7 @@ def main(retrain: bool = True) -> dict:
         # Error scoring for the learning loop.
         rows = [(e["feeder_id"], e["day"], e["wape"], e["rmse"],
                  trained_version if e["model"] == "ridge" else BASELINE_VERSION) for e in bt["errors"]]
-        with conn.cursor() as cur:
-            cur.executemany("""INSERT INTO forecast_errors (feeder_id, day, wape, rmse, model_version)
-                               VALUES (%s, %s, %s, %s, %s)
-                               ON CONFLICT (feeder_id, day, model_version)
-                               DO UPDATE SET wape = EXCLUDED.wape, rmse = EXCLUDED.rmse""", rows)
+        _write_errors(conn, rows)
 
         # Forecast batch with the champion (which may be an older version than the one just trained).
         serve_model, serve_version = (load_champion(ml) if ml else (None, None))
@@ -112,14 +113,59 @@ def _write_forecasts(conn, df, model: dict, version: str) -> int:
     return int(len(future))
 
 
+def _write_errors(conn, rows: list[tuple]) -> None:
+    with conn.cursor() as cur:
+        cur.executemany("""INSERT INTO forecast_errors (feeder_id, day, wape, rmse, model_version)
+                           VALUES (%s, %s, %s, %s, %s)
+                           ON CONFLICT (feeder_id, day, model_version)
+                           DO UPDATE SET wape = EXCLUDED.wape, rmse = EXCLUDED.rmse""", rows)
+
+
+def register_standin(conn, df, ml: MlflowRest | None) -> tuple[dict, str, dict]:
+    """Register the seasonal-naive stand-in as champion with the evidence the gate reads. Nothing is fitted.
+    Without MLflow it is served unregistered under the baseline's name."""
+    model = standin.build(df)
+    bt = standin.backtest(df, last=HOLDOUT_END)
+    checks = sanity(df, model, len(model["feeders"]))
+    evidence = {"sanity_passed": int(checks["passed"]), "predict_ms": round(checks["predict_ms"], 2),
+                "model_bytes": len(json.dumps(model))}
+    tags = {**lineage(conn), "holdout_version": HOLDOUT_VERSION, "gate_metric": "wape", "gate_direction": "lower",
+            "sanity_checks": json.dumps(checks["checks"]), "standin": "true", "trained": "false"}
+    version = BASELINE_VERSION
+    if ml is not None:
+        info = ml.start_run("forecast", f"standin-{standin.KIND}", {"standin": "true", "trained": "false"})
+        ml.log(info["run_id"],
+               params={"model": standin.KIND, "training": "none: predicts the load of the same hour one week earlier",
+                       "evaluation": "same window as the rolling-origin holdout, nothing fitted",
+                       "feeders": len(model["feeders"])},
+               metrics={**bt["metrics"], **evidence}, tags=tags)
+        src = ml.log_json_artifact(info, "model/model.json", model)
+        ml.end_run(info["run_id"])
+        if ml.aliases(MODEL_NAME).get("champion"):        # another run registered one meanwhile: use that
+            model, version = load_champion(ml)
+            return model, version, {"standin_registered": False}
+        v = ml.register(MODEL_NAME, src, info["run_id"], tags={"standin": "true", "trained": "false"})
+        ml.set_alias(MODEL_NAME, "champion", v)
+        version = f"{MODEL_NAME}-v{v}"
+    # The stand-in's holdout errors, under its own version and as the baseline: its skill over the baseline is 0.
+    _write_errors(conn, [(e["feeder_id"], e["day"], e["wape"], e["rmse"], v_)
+                         for e in bt["errors"] for v_ in {version, BASELINE_VERSION}])
+    log.info("stand-in champion %s registered (holdout WAPE %.4f)", version, bt["metrics"]["wape"] or float("nan"))
+    return model, version, {"standin_registered": ml is not None, "metrics": bt["metrics"],
+                            "release_evidence": {**evidence, **tags}}
+
+
 def _score_only(conn, df, s) -> dict:
-    """Nightly forecast with the current champion; nothing is trained or registered (Flow A step 4)."""
-    model, version = (load_champion(MlflowRest(s.mlflow_tracking_uri)) if s.mlflow_tracking_uri else (None, None))
+    """Nightly forecast with the current champion; nothing is trained (Flow A step 4). With no champion yet the
+    stand-in is registered first, so a fresh stack serves forecasts without any training."""
+    ml = MlflowRest(s.mlflow_tracking_uri) if s.mlflow_tracking_uri else None
+    model, version = load_champion(ml) if ml else (None, None)     # MLflow down: raise, do not replace the champion
+    extra = {}
     if model is None:
-        raise RuntimeError("no champion to score with; run with retrain=true first")
+        model, version, extra = register_standin(conn, df, ml)
     n = _write_forecasts(conn, df, model, version)
-    summary = {"mode": "score_only", "served_version": version, "forecast_rows": n}
-    log.info("forecast scoring done %s", json.dumps(summary))
+    summary = {"mode": "score_only", "served_version": version, "forecast_rows": n, **extra}
+    log.info("forecast scoring done %s", json.dumps(summary, default=str))
     return summary
 
 
