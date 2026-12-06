@@ -38,9 +38,16 @@ QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 6
 
 Contract: `contracts/api/knowledge.yaml`.
 
-## Measured (34 questions in `eval/questions.json`)
-Right source ranked first for 79% of answerable questions, MRR 0.87; all 6 out-of-scope questions refused.
-The refusal threshold was tuned on the same questions, so the refusal number is optimistic.
+## Measured (61 questions in `eval/questions.json`; full report and failure analysis in [`docs/knowledge_evaluation.md`](../../docs/knowledge_evaluation.md))
+| Hybrid Hit@1 / Hit@5 / MRR | Citation correctness | Faithfulness | Refusal accuracy, held-out (dev) |
+|---|---|---|---|
+| 0.814 / 0.977 / 0.885 | 0.814 | 1.000 (extractive answers) | **0.727** (0.949) |
+
+The questions are split into `dev` (39, may be used to set thresholds) and `heldout` (22, only checks the refusal
+threshold). On held-out, every answerable question is answered, but only 4 of 10 unanswerable ones are refused:
+in-domain questions whose specific ask is not in the documents ("how often must earthing be measured") are
+answered with a related clause. Of 16 failures, 1 is retrieval and 15 are generation (7 quote a neighbouring
+clause that ranked above the right one, 8 answer an unanswerable question).
 
 ## Check it by hand
 Stack running and `TOKEN` set as in the root README.
@@ -54,17 +61,17 @@ curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "
 curl -sN "localhost:8080/api/v1/ask/stream?question=feeder%20trip%20steps" -H "Authorization: Bearer $TOKEN"
 curl -s localhost:8080/api/v1/documents -H "Authorization: Bearer $TOKEN"                # SOP-02 v1.0 marked superseded
 ```
-- **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, refusal accuracy and every miss. (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
+- **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, citation correctness, faithfulness, refusal accuracy per split, a refusal-threshold sweep on dev only, and every failure labelled retrieval or generation (`--json` for the raw numbers). (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
 - **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
-- **Tests:** `cd services/knowledge && python -m pytest -q` (21 tests: chunking, retrieval, refusal, superseded handling, prompt injection, roles, contract).
+- **Tests:** `cd services/knowledge && python -m pytest -q` (25 tests: chunking, retrieval, refusal, superseded handling, prompt injection, roles, contract, evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
-- Question set from 34 to 40 or more, with more unanswerable questions; report citation correctness and faithfulness too.
+- A refusal decision that checks whether a passage answers the question, not only topic overlap (held-out refusal accuracy 0.727; see the evaluation report), then a fresh held-out set to check it.
 - Documented chunk-size experiments; a measured hybrid-versus-vector-only comparison written up.
 - Real sentence embeddings in place of LSA, and a cross-encoder reranker in place of the coverage formula.
 - An LLM that writes the answer only from retrieved passages, with every citation verified; keep quoting as the fallback.
 - `POST /documents` that uploads and indexes the file.
-- The hazard question should cite SOP-03 (today it cites SOP-01 §2.2).
+- The "fallen wire" question should cite SOP-03 (today it cites SOP-01 §2.2; it is in `eval/questions.json`, so `run_eval` shows when it is fixed).
 - Index card and decision records (chunking, retrieval, refusal threshold) in `docs/decisions/`.
 
 ## Rules for changing it
