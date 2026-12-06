@@ -118,6 +118,6 @@ export const api = {
   run: (runId: string) => request<T.RunDetail>("GET", `/runs/${encodeURIComponent(runId)}`),
   /** The same idempotencyKey on a retried request gets the first answer again instead of 409. */
   decide: (runId: string, body: T.Decision, idempotencyKey: string) =>
-    request<T.Run>("POST", `/runs/${encodeURIComponent(runId)}/approve`, body, true, { "Idempotency-Key": idempotencyKey }),
+    request<T.DecisionResult>("POST", `/runs/${encodeURIComponent(runId)}/approve`, body, true, { "Idempotency-Key": idempotencyKey }),
   briefing: () => request<T.Briefing>("POST", "/briefing", {}),
 };

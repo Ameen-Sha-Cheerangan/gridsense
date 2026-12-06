@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "../../api/client";
+import type { Generation } from "../../api/types";
 import { Card, ErrorBox, Loading, Status } from "../../shared/states";
 
 const EXAMPLES = [
@@ -9,6 +10,14 @@ const EXAMPLES = [
   "What should a crew do when a conductor is on the ground?",
   "How soon must a billing dispute be acknowledged?",
 ];
+
+/** How the answer was produced: written by the model and checked, a quoted passage, or refused before generation. */
+function generationText(g: Generation): string {
+  if (g.mode === "llm") return `Written by ${g.model} (prompt ${g.prompt_version}); every statement checked against the cited passages`
+    + (g.unsupported_claims ? `, ${g.unsupported_claims} removed` : "");
+  if (g.mode === "quote") return `Quoted from the best passage, no model text${g.fallback ? ` (model not used: ${g.fallback})` : ""}`;
+  return "Refused before any generation";
+}
 
 export function KnowledgeAssistant() {
   const [question, setQuestion] = useState("");
@@ -45,9 +54,16 @@ export function KnowledgeAssistant() {
           <Card title="No answer in the documents">
             <p><Status kind="neutral">Not covered</Status> {ask.data.reason ?? "The procedures do not cover this question."}</p>
             <p className="muted small">Ask your supervisor or check with the document owner.</p>
+            {ask.data.generation && <p className="muted small">{generationText(ask.data.generation)}</p>}
           </Card>
         ) : (
           <Card title="Answer">
+            {ask.data.reason && (
+              <div className="state state-degraded" role="status">
+                <span className="status-icon" aria-hidden="true">◐</span>
+                <div><p>{ask.data.reason}</p></div>
+              </div>
+            )}
             <p className="answer">{ask.data.answer}</p>
             <h3>Sources</h3>
             <ul className="citations">
@@ -59,7 +75,8 @@ export function KnowledgeAssistant() {
                 </li>
               ))}
             </ul>
-            <p className="muted small">Index {ask.data.index_version}</p>
+            <p className="muted small">Index {ask.data.index_version}
+              {ask.data.generation && <span className="block">{generationText(ask.data.generation)}</span>}</p>
           </Card>
         )
       )}

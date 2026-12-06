@@ -22,8 +22,8 @@ URL or logged. The trade-off: any script running on the page could read it, so t
 | Operator Home | `/` | all | tomorrow's peak per feeder, high-priority anomalies, runs awaiting approval, system health |
 | Anomaly Inbox | `/anomalies` | operator | ranked meters, filters, meter detail against peers, reason chips, confirm / false-positive (asks before saving) |
 | Forecast Explorer | `/forecast` | operator, planner | feeder selector, actual against forecast, peak marker, accuracy against baselines, model version |
-| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal |
-| Operations Console | `/operations` | operator | complaint inbox, step-by-step trace, priority terms, approve / reject after a confirmation, with an `Idempotency-Key` |
+| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal, how the answer was made (model and prompt, or the quoted passage and why), the caveat |
+| Operations Console | `/operations` | operator | complaint inbox, step-by-step trace, priority terms, the plan's versions and hand-overs to the rules, the draft ticket and the dispatch, approve / reject after a confirmation, with an `Idempotency-Key` |
 | Platform Health | `/platform` | admin | services, pipeline runs, quarantine, drift, models, releases, gate and rollback, raw file upload |
 
 `admin` sees every panel.
@@ -43,4 +43,3 @@ npx tsc -b && npm run build      # type check and build: run before every pull r
 - Show times in Asia/Kolkata explicitly: `src/shared/states.tsx` formats with the browser's own time zone today.
 - Component tests for the non-trivial logic (none yet).
 - Feedback control on Knowledge Assistant answers.
-- Panel updates when the knowledge assistant and agent add LLM fields (types first in `src/api/types.ts`).

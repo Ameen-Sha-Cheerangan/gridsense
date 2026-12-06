@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api } from "../../api/client";
-import type { RunDetail, RunStatus } from "../../api/types";
+import type { Plan, PlanVersions, RunDetail, RunStatus } from "../../api/types";
 import { useAuth } from "../../app/auth";
 import { Card, ErrorBox, fmt, QueryView, Status } from "../../shared/states";
 
@@ -20,7 +20,16 @@ const TOOL_NAMES: Record<string, string> = {
   extract: "Read the complaint", locate_feeder: "Find the feeder", feeder_status: "Check known outages",
   nearby_complaints: "Look for similar complaints", forecast: "Check the load forecast", anomalies: "Check suspicious meters",
   procedure: "Find the procedure", context: "Check customers and crews",
+  planner: "Planner", draft_ticket: "Draft the ticket",
 };
+
+/** "extractor: ..." and "planner: ..." limitations mean the language model was replaced by the rules. */
+const isHandOver = (l: string) => l.startsWith("extractor:") || l.startsWith("planner:");
+
+function versionsText(v: PlanVersions): string {
+  const prompts = v.prompt ? Object.entries(v.prompt).map(([k, p]) => `${k} ${p}`).join(", ") : "none";
+  return `Extractor ${v.extractor} · planner ${v.planner} · prompts ${prompts} · model ${v.model ?? "none (rules)"}`;
+}
 
 export function OperationsConsole() {
   const [params, setParams] = useSearchParams();
@@ -94,17 +103,27 @@ function RunView({ runId }: { runId: string }) {
 }
 
 function RunBody({ d }: { d: RunDetail }) {
-  const plan = (d.plan ?? {}) as Record<string, unknown>;
-  const limitations = (plan.limitations as string[] | undefined) ?? [];
+  const plan: Plan = d.plan ?? {};
+  const limitations = plan.limitations ?? [];
+  const handOvers = limitations.filter(isHandOver);
+  const missing = limitations.filter((l) => !isHandOver(l));
+  const draft = d.steps.find((s) => s.tool === "draft_ticket")?.result as { ticket_id?: string; summary?: string } | undefined;
   const terms = (d.priority_breakdown?.terms ?? {}) as unknown as Record<string, number>;
   return (
     <>
       <p><Status kind={STATUS[d.status].kind}>{STATUS[d.status].label}</Status></p>
-      {Boolean(plan.degraded) && (
+      {handOvers.length > 0 && (
+        <div className="state state-degraded" role="status">
+          <span className="status-icon" aria-hidden="true">◐</span>
+          <div><strong>Handed to the rules: the language model was not used for part of this plan.</strong>
+            <ul className="small">{handOvers.map((l) => <li key={l}>{l}</li>)}</ul></div>
+        </div>
+      )}
+      {missing.length > 0 && (
         <div className="state state-degraded" role="status">
           <span className="status-icon" aria-hidden="true">◐</span>
           <div><strong>Some evidence was unavailable.</strong>
-            <ul className="small">{limitations.map((l) => <li key={l}>{l}</li>)}</ul></div>
+            <ul className="small">{missing.map((l) => <li key={l}>{l}</li>)}</ul></div>
         </div>
       )}
       <dl className="facts">
@@ -118,6 +137,7 @@ function RunBody({ d }: { d: RunDetail }) {
       {typeof plan.customer_message === "string" && (
         <><h3>Message to the customer</h3><blockquote>{plan.customer_message}</blockquote></>
       )}
+      <Ticket plan={plan} draft={draft} />
       {Object.keys(terms).length > 0 && (
         <p className="small muted">Priority: {Object.entries(terms).filter(([, v]) => v > 0).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.toFixed(1)}`).join(" + ") || "no factors"}</p>
       )}
@@ -131,19 +151,48 @@ function RunBody({ d }: { d: RunDetail }) {
           </li>
         ))}</ol>
       </details>
+      {plan.versions && <p className="small muted">{versionsText(plan.versions)}</p>}
       {(d.status === "pending_approval" || d.status === "escalated") && <Decide runId={d.run_id} plan={plan} />}
     </>
   );
 }
 
+/** The ticket drafted at triage, then what the decision did with it: opened (and the crew sent) or cancelled. */
+function Ticket({ plan, draft }: { plan: Plan; draft?: { ticket_id?: string; summary?: string } }) {
+  const a = plan.approval;
+  if (!draft && !a) return null;
+  return (
+    <>
+      <h3>Ticket</h3>
+      {draft && (
+        <p className="small"><strong>{draft.ticket_id}</strong>{" "}
+          {!a && <Status kind="neutral">Draft, opens on approval</Status>}<span className="block muted">{draft.summary}</span></p>
+      )}
+      {a && (
+        <p className="small">
+          {a.decision === "approve" ? <Status kind="good">Opened as {a.ticket_id}</Status> : <Status kind="neutral">Cancelled</Status>}{" "}
+          by {a.by}, {fmt.time(a.at)}{a.notes && ` · note: ${a.notes}`}
+        </p>
+      )}
+      {a?.dispatch && (
+        <p className="small">
+          {a.dispatch.dispatched ? <Status kind="good">Crew {a.dispatch.crew_id} dispatched</Status>
+            : <Status kind="warning">Crew {a.dispatch.crew_id} not sent: {(a.dispatch.status ?? "").replace(/_/g, " ")}</Status>}{" "}
+          <span className="muted">key {a.dispatch.idempotency_key}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
 /** What approving or rejecting will do, said before the operator confirms. */
-function consequence(decision: "approve" | "reject", runId: string, plan: Record<string, unknown>): string {
+function consequence(decision: "approve" | "reject", runId: string, plan: Plan): string {
   if (decision === "reject") return "The proposal is closed and its draft ticket cancelled. No crew is sent.";
   const crew = plan.action === "dispatch" && plan.crew ? ` Crew ${String(plan.crew)} is sent to feeder ${String(plan.feeder_id)}.` : " No crew is sent.";
   return `Ticket T-${runId} is opened.${crew} This cannot be undone from the console.`;
 }
 
-function Decide({ runId, plan }: { runId: string; plan: Record<string, unknown> }) {
+function Decide({ runId, plan }: { runId: string; plan: Plan }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
