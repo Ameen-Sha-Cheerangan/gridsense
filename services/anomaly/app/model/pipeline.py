@@ -48,6 +48,13 @@ FROM meter_readings r WHERE r.kwh IS NOT NULL GROUP BY 1, 2"""
 FEEDER_SQL = """
 SELECT feeder_id, (ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day, sum(load_kw)::float8 AS kwh
 FROM clean_load WHERE load_kw IS NOT NULL GROUP BY 1, 2"""
+METERS_SQL = "SELECT meter_id, feeder_id, category FROM meters"
+LABELS_SQL = "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'"
+# What the model reads from the cleaned tables, by name. The offline snapshot (app/offline/export.py) stores exactly
+# these query results, so training from a snapshot and scoring from the database go through build() alike.
+SOURCES = {"meter_daily": DAILY_SQL, "meters": METERS_SQL, "feeder_daily": FEEDER_SQL, "inspection_labels": LABELS_SQL}
+SORT_KEYS = {"meter_daily": ["meter_id", "day"], "meters": ["meter_id"], "feeder_daily": ["feeder_id", "day"],
+             "inspection_labels": ["meter_id", "inspected_on", "outcome"]}
 
 
 @dataclass
@@ -58,21 +65,30 @@ class Data:
     labels: pd.DataFrame       # meter_id, inspected_on, y
 
 
-def load(conn) -> Data:
-    daily = pd.DataFrame(conn.execute(DAILY_SQL).fetchall())
+def frames(conn) -> dict[str, pd.DataFrame]:
+    """The query results the model is built from, one DataFrame per name in SOURCES."""
+    return {name: pd.DataFrame(conn.execute(sql).fetchall()) for name, sql in SOURCES.items()}
+
+
+def build(tables: dict[str, pd.DataFrame]) -> Data:
+    """Data from the query results (database or snapshot). Rows are sorted first, so the order a source returns them
+    in never changes a sum, and a snapshot gives the same features as the database it was taken from."""
+    t = {name: df.sort_values(SORT_KEYS[name], kind="stable", ignore_index=True)
+         if len(df) else df for name, df in tables.items()}
+    daily, meters, fe, labels = t["meter_daily"], t["meters"], t["feeder_daily"], t["inspection_labels"].copy()
     daily["day"] = pd.to_datetime(daily["day"])
-    meters = pd.DataFrame(conn.execute("SELECT meter_id, feeder_id, category FROM meters").fetchall())
-    fe = pd.DataFrame(conn.execute(FEEDER_SQL).fetchall())
     fe["day"] = pd.to_datetime(fe["day"])
     metered = daily.merge(meters, on="meter_id").groupby(["feeder_id", "day"], as_index=False)["kwh"].sum()
     gap = fe.merge(metered, on=["feeder_id", "day"], suffixes=("_feeder", "_meters"))
     gap["gap"] = (gap["kwh_feeder"] - gap["kwh_meters"]) / gap["kwh_feeder"].where(gap["kwh_feeder"] > 0)
-    labels = pd.DataFrame(conn.execute(
-        "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'").fetchall())
     if len(labels):
         labels["inspected_on"] = pd.to_datetime(labels["inspected_on"])
         labels["y"] = (labels["outcome"] == "confirmed").astype(int)
     return Data(daily, meters, gap[["feeder_id", "day", "gap"]], labels)
+
+
+def load(conn) -> Data:
+    return build(frames(conn))
 
 
 def robust_z(x: pd.Series) -> pd.Series:
