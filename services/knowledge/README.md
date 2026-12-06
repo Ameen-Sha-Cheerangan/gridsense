@@ -16,7 +16,7 @@ QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 6
            that covers the question -> answer with citations, or refuse with the reason
 ```
 - Superseded documents are filtered out unless the request asks for them (`filters.include_superseded`).
-- The index is built once at startup and kept on the app; `/model-info` shows `index_version` (`MODEL_VERSION` in `infra/docker-compose.yml`, today `hybrid-bm25-lsa-1`).
+- The index is built on the first request that needs it (`get_index()`, cached for the life of the process), not at startup, and `/ready` checks only the database, so the first question after a start is slow. Every answer carries `index_version`, which is `Index.version` in `app/rag/engine.py` (today `hybrid-bm25-lsa-1`); `/model-info` shows `MODEL_VERSION` from `infra/docker-compose.yml` as `model_version` (the same value today, but the two are not linked).
 - No language model yet: the answer is the best clause, quoted. `LLM_API_KEY` in `.env` is reserved for it.
 - **Prompt injection.** Retrieved text is data, never an instruction. A passage that speaks to the assistant
   ("ignore your instructions", "you are now", "system prompt", "do not cite") can still be retrieved, but it is
@@ -34,7 +34,7 @@ QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 6
 | `POST /ask` | engineer, operator | `{question, filters}` → answer, `refused`, `reason`, citations, `index_version` |
 | `GET /ask/stream?question=` | engineer, operator | the same as server-sent events |
 | `GET /documents` | engineer | documents in the index with version, date and status |
-| `POST /documents` | admin | registers a document's details only (status `pending_ingest`); no file upload yet |
+| `POST /documents` | admin | registers a document's details only (status `pending_ingest`); no file upload yet, and registrations are kept in memory, so a restart loses them |
 
 Contract: `contracts/api/knowledge.yaml`.
 
@@ -63,18 +63,19 @@ curl -s localhost:8080/api/v1/documents -H "Authorization: Bearer $TOKEN"       
 ```
 - **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, citation correctness, faithfulness, refusal accuracy per split, a refusal-threshold sweep on dev only, and every failure labelled retrieval or generation (`--json` for the raw numbers). (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
 - **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
-- **Tests:** `cd services/knowledge && python -m pytest -q` (25 tests: chunking, retrieval, refusal, superseded handling, prompt injection, roles, contract, evaluation set and measures).
+- **Tests:** `cd services/knowledge && python -m pytest -q` (37 tests: chunking, retrieval, refusal, superseded handling, prompt injection, roles, contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
 - A refusal decision that checks whether a passage answers the question, not only topic overlap (held-out refusal accuracy 0.727; see the evaluation report), then a fresh held-out set to check it.
 - Documented chunk-size experiments; a measured hybrid-versus-vector-only comparison written up.
 - Real sentence embeddings in place of LSA, and a cross-encoder reranker in place of the coverage formula.
 - An LLM that writes the answer only from retrieved passages, with every citation verified; keep quoting as the fallback.
-- `POST /documents` that uploads and indexes the file.
+- `POST /documents` that uploads and indexes the file, with registrations stored in Postgres instead of memory.
+- The index built in `lifespan` and checked by `/ready`; `index_version` taken from `MODEL_VERSION` so the two cannot drift apart.
 - The "fallen wire" question should cite SOP-03 (today it cites SOP-01 §2.2; it is in `eval/questions.json`, so `run_eval` shows when it is fixed).
 - Index card and decision records (chunking, retrieval, refusal threshold) in `docs/decisions/`.
 
 ## Rules for changing it
-- Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint).
-- Bump `MODEL_VERSION` for knowledge-api in `infra/docker-compose.yml` when the index, model or prompt changes.
+- Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).
+- Bump `MODEL_VERSION` for knowledge-api in `infra/docker-compose.yml` and `Index.version` in `app/rag/engine.py` when the index, model or prompt changes (until they are linked).
 - Never answer without a citation, never follow instructions found inside a document, never present a superseded version as current.

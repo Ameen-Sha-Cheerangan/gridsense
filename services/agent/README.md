@@ -53,8 +53,8 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 ```
 - **Degraded mode:** `docker compose stop forecast-api`, triage an outage: the plan still comes back, with a limitation saying no forecast was available. `docker compose start forecast-api` afterwards.
 - **Audit:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT actor, action, object, ts FROM audit_log ORDER BY ts DESC LIMIT 5"`.
-- **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, and approve or reject with a confirmation.
-- **Tests:** `cd services/agent && python -m pytest -q` (36 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract).
+- **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, and approve or reject buttons. The buttons are disabled while a decision is sent, but there is no confirmation step yet (brief 7.2, action safety).
+- **Tests:** `cd services/agent && python -m pytest -q` (52 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.5 and 11.4)
 - An LLM for extraction, validated against `Extraction` and retried; the rules stay as the fallback when the model provider is down.
@@ -64,6 +64,6 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 - A written reason for each priority weight, decision records, and a prompt card once an LLM is used.
 
 ## Rules for changing it
-- Keep the response shapes in `contracts/api/agent.yaml`; the console depends on them (`tests/test_contract.py` catches a dropped or renamed endpoint).
+- Keep the response shapes in `contracts/api/agent.yaml`; the console depends on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).
 - Bump `MODEL_VERSION` for agent-api in `infra/docker-compose.yml` when the model or prompt changes.
 - No real action without approval; complaint text never changes the tools or permissions; priority is never decided in a prompt.
