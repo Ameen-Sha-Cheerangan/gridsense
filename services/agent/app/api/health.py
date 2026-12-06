@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.core.config import Settings, get_settings
 from app.core.observability import render_metrics
+from app.services.triage import EXTRACTOR_VERSION, PLANNER_VERSION
 
 router = APIRouter(tags=["health"])
 
@@ -27,7 +28,8 @@ def ready(request: Request):
 @router.get("/model-info")
 def model_info(settings: Annotated[Settings, Depends(get_settings)]):
     return {"service": settings.service_name, "version": settings.service_version,
-            "model_version": settings.model_version, "git_sha": settings.git_sha}
+            "model_version": settings.model_version, "git_sha": settings.git_sha,
+            "extractor_version": EXTRACTOR_VERSION, "planner_version": PLANNER_VERSION, "prompt_version": None}
 
 
 @router.get("/metrics", response_class=PlainTextResponse)

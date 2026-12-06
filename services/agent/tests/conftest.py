@@ -7,8 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
-from app.core.db import get_conn
+from app.core.db import get_conn, get_conn_or_none
 from app.main import app
+from app.services import outbox
 
 
 class FakeConn:
@@ -19,6 +20,7 @@ class FakeConn:
     def execute(self, sql, params=None):
         self.sql.append(sql)
         self._cur = self.rows.pop(0) if self.rows else []
+        self.rowcount = len(self._cur)
         return self
 
     def fetchone(self):
@@ -46,10 +48,19 @@ def conn():
     return FakeConn()
 
 
+@pytest.fixture(autouse=True)
+def empty_outbox():
+    """Runs kept while the database was down live in the process: no test may see another test's."""
+    outbox.clear()
+    yield
+    outbox.clear()
+
+
 @pytest.fixture
 def client(monkeypatch, conn):
     monkeypatch.setattr("app.main.open_pool", lambda dsn: FakePool())
     app.dependency_overrides[get_conn] = lambda: conn
+    app.dependency_overrides[get_conn_or_none] = lambda: conn
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()

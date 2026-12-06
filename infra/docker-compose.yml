@@ -179,7 +179,7 @@ services:
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
       SERVICE_NAME: agent
-      MODEL_VERSION: rules-1
+      MODEL_VERSION: rules-2
       FORECAST_URL: http://forecast-api:8000
       ANOMALY_URL: http://anomaly-api:8000
       KNOWLEDGE_URL: http://knowledge-api:8000

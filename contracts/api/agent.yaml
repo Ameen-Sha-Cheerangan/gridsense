@@ -161,19 +161,28 @@ paths:
           type: string
   /api/v1/runs/{run_id}/approve:
     post:
-      summary: Approve or reject a proposed plan
-      description: 'Roles: operator'
+      summary: Approve (optionally with edits) or reject a proposed plan
+      description: 'Roles: operator. The only path to a side effect: approval opens the drafted ticket and, for a
+        dispatch, sends the crew once per run (idempotency key dispatch:<run_id>). A second decision gets 409, or the
+        first answer again when it carries the same Idempotency-Key header. Edits are checked by code (the crew must
+        exist, be available and work in the feeder''s zone); the priority cannot be edited.'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Run'
+                $ref: '#/components/schemas/DecisionResult'
               example:
                 run_id: RUN-7F3A9C21B0
                 status: approved
                 priority_score: 4.93
+                ticket_id: T-RUN-7F3A9C21B0
+                dispatch:
+                  idempotency_key: dispatch:RUN-7F3A9C21B0
+                  dispatched: true
+                  crew_id: C21
+                  status: dispatched
         '401':
           description: No or invalid token
           content:
@@ -198,6 +207,12 @@ paths:
         required: true
         schema:
           type: string
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+        description: A retried request with the same key gets the first answer again instead of 409.
       requestBody:
         required: true
         content:
@@ -207,7 +222,11 @@ paths:
             example:
               decision: approve
               approved_by: operator
-              notes: crew C10 is closest
+              notes: crew C21 is closer
+              edits:
+                action: dispatch
+                crew: C21
+                customer_message: A crew is on the way to Beach Road.
   /api/v1/briefing:
     post:
       summary: Morning briefing
@@ -355,6 +374,45 @@ components:
           - reject
         approved_by: *id001
         notes: *id001
+        edits:
+          $ref: '#/components/schemas/Edits'
+    Edits:
+      type: object
+      nullable: true
+      description: Optional, approve only. Only these fields; anything else is a 422.
+      properties:
+        action:
+          type: string
+          enum:
+          - dispatch
+          - link_to_outage
+          - no_dispatch
+        crew:
+          type: string
+        customer_message:
+          type: string
+    DecisionResult:
+      type: object
+      properties:
+        run_id: *id001
+        status:
+          type: string
+          enum:
+          - running
+          - pending_approval
+          - approved
+          - rejected
+          - escalated
+          - failed
+        priority_score:
+          nullable: true
+          type: number
+        ticket_id:
+          nullable: true
+          type: string
+        dispatch:
+          nullable: true
+          type: object
     Briefing:
       type: object
       properties:
