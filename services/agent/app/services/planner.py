@@ -147,7 +147,7 @@ class LLMPlanner:
     returned as a plain dict and checked by run_triage() exactly like RulesPlanner's. ProviderDown is raised to
     run_triage(), which continues with RulesPlanner."""
     name = "llm"
-    version = "llm-planner-1"
+    version = "llm-planner-2"         # 2: code counts the neighbours for no_power_single (C08)
     prompt_version = PLAN_PROMPT_VERSION
 
     def __init__(self, llm):
@@ -163,6 +163,15 @@ class LLMPlanner:
             return step("locate_feeder", "code: place the complaint on a feeder first")
         if v.observed.get("feeder_id") is None or not left:
             return step(None, "code: nothing more can be checked")
+        f = v.observed["feeder_id"]
+        if v.category == "no_power_single" and "nearby_complaints" in left and not v.observed.get("known_outage"):
+            # "Only my house" may be one of many: the cluster rule needs the neighbour count, and the model skipped it
+            # in the --live run (C08). So code takes both SOP-01 checks for this category, as the rules planner does.
+            if "feeder_status" in left:
+                return step("feeder_status", "code: is the feeder already in a known outage? (SOP-01 §4.2)",
+                            feeder_id=f)
+            return step("nearby_complaints", "code: a single-premise complaint always counts its neighbours "
+                                             "(SOP-01 §4.1)", feeder_id=f)
         view = json.dumps(asdict(v), default=str)
         out = self.llm.complete_json(PLAN_SYSTEM, f"{VIEW_OPEN}\n{view}\n{VIEW_CLOSE}", plan_schema(left))
         tool = out.get("tool")

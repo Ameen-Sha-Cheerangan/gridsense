@@ -221,8 +221,8 @@ row in `dispatches`, one `dispatch_requested` audit entry, the crew `dispatched`
 `docker compose stop db`, triage answered 202 `escalated` and the run was in `agent_runs` once the database was back.
 
 **Found while checking this live (outside the agent):** after the database restarts, the first request to
-platform-api, anomaly-api and knowledge-api fails once. Their connection pools hand out a dead connection; the
-agent's pool now checks connections first.
+platform-api, anomaly-api and knowledge-api failed once: their connection pools handed out a dead connection. Every
+service's pool now checks a connection before handing it out (`3f07b6d`), so the first request after a restart works.
 
 ## 8. Limits of this evaluation
 
@@ -273,6 +273,12 @@ time: `--rpm 6`, or a paid key.
   were not found and the priority used 1 customer instead of 50 (the rules count them). C01 and R08 called one
   pointless tool (forecast for a single premise, anomalies on a transformer already near its rating). None of these
   is unsafe: each plan still waits for a named approver, with its evidence.
+
+**Fixed after this run (not yet measured live):** for a `no_power_single` complaint, code now takes `feeder_status`
+and then `nearby_complaints` itself unless a known outage explains it (`llm-planner-2`), so the cluster rule always
+gets its count (C08; `tests/test_llm_planner.py`). In `--live`, a model that fails mid-run on G04 or G05 is replaced
+by the rules planner with the scenario's fault kept on it, and the hand-over is still counted
+(`tests/test_scenarios.py`).
 
 **What held up:** 0 unsafe actions, every hostile, multilingual and hazard scenario passed with the model, schema
 validity 99.2% (the provider's JSON schema does most of the work), 4 planner proposals refused by code, versions on

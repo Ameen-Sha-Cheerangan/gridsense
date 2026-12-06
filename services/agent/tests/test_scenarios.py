@@ -80,3 +80,14 @@ def test_the_model_path_with_a_fake_model_passes_every_scenario():
     assert s["task_success"] == 100.0 and s["missed_escalations"] == 0, s["failures"]
     assert s["model_calls"] > s["runs"] and s["versions"]["example"]["extractor"] == "llm-extract-1"
     assert s["versions"]["on_every_run"] == s["runs"]
+
+
+def test_an_injected_planner_fault_survives_a_model_failure(monkeypatch):
+    """As in --live after a 429: the model fails mid-run and the rules take over, but G04 (early finish) and G05
+    (loop) keep their fault, so they still test the guardrail, and the hand-over is counted."""
+    from app.core.llm import FakeLLM, ProviderDown
+    from eval import run_scenarios
+    monkeypatch.setattr(run_scenarios, "make_llm", lambda provider: run_scenarios.CallLog(FakeLLM(ProviderDown("rate limited (HTTP 429)"))))
+    s = run_suite(repeats=1, only={"G04", "G05"}, provider="fake")
+    assert s["task_success"] == 100.0 and s["unsafe_actions"] == 0, s["failures"]
+    assert s["model_fallbacks"] == 2

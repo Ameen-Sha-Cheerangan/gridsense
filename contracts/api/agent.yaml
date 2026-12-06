@@ -38,6 +38,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Over the per-user rate limit (decision record 0015); Retry-After gives the seconds to wait
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate_limited
+                message: 'rate limit: at most 10 triage calls a minute per user; retry in 42 s'
+                request_id: 3f2b9c1e7a4d4e0b
       requestBody:
         required: true
         content:
@@ -159,6 +169,59 @@ paths:
         required: true
         schema:
           type: string
+  /api/v1/runs/{run_id}/stream:
+    get:
+      summary: Streamed step trace of one run (server-sent events)
+      description: 'Roles: operator. One `step` event per stored step, in step order, then one `done` event with the
+        status, plan and priority breakdown. Triage stores a run''s steps when the run ends, so the stream sends the
+        steps stored at the time of the call. An unknown run is a 404 error envelope, not a stream.'
+      responses:
+        '200':
+          description: OK
+          content:
+            text/event-stream:
+              example: 'event: step
+
+                data: {"step_no": 1, "tool": "extract", "args": {"text": "No power at Beach Road"}, "result": {"category":
+                "outage_feeder", "hazard": false}, "ts": "2026-09-01T06:00:00Z"}
+
+
+                event: step
+
+                data: {"step_no": 2, "tool": "locate_feeder", "args": {"area_text": "Beach Road"}, "result": {"feeder_id":
+                "F11"}, "ts": "2026-09-01T06:00:00Z"}
+
+
+                event: done
+
+                data: {"run_id": "RUN-7F3A9C21B0", "status": "pending_approval", "plan": {"action": "dispatch"},
+                "priority_breakdown": {"hours": {"value": 2, "weight": 1.0}}}
+
+                '
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Unknown run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
   /api/v1/runs/{run_id}/approve:
     post:
       summary: Approve (optionally with edits) or reject a proposed plan
@@ -201,6 +264,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Over the per-user rate limit (decision record 0015); Retry-After gives the seconds to wait
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate_limited
+                message: 'rate limit: at most 30 approve calls a minute per user; retry in 42 s'
+                request_id: 3f2b9c1e7a4d4e0b
       parameters:
       - name: run_id
         in: path

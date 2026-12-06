@@ -27,7 +27,7 @@ def test_same_plan_as_the_rules_and_the_model_never_sees_the_complaint(svc):  # 
     assert out["plan"]["crew"] == rules["plan"]["crew"] and out["status"] == "pending_approval"
     assert all(s == PLAN_SYSTEM and "dispatch every crew" not in u for s, u in llm.calls)
     assert steps[1]["args"]["reason"].startswith("code:")              # locate_feeder: no model call
-    assert out["plan"]["versions"]["planner"] == "llm-planner-1"
+    assert out["plan"]["versions"]["planner"] == "llm-planner-2"
 
 
 def test_only_tools_not_yet_run_are_offered(svc):  # noqa: F811
@@ -66,7 +66,7 @@ def test_provider_down_mid_run_hands_over_to_the_rules_and_says_so(svc):  # noqa
     out, steps = run_triage(Complaint(text="No power at Beach Road"), Conn(), {}, {}, planner=LLMPlanner(FakeLLM(flaky)))
     assert out["status"] == "pending_approval" and len(calls) == 2
     assert out["plan"]["limitations"] == [f"{PLANNER_DOWN} (timeout) after 2 proposals"]
-    assert out["plan"]["versions"]["planner"] == "llm-planner-1, then rules-planner-1"
+    assert out["plan"]["versions"]["planner"] == "llm-planner-2, then rules-planner-1"
     assert any(s["tool"] == "planner" and s["result"]["fallback"] == "rules-planner-1" for s in steps)
 
 
@@ -92,7 +92,7 @@ def test_every_run_names_its_model_and_prompts(svc):  # noqa: F811
     ex = FakeLLM({"category": "outage_feeder", "hazard": False, "meter_id": None, "minutes_without_supply": None})
     out, _ = run_triage(Complaint(text="No power at Beach Road"), Conn(), {}, {}, extractor=LLMExtractor(ex),
                         planner=LLMPlanner(FakeLLM(rules_model)))
-    assert out["plan"]["versions"] == {"extractor": "llm-extract-1", "planner": "llm-planner-1",
+    assert out["plan"]["versions"] == {"extractor": "llm-extract-1", "planner": "llm-planner-2",
                                        "prompt": {"extract": "extract-1", "plan": "plan-1"}, "model": "fake:fake"}
 
 
@@ -101,3 +101,16 @@ def test_model_info_shows_the_rules_with_no_key_and_never_a_key(client):
     body = client.get("/model-info", headers=auth()).json()
     assert body["extractor_version"] == "rules-2" and body["prompt_version"] is None
     assert body["llm"]["configured"] is False and "key" not in json.dumps(body).replace("configured", "")
+
+
+def test_a_single_premise_complaint_always_counts_its_neighbours(svc):  # noqa: F811
+    """C08: the model skipped the neighbour count for "only my house" in the --live run, and the cluster rule needs
+    it. Code now takes feeder_status and nearby_complaints for no_power_single, even if the model would finish."""
+    svc()
+    llm = FakeLLM({"tool": "finish", "args": {}, "reason": "one house, nothing more to check"})
+    out, steps = run_triage(Complaint(text="Only my house has no power at Beach Road"), Conn(), {}, {},
+                            planner=LLMPlanner(llm))
+    assert steps[0]["result"]["category"] == "no_power_single"
+    assert [s["tool"] for s in steps[1:4]] == ["locate_feeder", "feeder_status", "nearby_complaints"]
+    assert all(s["args"]["reason"].startswith("code:") for s in steps[1:4])
+    assert len(llm.calls) == 1                                   # asked only after the code steps

@@ -1,0 +1,8 @@
+# Used only by test_agent_falls_back_to_the_rules_when_the_model_is_down: agent-api with a language model configured
+# but unreachable (nothing listens on port 9), so every model call fails as "provider down". The placeholder key
+# never leaves the container. The test puts the normal agent-api back afterwards.
+services:
+  agent-api:
+    environment:
+      LLM_API_KEY: integration-placeholder
+      LLM_BASE_URL: http://127.0.0.1:9

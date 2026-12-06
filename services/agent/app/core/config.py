@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     llm_thinking: str = "minimal"
     llm_timeout_s: float = 4.0        # per model call; a failure hands the rest of the run to the rules
     llm_cooldown_s: float = 15.0      # after a 429, 5xx, network error or 2 timeouts in a row: rules at once
+    # Per-user rate limits, calls a minute (app/core/ratelimit.py, decision record 0015)
+    rate_limit_triage_per_min: int = 10
+    rate_limit_approve_per_min: int = 30
 
     @field_validator("llm_provider", "llm_model", mode="before")
     @classmethod
