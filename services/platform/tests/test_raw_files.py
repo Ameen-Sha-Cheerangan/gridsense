@@ -88,3 +88,27 @@ def test_report_write_failure_does_not_fail_the_run(monkeypatch, tmp_path):
     monkeypatch.setattr(run, "REPORT", blocker / "report.md")     # parent is a file: mkdir fails
     text = run.write_report("run-x", {}, Quarantine(), {}, 1.0)
     assert "Data quality report" in text
+
+
+def test_holidays_add_the_q4_2024_supplement_and_leave_the_raw_file_alone(store, monkeypatch):
+    """A14: the raw calendar ends in September 2024; the documented supplement adds October to December 2024
+    (Diwali on 31 October) and is recorded in the run's manifest. A date in both keeps the raw row."""
+    from pipeline import run
+    raw = b"date,name,note\n2024-09-07,Ganesh Chaturthi,raw\n2024-10-02,Gandhi Jayanti,raw\n"
+    store.write("holidays.csv", raw)
+    monkeypatch.setattr(run, "STORE", store)
+    monkeypatch.setattr(run, "SOURCES", {})
+    h = run.holidays()
+    days = dict(zip(h["day"], h["name"]))
+    assert days["2024-10-31"] == "Diwali" and days["2024-09-07"] == "Ganesh Chaturthi"
+    assert h.loc[h["day"] == "2024-10-02", "note"].item() == "raw" and h["day"].is_unique
+    assert list(h.columns) == ["day", "name", "note"]
+    assert run.SOURCES["supplements/holidays_2024q4.csv"]["sha256"] and store.read("holidays.csv") == raw
+
+
+def test_report_lists_what_is_not_resolved(monkeypatch, tmp_path):
+    from pipeline import run
+    from pipeline.rules import Quarantine
+    monkeypatch.setattr(run, "REPORT", tmp_path / "report.md")
+    text = run.write_report("run-x", {}, Quarantine(), {}, 1.0)
+    assert "## Issues not resolved and what we may have missed" in text and "illustrative" in text

@@ -11,7 +11,7 @@ Treat it as read only. The Platform squad's pipeline validates, cleans and loads
 | `meter_readings/meter_readings_raw_YYYY-MM.csv.gz` | Hourly meter readings, one file per month, January to September 2024 | meter_id, reading_ts, value, unit, quality |
 | `feeder_load_raw.csv.gz` | Hourly feeder load, January 2023 to September 2024 | feeder_id, timestamp, load_kw, unit |
 | `weather_raw.csv.gz` | Hourly weather per zone, January 2023 to September 2024 | zone, timestamp, temp, humidity_pct, unit |
-| `holidays.csv` | Illustrative holiday calendar | date, name, note |
+| `holidays.csv` | Illustrative holiday calendar, January 2023 to September 2024 (October to December 2024: a documented supplement in `services/platform/pipeline/supplements/`, decision record 0014) | date, name, note |
 | `outage_events.csv` | Recorded feeder outages | event_id, feeder_id, start_ts, end_ts, cause, planned |
 | `inspections.csv` | Outcomes of past meter inspections (partial) | inspection_id, meter_id, inspected_on, outcome, inspector |
 | `complaints.csv` | Customer complaints in free text | complaint_id, received_ts, channel, consumer_ref, area_text, text |

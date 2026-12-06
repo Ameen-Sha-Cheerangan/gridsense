@@ -60,3 +60,16 @@ def test_future_rows_follow_each_feeders_own_last_actual():
     behind.loc[(behind.feeder_id == "F02") & (behind.ts > last_f02 - pd.Timedelta(hours=1)), "y"] = np.nan
     fut = future_rows(behind)
     assert (fut.groupby("feeder_id").size() >= 24).all()
+
+
+def test_diwali_2024_is_a_holiday_on_ist_days():
+    """A14: the Q4 2024 supplement reaches the holiday feature (the holidays table holds Python dates). Days are
+    IST: 19:00 UTC on 30 October (00:30 IST on the 31st) is already Diwali, 18:00 UTC (23:30 IST) is not."""
+    from datetime import date
+    idx = pd.date_range("2024-10-29", periods=4 * 24, freq="h", tz="UTC")
+    load = pd.DataFrame({"feeder_id": "F01", "ts_start": idx, "load_kw": 100.0})
+    weather = pd.DataFrame({"zone": "Z1", "ts_start": idx, "temp_c": 25.0})
+    df = frame(load, weather, {date(2024, 10, 31)}, pd.DataFrame({"feeder_id": ["F01"], "zone": "Z1"}))
+    on = df.set_index("ts")["holiday"]
+    assert on[pd.Timestamp("2024-10-30 19:00", tz="UTC")] == 1.0 and on[pd.Timestamp("2024-10-30 18:00", tz="UTC")] == 0.0
+    assert on.sum() == 24
