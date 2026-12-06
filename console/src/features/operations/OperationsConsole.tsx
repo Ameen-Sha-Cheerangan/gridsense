@@ -52,7 +52,7 @@ export function OperationsConsole() {
             )}
           </QueryView>
         </Card>
-        {selected ? <RunView runId={selected} /> : <Card title="Proposal"><p className="muted">Pick a complaint to review its proposal.</p></Card>}
+        {selected ? <RunView key={selected} runId={selected} /> : <Card title="Proposal"><p className="muted">Pick a complaint to review its proposal.</p></Card>}
       </div>
     </div>
   );
@@ -131,26 +131,51 @@ function RunBody({ d }: { d: RunDetail }) {
           </li>
         ))}</ol>
       </details>
-      {(d.status === "pending_approval" || d.status === "escalated") && <Decide runId={d.run_id} />}
+      {(d.status === "pending_approval" || d.status === "escalated") && <Decide runId={d.run_id} plan={plan} />}
     </>
   );
 }
 
-function Decide({ runId }: { runId: string }) {
+/** What approving or rejecting will do, said before the operator confirms. */
+function consequence(decision: "approve" | "reject", runId: string, plan: Record<string, unknown>): string {
+  if (decision === "reject") return "The proposal is closed and its draft ticket cancelled. No crew is sent.";
+  const crew = plan.action === "dispatch" && plan.crew ? ` Crew ${String(plan.crew)} is sent to feeder ${String(plan.feeder_id)}.` : " No crew is sent.";
+  return `Ticket T-${runId} is opened.${crew} This cannot be undone from the console.`;
+}
+
+function Decide({ runId, plan }: { runId: string; plan: Record<string, unknown> }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
+  // One key per decision the operator asks for: pressing Confirm again after an error resends the same key,
+  // so the server answers the retry with its first answer instead of deciding twice (409).
+  const [confirm, setConfirm] = useState<{ decision: "approve" | "reject"; key: string } | null>(null);
   const decide = useMutation({
-    mutationFn: (decision: "approve" | "reject") => api.decide(runId, { decision, approved_by: user?.username, notes: notes || undefined }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["run", runId] }); qc.invalidateQueries({ queryKey: ["runs"] }); },
+    mutationFn: (c: { decision: "approve" | "reject"; key: string }) =>
+      api.decide(runId, { decision: c.decision, approved_by: user?.username, notes: notes || undefined }, c.key),
+    onSuccess: () => { setConfirm(null); qc.invalidateQueries({ queryKey: ["run", runId] }); qc.invalidateQueries({ queryKey: ["runs"] }); },
   });
+  const ask = (decision: "approve" | "reject") => { decide.reset(); setConfirm({ decision, key: crypto.randomUUID() }); };
   return (
     <div className="form decide">
-      <label>Note (optional) <input value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-      <div className="row">
-        <button className="btn" disabled={decide.isPending} onClick={() => decide.mutate("approve")}>Approve and create ticket</button>
-        <button className="btn btn-quiet" disabled={decide.isPending} onClick={() => decide.mutate("reject")}>Reject</button>
-      </div>
+      <label>Note (optional) <input value={notes} onChange={(e) => setNotes(e.target.value)} disabled={!!confirm} /></label>
+      {confirm ? (
+        <div className="state state-degraded" role="alertdialog" aria-label="Confirm decision">
+          <span className="status-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>{confirm.decision === "approve" ? `Approve ${runId}?` : `Reject ${runId}?`}</strong>
+            <p>{consequence(confirm.decision, runId, plan)}</p>
+            <button className="btn small" disabled={decide.isPending} onClick={() => decide.mutate(confirm)}>
+              {decide.isPending ? "Sending…" : "Confirm"}</button>{" "}
+            <button className="btn btn-quiet small" disabled={decide.isPending} onClick={() => setConfirm(null)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <div className="row">
+          <button className="btn" onClick={() => ask("approve")}>Approve and create ticket…</button>
+          <button className="btn btn-quiet" onClick={() => ask("reject")}>Reject…</button>
+        </div>
+      )}
       {decide.isError && <ErrorBox error={decide.error} />}
     </div>
   );

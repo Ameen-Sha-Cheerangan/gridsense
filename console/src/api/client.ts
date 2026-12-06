@@ -31,9 +31,10 @@ export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
 
-async function request<R>(method: string, path: string, body?: unknown, auth = true): Promise<R> {
+async function request<R>(method: string, path: string, body?: unknown, auth = true,
+                           extra: Record<string, string> = {}): Promise<R> {
   const requestId = crypto.randomUUID().replace(/-/g, "");
-  const headers: Record<string, string> = { "X-Request-ID": requestId };
+  const headers: Record<string, string> = { ...extra, "X-Request-ID": requestId };
   const form = body instanceof FormData;
   if (body !== undefined && !form) headers["Content-Type"] = "application/json";
   const token = tokenStore.get();
@@ -115,6 +116,8 @@ export const api = {
   triage: (body: T.ComplaintIn) => request<T.Run>("POST", "/triage", body),
   runs: () => request<T.RunList>("GET", "/runs"),
   run: (runId: string) => request<T.RunDetail>("GET", `/runs/${encodeURIComponent(runId)}`),
-  decide: (runId: string, body: T.Decision) => request<T.Run>("POST", `/runs/${encodeURIComponent(runId)}/approve`, body),
+  /** The same idempotencyKey on a retried request gets the first answer again instead of 409. */
+  decide: (runId: string, body: T.Decision, idempotencyKey: string) =>
+    request<T.Run>("POST", `/runs/${encodeURIComponent(runId)}/approve`, body, true, { "Idempotency-Key": idempotencyKey }),
   briefing: () => request<T.Briefing>("POST", "/briefing", {}),
 };

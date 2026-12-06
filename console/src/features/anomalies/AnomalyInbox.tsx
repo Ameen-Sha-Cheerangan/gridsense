@@ -78,7 +78,7 @@ function MeterDetail({ meterId }: { meterId: string }) {
               <div><dt>Similar meters</dt><dd>{fmt.num(d.features.peer_mean_daily_kwh, 1)} kWh</dd></div>
             </dl>
             <UsageBars d={d} />
-            <FeedbackForm meterId={meterId} />
+            <FeedbackForm key={meterId} meterId={meterId} />
           </>
         )}
       </QueryView>
@@ -113,22 +113,37 @@ function FeedbackForm({ meterId }: { meterId: string }) {
   const qc = useQueryClient();
   const [outcome, setOutcome] = useState<Outcome>("confirmed");
   const [notes, setNotes] = useState("");
+  const [confirm, setConfirm] = useState(false);
   const save = useMutation({
     mutationFn: () => api.feedback(meterId, { outcome, inspector: user?.username, notes: notes || undefined }),
-    onSuccess: () => { setNotes(""); qc.invalidateQueries({ queryKey: ["anomalies"] }); },
+    onSuccess: () => { setConfirm(false); setNotes(""); qc.invalidateQueries({ queryKey: ["anomalies"] }); },
   });
+  const label = OUTCOMES.find((o) => o.value === outcome)?.label;
   return (
-    <form className="form" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+    <form className="form" onSubmit={(e) => { e.preventDefault(); save.reset(); setConfirm(true); }}>
       <h3>Record inspection</h3>
-      <fieldset className="radios">
+      <fieldset className="radios" disabled={confirm}>
         <legend className="sr-only">Outcome</legend>
         {OUTCOMES.map((o) => (
           <label key={o.value}><input type="radio" name="outcome" value={o.value} checked={outcome === o.value}
                                      onChange={() => setOutcome(o.value)} /> {o.label}</label>
         ))}
       </fieldset>
-      <label>Notes <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} /></label>
-      <button className="btn" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save outcome"}</button>
+      <label>Notes <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} disabled={confirm} /></label>
+      {confirm ? (
+        <div className="state state-degraded" role="alertdialog" aria-label="Confirm inspection outcome">
+          <span className="status-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Record "{label}" for meter {meterId}?</strong>
+            <p>It is saved under your name and becomes a training label for the next anomaly model.</p>
+            <button type="button" className="btn small" disabled={save.isPending} onClick={() => save.mutate()}>
+              {save.isPending ? "Saving…" : "Confirm"}</button>{" "}
+            <button type="button" className="btn btn-quiet small" disabled={save.isPending} onClick={() => setConfirm(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <button className="btn">Save outcome…</button>
+      )}
       {save.isError && <ErrorBox error={save.error} />}
       {save.isSuccess && <p><Status kind="good">Saved as {save.data.inspection_id}</Status> It becomes a training label.</p>}
     </form>
