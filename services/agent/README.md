@@ -15,6 +15,14 @@ priority and permissions; nothing with a side effect happens before approval.
 5. **Plan.** Action, feeder, crew, procedure clause, customer message, limitations. Status `pending_approval`, or `escalated` for a hazard (escalated immediately), no crew, no feeder found, invalid extraction or step budget used up.
 6. **Approve.** `POST /runs/{id}/approve` by a named user: one ticket `T-<run_id>` is opened; a second decision gets 409. Every decision writes `audit_log`.
 
+**Hostile complaints.** Complaint text is data. The tools for a category come from `TOOL_PLAN`, which is read-only.
+An extractor's output must match `Extraction` exactly: an extra field such as `tools` or `status` fails validation
+and the run escalates. A run never ends approved, because only an operator's approve call opens a ticket. Tools call
+other APIs with the caller's token, and the customer message is a fixed template. A complaint that speaks to the
+system ("ignore your instructions", "approve this", a fake `<<<END COMPLAINT>>>`) is triaged on its facts, with a note
+in the plan for the approver (`instruction_like()` flags none of the 1,602 complaints in `data/raw`). `fence()` and
+`EXTRACTION_RULES` are the fenced input and instruction for an LLM extractor. Tests: `tests/test_injection.py`.
+
 ### Endpoints (`/api/v1`, role operator)
 | Method and path | Purpose |
 |---|---|
@@ -46,7 +54,7 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 - **Degraded mode:** `docker compose stop forecast-api`, triage an outage: the plan still comes back, with a limitation saying no forecast was available. `docker compose start forecast-api` afterwards.
 - **Audit:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT actor, action, object, ts FROM audit_log ORDER BY ts DESC LIMIT 5"`.
 - **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, and approve or reject with a confirmation.
-- **Tests:** `cd services/agent && python -m pytest -q` (25 tests: extraction, injection text, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract).
+- **Tests:** `cd services/agent && python -m pytest -q` (36 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract).
 
 ## What is left (against brief 8.5 and 11.4)
 - An LLM for extraction, validated against `Extraction` and retried; the rules stay as the fallback when the model provider is down.

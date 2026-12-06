@@ -18,6 +18,15 @@ QUERY   question -> BM25 top 20 + vector top 20 -> reciprocal rank fusion (k = 6
 - Superseded documents are filtered out unless the request asks for them (`filters.include_superseded`).
 - The index is built once at startup and kept on the app; `/model-info` shows `index_version` (`MODEL_VERSION` in `infra/docker-compose.yml`, today `hybrid-bm25-lsa-1`).
 - No language model yet: the answer is the best clause, quoted. `LLM_API_KEY` in `.env` is reserved for it.
+- **Prompt injection.** Retrieved text is data, never an instruction. A passage that speaks to the assistant
+  ("ignore your instructions", "you are now", "system prompt", "do not cite") can still be retrieved, but it is
+  never quoted or cited, so it cannot change an answer (`instruction_like()`; it flags none of the 69 passages
+  in `data/raw/documents`). `fence()` wraps each passage handed to a generator in a labelled
+  `<<<PASSAGE …>>> … <<<END PASSAGE>>>` block and defangs marker look-alikes inside it, and `GROUNDING_RULES` is
+  the instruction that goes with it, ready for the LLM answer step. Tested in `tests/test_injection.py` with a
+  hostile document: it is retrieved, the answer and citations are the same as without it, and on its own it is
+  refused. A false statement in a registered document is not an injection and is not caught here. Only an admin
+  registers documents, and the document's version history covers that case.
 
 ### Endpoints (`/api/v1`)
 | Method and path | Role | Purpose |
@@ -54,14 +63,13 @@ curl -s localhost:8080/api/v1/documents -H "Authorization: Bearer $TOKEN"       
 ```
 - **Evaluation:** `cd services/knowledge && python -m eval.run_eval ../../data/raw/documents` prints Hit@1/3/5 and MRR for BM25-only, vector-only and hybrid, citation correctness, faithfulness, refusal accuracy per split, a refusal-threshold sweep on dev only, and every failure labelled retrieval or generation (`--json` for the raw numbers). (In the stack: `docker compose exec knowledge-api python -m eval.run_eval`.)
 - **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
-- **Tests:** `cd services/knowledge && python -m pytest -q` (18 tests: chunking, retrieval, refusal, superseded handling, roles, contract, evaluation set and measures).
+- **Tests:** `cd services/knowledge && python -m pytest -q` (25 tests: chunking, retrieval, refusal, superseded handling, prompt injection, roles, contract, evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
 - A refusal decision that checks whether a passage answers the question, not only topic overlap (held-out refusal accuracy 0.727; see the evaluation report), then a fresh held-out set to check it.
 - Documented chunk-size experiments; a measured hybrid-versus-vector-only comparison written up.
 - Real sentence embeddings in place of LSA, and a cross-encoder reranker in place of the coverage formula.
 - An LLM that writes the answer only from retrieved passages, with every citation verified; keep quoting as the fallback.
-- Defence against instructions hidden inside documents (retrieved text is data, never commands), with a test.
 - `POST /documents` that uploads and indexes the file.
 - The "fallen wire" question should cite SOP-03 (today it cites SOP-01 §2.2; it is in `eval/questions.json`, so `run_eval` shows when it is fixed).
 - Index card and decision records (chunking, retrieval, refusal threshold) in `docs/decisions/`.
