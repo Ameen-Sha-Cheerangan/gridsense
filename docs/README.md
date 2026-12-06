@@ -20,8 +20,10 @@
 | `decisions/0013-agent-language-model.md` | The agent's Gemini extractor and planner: what each sees, code's checks, the hand-over to the rules, versions on every run, measured against the rules |
 | `decisions/0014-holiday-calendar-q4-2024.md` | Holidays for October to December 2024: a documented supplement loaded with the raw calendar; source, and why the dates are illustrative |
 | `decisions/0016-priority-weights.md` | A reason for each priority weight (1.0, 3.0, 5.0, 0.5) from SOP-01's order and the data's ranges; the one case where the sum breaks the order |
+| `decisions/0017-retrieval-and-refusal-gate.md` | Knowledge retrieval: hybrid (BM25 and LSA, fused and reranked) against each alone; the refusal gate's thresholds against the dev sweep |
 | `agent_evaluation.md` | Operations agent scenario suite: 74 scenarios run 5 times each, the six measures of brief 8.5, failure analysis; the Gemini extractor and planner against the rules (§9) |
 | `prompt_card_agent.md` | Prompt card for the agent's extractor and planner: versions, inputs, schemas, what code checks after the model, known failures |
+| `index_card_knowledge.md` | Index card for the knowledge assistant: documents, chunking, retrieval, refusal, measured numbers, limits |
 | `knowledge_evaluation.md` | Knowledge assistant evaluation: 85 questions with a fresh held-out split, the five measures for the quote path and the language model, failure analysis (retrieval, generation, fallback) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 
@@ -33,6 +35,5 @@ Number new decision records from 0009 and copy the template from `templates/`.
 | Platform and MLOps | one-page architecture note with a diagram |
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
-| Knowledge assistant | index card; decisions on retrieval, reranking and the refusal gate |
 
 Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).
