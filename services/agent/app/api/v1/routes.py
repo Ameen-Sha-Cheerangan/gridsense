@@ -1,7 +1,8 @@
 """Operations Agent API (contracts/api/agent.yaml). Thin HTTP layer; the logic is in app/services/triage.py.
 
 Extraction and planning: with LLM_API_KEY set, a language model (app/core/llm.py, decision record 0013) extracts
-(LLMExtractor) and the rules take over when it is down or its output fails validation twice. With no key, the rules
+(LLMExtractor) and proposes the next tool (LLMPlanner); the rules take over when it is down, or when its extraction
+fails validation twice, and code checks every proposal as before. With no key, the rules
 extractor (rules-2) and planner (rules-planner-1) run, as before. The versions used are on every plan.
 
 Side effects (decision record 0008): triage drafts a ticket; only POST /runs/{id}/approve opens it and, for a
@@ -22,6 +23,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_conn, get_conn_or_none
 from app.core.security import require_role
 from app.services import outbox
+from app.services.planner import LLMPlanner
 from app.services.triage import Complaint, DispatchArgs, LLMExtractor, call_service, request_dispatch, run_triage
 
 router = APIRouter(tags=["operations"])
@@ -89,7 +91,7 @@ def _models(request: Request) -> dict:
     llm = getattr(request.app.state, "llm", None)
     if llm is None or not llm.configured:
         return {}
-    return {"extractor": LLMExtractor(llm)}
+    return {"extractor": LLMExtractor(llm), "planner": LLMPlanner(llm)}
 
 
 def _store(conn, item: dict) -> None:

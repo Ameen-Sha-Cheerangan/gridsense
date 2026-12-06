@@ -176,6 +176,7 @@ def extract_rules(c: Complaint) -> dict:
 
 PROVIDER_DOWN = "extractor: language model provider unavailable, rules extractor used"
 INVALID_TWICE = "extractor: language model output failed validation twice, rules extractor used"
+PLANNER_DOWN = "planner: language model provider unavailable, rules planner used"
 CATEGORIES = get_args(Extraction.model_fields["category"].annotation)
 
 # ---------- the language-model extractor (decision record 0013) ----------
@@ -645,6 +646,15 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
             record("planner", {}, {"blocked": "planner output failed validation", "error": str(e)[:160]})
             if invalid >= 2:
                 return escalate("planner output failed validation twice")
+            continue
+        except Exception as e:                            # model provider down: the rules plan the rest of the run
+            if isinstance(planner, RulesPlanner):
+                raise
+            why = getattr(e, "reason", None) or type(e).__name__
+            limits.append(f"{PLANNER_DOWN} ({why}) after {proposals} proposals")
+            record("planner", {}, {"fallback": RulesPlanner.version, "reason": why})
+            planner = RulesPlanner()
+            versions["planner"] = f"{versions['planner']}, then {RulesPlanner.version}"
             continue
         if st.tool is None:
             break
