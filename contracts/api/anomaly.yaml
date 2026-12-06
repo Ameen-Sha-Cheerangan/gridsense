@@ -16,6 +16,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnomalyList'
+              example:
+                items:
+                - meter_id: M000184
+                  score: 3.42
+                  rank: 1
+                  reasons:
+                  - uses 3.1 robust SDs less than other residential meters
+                  - 38% of hours read zero
+                  model_version: anomaly-detector-v2
+                  run_id: AN-20260901
+                  scored_at: '2026-09-01T06:00:00Z'
+                model_version: anomaly-detector-v2
         '401':
           description: No or invalid token
           content:
@@ -64,6 +76,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnomalyDetail'
+              example:
+                meter_id: M000184
+                feeder_id: F01
+                category: residential
+                history_kwh:
+                - 2.1
+                - 0.0
+                - 1.8
+                peer_band_kwh:
+                - 6.4
+                - 6.6
+                - 6.5
+                features:
+                  days: 3
+                  mean_daily_kwh: 1.3
+                  peer_mean_daily_kwh: 6.5
         '401':
           description: No or invalid token
           content:
@@ -99,6 +127,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Feedback'
+              example:
+                inspection_id: INS-4F1A0C9B2E
+                status: recorded
         '401':
           description: No or invalid token
           content:
@@ -129,26 +160,52 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/FeedbackIn'
+            example:
+              outcome: confirmed
+              inspector: insp-07
+              notes: meter bypassed at the service cable
   /health:
     get:
       summary: Liveness
       responses:
         '200':
           description: alive
+          content:
+            application/json:
+              example:
+                status: alive
   /ready:
     get:
       summary: Readiness (dependencies usable)
       responses:
         '200':
           description: ready
+          content:
+            application/json:
+              example:
+                status: ready
+                database: ok
         '503':
           description: not ready
+          content:
+            application/json:
+              example:
+                status: not_ready
+                database: unavailable
   /model-info:
     get:
       summary: Model or index version and training metadata
       responses:
         '200':
           description: info
+          content:
+            application/json:
+              example:
+                service: anomaly
+                version: 1.0.0
+                model_version: iforest-logreg-blend-1
+                served_model: anomaly-detector-v2
+                git_sha: c3ecc3e
 components:
   schemas:
     Anomaly:
@@ -220,6 +277,10 @@ components:
           type: string
         request_id:
           type: string
+      example:
+        code: unauthorized
+        message: missing or invalid token
+        request_id: 3f2b9c1e7a4d4e0b
   securitySchemes:
     bearer:
       type: http

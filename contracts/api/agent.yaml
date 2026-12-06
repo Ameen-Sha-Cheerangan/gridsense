@@ -16,6 +16,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Run'
+              example:
+                run_id: RUN-7F3A9C21B0
+                status: pending_approval
+                priority_score: 4.93
         '401':
           description: No or invalid token
           content:
@@ -40,6 +44,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Complaint'
+            example:
+              text: No power at Beach Road for 2 hours, whole street is dark
+              consumer_ref: C-1042
+              area_text: Beach Road
+              channel: sms
   /api/v1/runs:
     get:
       summary: List runs
@@ -51,6 +60,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RunList'
+              example:
+                items:
+                - run_id: RUN-7F3A9C21B0
+                  status: pending_approval
+                  priority_score: 4.93
+                - run_id: RUN-11D0E4A9C2
+                  status: escalated
+                  priority_score: 8.93
         '401':
           description: No or invalid token
           content:
@@ -87,6 +104,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RunDetail'
+              example:
+                run_id: RUN-7F3A9C21B0
+                status: pending_approval
+                steps:
+                - step_no: 1
+                  tool: extract
+                  args:
+                    text: No power at Beach Road for 2 hours
+                  result:
+                    category: outage_feeder
+                    hazard: false
+                  ts: '2026-09-01T06:00:00Z'
+                - step_no: 2
+                  tool: locate_feeder
+                  args:
+                    area_text: Beach Road
+                  result:
+                    feeder_id: F11
+                  ts: '2026-09-01T06:00:00Z'
+                plan:
+                  action: dispatch_crew
+                  feeder_id: F11
+                  crew_id: C10
+                  customer_message: A crew is on the way to Beach Road.
+                priority_breakdown:
+                  hours:
+                    value: 2
+                    weight: 1.0
+                  customers:
+                    value: 50
+                    weight: 0.02
         '401':
           description: No or invalid token
           content:
@@ -122,6 +170,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Run'
+              example:
+                run_id: RUN-7F3A9C21B0
+                status: approved
+                priority_score: 4.93
         '401':
           description: No or invalid token
           content:
@@ -152,6 +204,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Decision'
+            example:
+              decision: approve
+              approved_by: operator
+              notes: crew C10 is closest
   /api/v1/briefing:
     post:
       summary: Morning briefing
@@ -163,6 +219,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Briefing'
+              example:
+                text: '2 plans wait for approval, 1 runs are escalated, 3 tickets are open. Highest expected peaks: F01 612 kW.
+                  Top meters to inspect: M000184.'
+                sources:
+                - agent_runs
+                - tickets
+                - forecast-api (load-forecaster-v3)
+                - anomaly-api (anomaly-detector-v2)
         '401':
           description: No or invalid token
           content:
@@ -187,20 +251,41 @@ paths:
       responses:
         '200':
           description: alive
+          content:
+            application/json:
+              example:
+                status: alive
   /ready:
     get:
       summary: Readiness (dependencies usable)
       responses:
         '200':
           description: ready
+          content:
+            application/json:
+              example:
+                status: ready
+                database: ok
         '503':
           description: not ready
+          content:
+            application/json:
+              example:
+                status: not_ready
+                database: unavailable
   /model-info:
     get:
       summary: Model or index version and training metadata
       responses:
         '200':
           description: info
+          content:
+            application/json:
+              example:
+                service: agent
+                version: 1.0.0
+                model_version: rules-1
+                git_sha: c3ecc3e
 components:
   schemas:
     Complaint:
@@ -225,6 +310,7 @@ components:
           - escalated
           - failed
         priority_score:
+          nullable: true
           type: number
     RunList:
       type: object
@@ -254,8 +340,10 @@ components:
                 type: string
                 format: date-time
         plan:
+          nullable: true
           type: object
         priority_breakdown:
+          nullable: true
           type: object
     Decision:
       type: object
@@ -287,6 +375,10 @@ components:
           type: string
         request_id:
           type: string
+      example:
+        code: unauthorized
+        message: missing or invalid token
+        request_id: 3f2b9c1e7a4d4e0b
   securitySchemes:
     bearer:
       type: http

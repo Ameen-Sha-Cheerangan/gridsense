@@ -16,6 +16,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Forecast'
+              example:
+                feeder_id: F01
+                model_version: load-forecaster-v3
+                points:
+                - target_ts: '2026-09-01T07:00:00Z'
+                  predicted_kw: 412.5
+                - target_ts: '2026-09-01T08:00:00Z'
+                  predicted_kw: 438.1
+                last_actual: '2026-09-01T06:00:00Z'
+                data_stale: false
         '401':
           description: No or invalid token
           content:
@@ -57,6 +67,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForecastSummary'
+              example:
+                items:
+                - feeder_id: F01
+                  peak_kw: 612.4
+                  peak_ts: '2026-09-01T14:00:00Z'
+                  energy_kwh: 10234.7
+                - feeder_id: F02
+                  peak_kw: 498.0
+                  peak_ts: '2026-09-01T15:00:00Z'
+                  energy_kwh: 8711.2
+                model_version: load-forecaster-v3
         '401':
           description: No or invalid token
           content:
@@ -86,6 +107,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Accuracy'
+              example:
+                feeder_id: F01
+                window: 7d
+                wape: 0.081
+                rmse: 21.4
+                baselines:
+                  seasonal-naive-7d:
+                    wape: 0.112
+                    rmse: 29.9
+                  skill_vs_seasonal_naive: 0.2768
+                  days_scored: 7
+                model_version: load-forecaster-v3
         '401':
           description: No or invalid token
           content:
@@ -122,20 +155,42 @@ paths:
       responses:
         '200':
           description: alive
+          content:
+            application/json:
+              example:
+                status: alive
   /ready:
     get:
       summary: Readiness (dependencies usable)
       responses:
         '200':
           description: ready
+          content:
+            application/json:
+              example:
+                status: ready
+                database: ok
         '503':
           description: not ready
+          content:
+            application/json:
+              example:
+                status: not_ready
+                database: unavailable
   /model-info:
     get:
       summary: Model or index version and training metadata
       responses:
         '200':
           description: info
+          content:
+            application/json:
+              example:
+                service: forecast
+                version: 1.0.0
+                model_version: ridge-global-1
+                served_model: load-forecaster-v3
+                git_sha: c3ecc3e
 components:
   schemas:
     Point:
@@ -174,8 +229,12 @@ components:
       properties:
         feeder_id: *id001
         window: *id001
-        wape: *id002
-        rmse: *id002
+        wape:
+          type: number
+          nullable: true
+        rmse:
+          type: number
+          nullable: true
         baselines:
           type: object
         model_version: *id001
@@ -192,6 +251,10 @@ components:
           type: string
         request_id:
           type: string
+      example:
+        code: unauthorized
+        message: missing or invalid token
+        request_id: 3f2b9c1e7a4d4e0b
   securitySchemes:
     bearer:
       type: http
