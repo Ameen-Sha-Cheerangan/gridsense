@@ -10,6 +10,7 @@
 | `decisions/0003-model-gate.md` | The written model-gate policy: the checks, margins, budgets, holdouts, rollback |
 | `decisions/0004-drift-and-staleness.md` | Drift detectors, thresholds, staleness and the retraining triggers |
 | `decisions/0005-models-trained-offline.md` | Models are trained offline: snapshot export, Colab training, import as challenger after re-scoring on the fixed holdout, then the gate |
+| `agent_evaluation.md` | Operations agent scenario suite: 53 scenarios run 5 times each, the six measures of brief 8.5, failure analysis |
 | `knowledge_evaluation.md` | Knowledge assistant evaluation: 61 questions with a held-out split, the five measures, failure analysis (retrieval or generation) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 
@@ -22,6 +23,6 @@ Number new decision records from 0005 and copy the template from `templates/`.
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
 | Knowledge assistant | index card; decisions on chunking, retrieval, reranking, refusal threshold |
-| Operations agent | decisions on tool design, priority weights and guardrails; scenario-suite report; prompt card once an LLM is used |
+| Operations agent | decisions on tool design, priority weights and guardrails; prompt card once an LLM is used |
 
 Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).

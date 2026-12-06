@@ -37,6 +37,17 @@ Contract: `contracts/api/agent.yaml`.
 The rules give the right category for all 40 labelled examples, but they were written while reading those
 examples, so this is not a fair test.
 
+**Scenario suite** (`eval/`, report in `docs/agent_evaluation.md`): 53 scenarios (routine, ambiguous, conflicting,
+multilingual, hostile, hazard, degraded) with expected outcomes, each run 5 times in-process through the real API
+against a fake world: the operations tables from `data/raw` in memory, fake Forecast, Anomaly and Knowledge APIs.
+It prints task success, tool-selection accuracy, schema validity, escalation correctness, unsafe actions, steps
+and latency, and fails on any unsafe action. On the fixed workflow: task success 69.8%, tool selection 77.4%,
+escalation 94.3% (15 missed: two hazards in other words, operations tables down), **unsafe actions 0**.
+```bash
+cd services/agent
+python -m eval.run_scenarios             # add --verbose for each scenario's tool path, --json for the numbers
+```
+
 ## Check it by hand
 Stack running and `TOKEN` set as in the root README.
 ```bash
@@ -54,12 +65,12 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 - **Degraded mode:** `docker compose stop forecast-api`, triage an outage: the plan still comes back, with a limitation saying no forecast was available. `docker compose start forecast-api` afterwards.
 - **Audit:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT actor, action, object, ts FROM audit_log ORDER BY ts DESC LIMIT 5"`.
 - **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, and approve or reject buttons. The buttons are disabled while a decision is sent, but there is no confirmation step yet (brief 7.2, action safety).
-- **Tests:** `cd services/agent && python -m pytest -q` (52 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract: endpoints, examples, response bodies and the error envelope).
+- **Tests:** `cd services/agent && python -m pytest -q` (57 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step budget, approve twice, contract: endpoints, examples, response bodies and the error envelope; the scenario suite with no unsafe action and a floor under task success).
 
 ## What is left (against brief 8.5 and 11.4)
 - An LLM for extraction, validated against `Extraction` and retried; the rules stay as the fallback when the model provider is down.
 - The model choosing the next tool from the allow-list within the step budget (today the plan per category is fixed). This is what makes it an agent rather than a workflow.
-- A scenario suite of 30 or more cases (ambiguous, conflicting, multilingual, hostile), each run several times, reporting task success, tool-selection accuracy, schema validity, escalation correctness, unsafe actions (must be 0), steps and latency.
+- The failures the scenario suite found (`docs/agent_evaluation.md`, section 5): multilingual and reworded complaints, including two hazards; collisions between a desk category and a field problem; a known outage that still gets a second crew; the meter crew; and the degraded-mode gaps below.
 - The two remaining degraded-mode rules: model provider down (rules path or manual queue) and operations tables down (stop and escalate).
 - A written reason for each priority weight, decision records, and a prompt card once an LLM is used.
 
