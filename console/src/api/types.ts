@@ -100,8 +100,14 @@ export interface Citation {
   document: string; section: string; page: number; score: number; snippet: string;
   effective?: string | null; verified?: boolean;
 }
+/** How an answer was produced (contracts/api/knowledge.yaml, Generation). */
+export interface Generation {
+  mode: "llm" | "quote" | "none"; model: string | null; prompt_version: string | null;
+  fallback: string | null; unsupported_claims: number;
+}
 export interface Answer {
   answer: string | null; refused: boolean; reason: string | null; citations: Citation[]; index_version: string;
+  generation?: Generation;
 }
 export interface Doc { doc_id: string; title: string; version: string; effective: string | null; status: string }
 export interface DocList { items: Doc[] }
@@ -111,10 +117,30 @@ export type RunStatus = "running" | "pending_approval" | "approved" | "rejected"
 export interface Run { run_id: string; status: RunStatus; priority_score: number | null }
 export interface RunList { items: Run[] }
 export interface Step { step_no: number; tool: string; args: Record<string, unknown>; result: Record<string, unknown>; ts: string }
+/** Which extractor, planner, prompts and model made the plan; "llm-planner-2, then rules-planner-1" is a hand-over. */
+export interface PlanVersions {
+  extractor: string; planner: string; prompt: { extract?: string; plan?: string } | null; model?: string | null;
+}
+/** The approve endpoint's dispatch result: one per run (key dispatch:<run_id>). */
+export interface Dispatch {
+  idempotency_key: string; dispatched: boolean; replayed?: boolean; crew_id: string | null; status: string | null;
+}
+export interface Approval {
+  decision: "approve" | "reject"; by: string; at: string; notes: string | null; edits: Record<string, unknown>;
+  final: Record<string, unknown>; ticket_id: string | null; dispatch: Dispatch | null; idempotency_key: string | null;
+}
+/** The contract leaves the plan open (type: object); these are the fields the agent writes today. */
+export interface Plan {
+  action?: string; category?: string; feeder_id?: string | null; crew?: string | null; procedure?: string | null;
+  hazard?: boolean; reason?: string; customer_message?: string; limitations?: string[]; degraded?: boolean;
+  versions?: PlanVersions; ticket_id?: string; approval?: Approval;
+  [key: string]: unknown;
+}
 export interface RunDetail {
   run_id: string; status: RunStatus; steps: Step[];
-  plan: Record<string, unknown> | null; priority_breakdown: Record<string, unknown> | null;
+  plan: Plan | null; priority_breakdown: Record<string, unknown> | null;
 }
+export interface DecisionResult extends Run { ticket_id: string | null; dispatch: Dispatch | null }
 export interface ComplaintIn { text: string; consumer_ref?: string; area_text?: string; channel?: string }
 export interface Decision { decision: "approve" | "reject"; approved_by?: string; notes?: string }
 export interface Briefing { text: string; sources: string[] }

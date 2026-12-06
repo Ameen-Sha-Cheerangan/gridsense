@@ -20,10 +20,10 @@ URL or logged. The trade-off: any script running on the page could read it, so t
 | Panel | Route | Roles | What it shows |
 |---|---|---|---|
 | Operator Home | `/` | all | tomorrow's peak per feeder, high-priority anomalies, runs awaiting approval, system health |
-| Anomaly Inbox | `/anomalies` | operator | ranked meters, filters, meter detail against peers, reason chips, confirm / false-positive |
+| Anomaly Inbox | `/anomalies` | operator | ranked meters, filters, meter detail against peers, reason chips, confirm / false-positive (asks before saving) |
 | Forecast Explorer | `/forecast` | operator, planner | feeder selector, actual against forecast, peak marker, accuracy against baselines, model version |
-| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal |
-| Operations Console | `/operations` | operator | complaint inbox, step-by-step trace, priority terms, approve / reject (buttons disabled while sending) |
+| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal, how the answer was made (model and prompt, or the quoted passage and why), the caveat |
+| Operations Console | `/operations` | operator | complaint inbox, step-by-step trace streamed from `GET /runs/{id}/stream` with a cancel, priority terms, the plan's versions and hand-overs to the rules, the draft ticket and the dispatch, approve / reject after a confirmation, with an `Idempotency-Key` |
 | Platform Health | `/platform` | admin | services, pipeline runs, quarantine, drift, models, releases, gate and rollback, raw file upload |
 
 `admin` sees every panel.
@@ -35,12 +35,12 @@ npx tsc -b && npm run build      # type check and build: run before every pull r
 ```
 - Log in as each demo user: each sees only its panels; an unknown route goes back to Home.
 - `docker compose stop forecast-api`, reload Forecast Explorer and Operator Home: a degraded card names the service, the rest still works. Start it again afterwards.
-- Approve a run in the Operations Console: the buttons are disabled while it runs; deciding the same run again shows the 409 message with its request ID.
+- Approve a run in the Operations Console: a confirmation says what will happen (ticket, crew) before anything is sent; Confirm is disabled while it runs. Each decision carries an `Idempotency-Key`: pressing Confirm again after an error gets the first answer back; deciding the run again from another tab shows the 409 message with its request ID.
+- Record an inspection in the Anomaly Inbox: a confirmation names the outcome and the meter before it is saved.
 - Every forecast shows its model version.
+- Open a run: its steps arrive from the stream one by one (triage stores them when the run ends, so today they come together); Cancel stops reading and marks the trace as partial.
 
 ## What is left (against brief 7.2)
-- A confirmation step before approve, reject and inspection feedback that says what will happen (brief 7.2, action safety).
 - Show times in Asia/Kolkata explicitly: `src/shared/states.tsx` formats with the browser's own time zone today.
 - Component tests for the non-trivial logic (none yet).
 - Feedback control on Knowledge Assistant answers.
-- Panel updates when the knowledge assistant and agent add LLM fields (types first in `src/api/types.ts`).
