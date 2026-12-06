@@ -66,6 +66,20 @@ def test_priority_terms_add_up():
     assert b["terms"]["hazard"] == 5.0
 
 
+def _score(customers=1, critical=False, hazard=False, hours=0.0) -> float:
+    return priority(customers=customers, critical=critical, hazard=hazard, hours=hours)[0]
+
+
+def test_priority_order_of_decision_record_0016():
+    """The orders the weights give (SOP-01 §5.1), and the one case where the sum breaks it."""
+    assert _score(1) == 0.693 and _score(50) == 3.932                     # one premise, a whole feeder (50 meters)
+    assert _score(50, hazard=True) > _score(50, critical=True, hours=1.87)  # 8.932 > 7.867: hazard first
+    assert _score(50, critical=True) > _score(50) > _score(1, critical=True) > _score(1)
+    assert _score(1, hours=6) < _score(50) < _score(1, hours=7)            # 6.5 h of age equals one feeder
+    assert _score(1, hazard=True) > _score(1, hours=9.9)                   # age alone needs 10 h to reach a hazard
+    assert _score(1, hazard=True) < _score(50, critical=True)              # the gap: 5.693 < 6.932
+
+
 FEEDER = [{"feeder_id": "F11", "areas": "Beach Road; Church Street"}]
 INFO = [{"zone": "Z4", "areas": "Beach Road; Church Street", "customers": 50}]
 CREWS = [{"crew_id": "C10", "skill": "line"}]
