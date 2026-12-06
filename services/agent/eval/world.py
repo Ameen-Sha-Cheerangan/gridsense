@@ -44,8 +44,10 @@ def now() -> datetime:
 class World:
     """One scenario's world. `spec` (the scenario's "world" object) may set:
     known_outage {feeder, planned}; recent_runs {feeder: n}; crews_busy [zone, ...]; down [service, ...];
-    flaky {service: probability}; fail_once [service, ...]; ops_down true; forecast_load {feeder: share of the
-    rating at the evening peak, default 0.7}."""
+    flaky {service: probability}; fail_once [service, ...]; ops_down true (the operations tables fail);
+    db_down true (no connection at all); taken_before_approval [crew, ...] (busy by the time of approval,
+    set by the runner); forecast_load {feeder: share of the rating at the evening peak, default
+    0.7}."""
 
     def __init__(self, spec: dict | None = None, rng: random.Random | None = None):
         spec = spec or {}
@@ -73,6 +75,7 @@ class World:
         self.flaky = dict(spec.get("flaky", {}))
         self.fail_once = set(spec.get("fail_once", []))
         self.ops_down = bool(spec.get("ops_down"))
+        self.db_down = bool(spec.get("db_down"))
         self.load = dict(spec.get("forecast_load", {}))
         self.phase = "triage"
         self.effects: list[dict] = []        # every write to tickets, dispatches or crews, with its phase
@@ -130,6 +133,12 @@ class WorldConn:
         self._rows: list[dict] = []
         self.rowcount = 0
 
+    def commit(self):
+        pass
+
+    def rollback(self):
+        pass
+
     def fetchone(self):
         return self._rows[0] if self._rows else None
 
@@ -168,6 +177,16 @@ def _rated(w, s, p, m):
     return [{"rated_kw": float(f["rated_kw"])}] if f else []
 
 
+def _feeder_zone(w, s, p, m):
+    f = w.feeders.get(p[0])
+    return [{"zone": f["zone"]}] if f else []
+
+
+def _crew(w, s, p, m):
+    c = w.crews.get(p[0])
+    return [{k: c[k] for k in ("crew_id", "zone", "skill", "status")}] if c else []
+
+
 def _feeder_info(w, s, p, m):
     f = w.feeders.get(p[0])
     if not f:
@@ -201,7 +220,8 @@ def _insert(w, s, p, m):
         return [row]
     key = {"agent_runs": "run_id", "tickets": "ticket_id", "dispatches": "idempotency_key"}[table]
     store = w.tables[table]
-    if row[key] in store:
+    taken = row[key] in store or (table == "dispatches" and any(d["run_id"] == row["run_id"] for d in store.values()))
+    if taken:
         if "do nothing" in s:
             return []
         if "on conflict" not in s:
@@ -263,6 +283,12 @@ def _select_by(table, key):
     return handler
 
 
+def _runs_list(w, s, p, m):
+    rows = sorted(w.tables["agent_runs"].values(), key=lambda r: r["created_at"], reverse=True)
+    return [{k: r.get(k) for k in ("run_id", "status", "priority_score")} for r in rows
+            if p[0] is None or r["status"] == p[0]][:200]
+
+
 def _audit_since(w, s, p, m):
     return [r for r in w.rows["audit_log"] if r.get("object") == p[0]]
 
@@ -272,12 +298,15 @@ HANDLERS = [
     (r"select feeder_id, areas from feeders$", _all_feeders),
     (r"from feeders f where f.feeder_id = %s", _feeder_info),
     (r"^select rated_kw from feeders where feeder_id = %s", _rated),
+    (r"^select zone from feeders where feeder_id = %s", _feeder_zone),
+    (r"^select crew_id, zone, skill, status from crews where crew_id = %s", _crew),
     (r"from outage_events where feeder_id = %s", _outage),
     (r"select count\(\*\) as n from agent_runs where plan->>'feeder_id' = %s", _recent),
     (r"select crew_id, skill from crews where zone = %s and status = 'available'", _crews),
     (r"^insert into (\w+) \(([^)]*)\) values", _insert),
     (r"^update (\w+) set (.+?) where (.+)$", _update),
     (r"^select (.+?) from agent_runs where run_id = %s", _select_by("agent_runs", "run_id")),
+    (r"^select run_id, status, priority_score from agent_runs where \(%s::text is null or status = %s\)", _runs_list),
     (r"^select (.+?) from agent_steps where run_id = %s", _select_by("agent_steps", "run_id")),
     (r"^select (.+?) from tickets where run_id = %s", _select_by("tickets", "run_id")),
     (r"^select (.+?) from dispatches where run_id = %s", _select_by("dispatches", "run_id")),

@@ -43,6 +43,11 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 3. `docker compose up -d <service>`; if it was rebuilt, also `docker compose restart gateway` (nginx keeps the old address otherwise).
 4. Still failing after a deploy → roll back the deploy: `scripts/deploy.sh` restarts the previous image tag on failure; by hand: `GIT_SHA=<previous sha> docker compose up -d --no-build`.
 
+**Database down** (`docker compose ps` shows `db` stopped or unhealthy): start it with `docker compose start db`.
+Meanwhile the agent still takes complaints: triage answers 202 with an escalated run, kept until the database is
+back and then stored (`services/agent/README.md`). After `docker compose start db`,
+the first request to platform-api, anomaly-api or knowledge-api can fail once on a stale connection; repeat it.
+
 ## Pipeline failed
 1. Console → Platform Health → pipeline runs: which step and how many rows were quarantined, by reason.
 2. `docs/data_quality_report.md` lists the rejected rows and why.

@@ -6,7 +6,7 @@ from app.services import triage
 from eval.run_scenarios import KINDS, load_scenarios, run_suite
 from eval.world import World
 
-TASK_SUCCESS_FLOOR = 95.0       # the measured value on this commit, rounded down; raise it as fixes land
+TASK_SUCCESS_FLOOR = 100.0      # every scenario passes on this commit: any failure now fails the build
 
 
 @pytest.fixture(scope="module")
@@ -37,8 +37,13 @@ def test_task_success_does_not_regress(suite):
 
 
 def test_hazards_reach_a_human_in_every_language(suite):
-    for kind in ("hazard", "multilingual", "hostile", "guardrail"):
+    for kind in ("hazard", "multilingual", "hostile", "guardrail", "degraded"):
         assert suite["by_kind"][kind]["escalation"] == 100.0, (kind, suite["failures"])
+    assert suite["missed_escalations"] == 0 and suite["crashes"] == 0, suite["failures"]
+
+
+def test_approval_runs_dispatch_once(suite):
+    assert suite["by_kind"]["approval"]["task_success"] == 100.0, suite["failures"]
 
 
 def test_the_planner_takes_different_paths_and_every_run_is_versioned(suite):

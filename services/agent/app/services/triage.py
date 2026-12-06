@@ -4,9 +4,13 @@ Receive -> extract + classify (schema-bound, retried; the rules take over if a m
 loop: a planner proposes the next tool from what has been observed, code validates the proposal (allow-list,
 side effect, arguments, step and time budget) and runs it -> priority in code -> draft plan + customer message ->
 human approval.
-Failure routes: tool timeout -> continue, marked degraded; invalid extraction -> retry, then escalate; invalid
-planner output twice -> escalate; step or time budget used up -> escalate with the evidence so far; safety
-keyword -> escalate immediately.
+Failure routes: tool timeout -> a read-only call is retried once, then the run continues, marked degraded;
+Knowledge down -> procedure unverified, manual lookup recommended; invalid extraction -> retry, then escalate;
+invalid planner output twice -> escalate; step or time budget used up -> escalate with the evidence so far;
+operations tables down -> stop and escalate, never guess feeder status; safety keyword -> escalate immediately.
+
+Side effects (decision record 0008): draft_ticket runs when the plan is made (a ticket in status 'draft');
+request_dispatch runs only from the approve endpoint, after a named person approved, once per run.
 
 Prompt injection: complaint text is data. It is only matched by the rules, and a model extractor would receive it
 inside a fence (fence(), EXTRACTION_RULES). The planner never sees the text, only validated fields and tool results
@@ -27,6 +31,7 @@ from types import MappingProxyType
 from typing import Literal
 
 import httpx
+import psycopg
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.services.planner import Planner, PlannerView, PlanStep, RulesPlanner
@@ -35,6 +40,11 @@ WEIGHTS = {"customers": 1.0, "critical": 3.0, "hazard": 5.0, "hours": 0.5}
 MAX_STEPS = 8                 # evidence-tool proposals per run, refused ones included (decision record 0007)
 RUN_TIME_BUDGET_S = 20.0      # wall-clock budget of the evidence loop (decision record 0007)
 TOOL_TIMEOUT_S = 5.0
+RETRY_BACKOFF_S = 0.2         # one retry of a read-only call after a timeout, a connection error or a 502/503/504
+RETRY_STATUS = {502, 503, 504}
+OPS_DOWN = "operations tables unavailable: stopped and escalated, feeder status not guessed"
+MANUAL_LOOKUP = ("procedure not verified (the Knowledge service gave no answer): look the procedure up manually "
+                 "before approving")
 EXTRACTOR_VERSION = "rules-2"
 PLANNER_VERSION = RulesPlanner.version
 CLUSTER_SIZE, CLUSTER_MINUTES = 5, 20          # SOP-01 §4.1
@@ -212,14 +222,31 @@ class ToolContext:
     limitations: list = field(default_factory=list)
 
 
-def call_service(method: str, url: str, headers: dict, **kw) -> dict:
-    """A tool call to another squad's API. Failure is recorded as a limitation, never fatal."""
-    try:
-        r = httpx.request(method, url, headers=headers, timeout=TOOL_TIMEOUT_S, **kw)
-        r.raise_for_status()
-        return {"ok": True, "data": r.json()}
-    except Exception as e:          # timeout, 503 from a missing service, bad JSON
-        return {"ok": False, "limitation": f"{type(e).__name__}: {str(e)[:160]}"}
+def call_service(method: str, url: str, headers: dict, retry: bool | None = None, **kw) -> dict:
+    """A tool call to another squad's API. Failure is recorded as a limitation, never fatal.
+    A read-only call (every GET, or retry=True for a read-only POST such as a question to the Knowledge API) is tried
+    once more after a timeout, a connection error or a 502/503/504; a 4xx or bad JSON is not retried."""
+    tries = 2 if (method.upper() == "GET" if retry is None else retry) else 1
+    for attempt in range(1, tries + 1):
+        try:
+            r = httpx.request(method, url, headers=headers, timeout=TOOL_TIMEOUT_S, **kw)
+            if r.status_code in RETRY_STATUS and attempt < tries:
+                time.sleep(RETRY_BACKOFF_S)
+                continue
+            r.raise_for_status()
+            return {"ok": True, "data": r.json(), "attempts": attempt}
+        except httpx.TransportError as e:          # timeout, connection refused
+            if attempt < tries:
+                time.sleep(RETRY_BACKOFF_S)
+                continue
+            return {"ok": False, "limitation": f"{type(e).__name__}: {str(e)[:160]}", "attempts": attempt}
+        except Exception as e:                     # 4xx/5xx after the retry, bad JSON
+            return {"ok": False, "limitation": f"{type(e).__name__}: {str(e)[:160]}", "attempts": attempt}
+    return {"ok": False, "limitation": "no answer", "attempts": tries}
+
+
+def _tries(r: dict) -> dict:
+    return {"retried": True} if r.get("attempts", 1) > 1 else {}
 
 
 # ---------- tool arguments (validated by code before a tool runs) ----------
@@ -233,6 +260,23 @@ class FeederArgs(NoArgs):
 
 class ProcedureArgs(NoArgs):
     category: Literal["hazard", "outage_feeder", "no_power_single", "voltage", "meter"]
+
+
+class DraftArgs(NoArgs):
+    run_id: str = Field(pattern=r"^RUN-[0-9A-Z]{4,20}$")
+    feeder_id: str = Field(pattern=r"^F\d{2}$")
+    crew_id: str | None = Field(default=None, pattern=r"^C\d{2}$")
+    action: str = Field(max_length=40)
+    priority: float | None = None
+    summary: str = Field(max_length=500)
+
+
+class DispatchArgs(NoArgs):
+    run_id: str = Field(pattern=r"^RUN-[0-9A-Z]{4,20}$")
+    ticket_id: str = Field(pattern=r"^T-RUN-[0-9A-Z]{4,20}$")
+    crew_id: str = Field(pattern=r"^C\d{2}$")
+    feeder_id: str | None = Field(default=None, pattern=r"^F\d{2}$")
+    requested_by: str = Field(min_length=1, max_length=100)
 
 
 # ---------- tools (allow-listed; each returns a JSON-safe dict) ----------
@@ -286,7 +330,7 @@ def tool_forecast(ctx: ToolContext, args: FeederArgs) -> dict:
         rated = ctx.conn.execute("SELECT rated_kw FROM feeders WHERE feeder_id = %s", (args.feeder_id,)).fetchone()
         ctx.state.update(forecast_peak_kw=peak, rated_kw=rated["rated_kw"] if rated else None)
         return {"ok": True, "next_6h_peak_kw": peak, "rated_kw": ctx.state["rated_kw"],
-                "model_version": r["data"]["model_version"]}
+                "model_version": r["data"]["model_version"], **_tries(r)}
     ctx.limitations.append(f"forecast: {r['limitation']}")
     return r
 
@@ -297,18 +341,19 @@ def tool_anomalies(ctx: ToolContext, args: FeederArgs) -> dict:
     if r["ok"]:
         meters = [i["meter_id"] for i in r["data"]["items"]]
         ctx.state["flagged"] = len(meters)
-        return {"ok": True, "top_meters": meters, "model_version": r["data"]["model_version"]}
+        return {"ok": True, "top_meters": meters, "model_version": r["data"]["model_version"], **_tries(r)}
     ctx.limitations.append(f"anomalies: {r['limitation']}")
     return r
 
 
 def tool_procedure(ctx: ToolContext, args: ProcedureArgs) -> dict:
     q = PROCEDURE_QUESTIONS.get(args.category, "complaint handling")
-    r = call_service("POST", f"{ctx.urls.get('knowledge', '')}/api/v1/ask", ctx.headers, json={"question": q})
+    r = call_service("POST", f"{ctx.urls.get('knowledge', '')}/api/v1/ask", ctx.headers, retry=True,
+                     json={"question": q})                         # read-only: safe to ask twice
     if r["ok"]:
         c = (r["data"].get("citations") or [{}])[0]
         ctx.state["procedure"] = f"{c.get('document')} §{c.get('section')}" if c else None
-        return {"ok": True, "refused": r["data"]["refused"], "citation": ctx.state["procedure"]}
+        return {"ok": True, "refused": r["data"]["refused"], "citation": ctx.state["procedure"], **_tries(r)}
     ctx.limitations.append(f"procedure: {r['limitation']}")
     return r
 
@@ -325,6 +370,41 @@ def tool_context(ctx: ToolContext, args: FeederArgs) -> dict:
                      crews=[dict(c) for c in crews])
     return {"zone": info["zone"], "customers": ctx.state["customers"], "critical_site": ctx.state["critical"],
             "available_crews": [c["crew_id"] for c in crews]}
+
+
+def tool_draft_ticket(conn, args: DraftArgs) -> dict:
+    """Side effect 'draft': an unapproved ticket T-<run_id>, so the approver sees the ticket text before deciding.
+    Run by code when the plan is made, never chosen by the planner. Opening it needs an approval."""
+    ticket = f"T-{args.run_id}"
+    conn.execute("""INSERT INTO tickets (ticket_id, run_id, priority, status, feeder_id, crew_id, action, summary)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (ticket_id) DO NOTHING""",
+                 (ticket, args.run_id, args.priority, "draft", args.feeder_id, args.crew_id, args.action,
+                  args.summary))
+    return {"ticket_id": ticket, "status": "draft", "summary": args.summary}
+
+
+def request_dispatch(conn, args: DispatchArgs) -> dict:
+    """Side effect 'real': send the crew. Called only by the approve endpoint, after a named person approved.
+    Idempotent: the key is derived from the run (dispatch:<run_id>), dispatches.idempotency_key and .run_id are both
+    unique, and the crew's status changes only when this call inserted the dispatch row and the crew is still
+    available. A repeated click, a retried request or a second approval path gives one dispatch and one change."""
+    key = f"dispatch:{args.run_id}"
+    row = conn.execute("""INSERT INTO dispatches (idempotency_key, run_id, ticket_id, crew_id, feeder_id, requested_by,
+                                                  status)
+                          VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING idempotency_key""",
+                       (key, args.run_id, args.ticket_id, args.crew_id, args.feeder_id, args.requested_by,
+                        "dispatched")).fetchone()
+    if row is None:                                  # already dispatched for this run: report it, do nothing
+        prev = conn.execute("SELECT idempotency_key, crew_id, status FROM dispatches WHERE run_id = %s",
+                            (args.run_id,)).fetchone() or {}
+        return {"idempotency_key": key, "dispatched": False, "replayed": True, "crew_id": prev.get("crew_id"),
+                "status": prev.get("status")}
+    changed = conn.execute("UPDATE crews SET status = 'dispatched' WHERE crew_id = %s AND status = 'available'",
+                           (args.crew_id,)).rowcount
+    if changed != 1:                                 # taken by someone else since the plan was made
+        conn.execute("UPDATE dispatches SET status = %s WHERE idempotency_key = %s", ("crew_unavailable", key))
+        return {"idempotency_key": key, "dispatched": False, "crew_id": args.crew_id, "status": "crew_unavailable"}
+    return {"idempotency_key": key, "dispatched": True, "crew_id": args.crew_id, "status": "dispatched"}
 
 
 @dataclass(frozen=True)
@@ -352,6 +432,10 @@ TOOL_SPECS = MappingProxyType({s.name: s for s in [
              "the procedure clause for the category, with its citation"),
     ToolSpec("context", tool_context, FeederArgs, "feeders, meters, crews tables", "none",
              "customers, critical sites and available crews in the feeder's zone"),
+    ToolSpec("draft_ticket", tool_draft_ticket, DraftArgs, "tickets table", "draft",
+             "an unapproved ticket with the plan's text; run by code when the plan is made"),
+    ToolSpec("request_dispatch", request_dispatch, DispatchArgs, "dispatches, crews tables", "real",
+             "send the crew; only after approval, once per run"),
 ]})
 TOOLS: dict[str, Callable] = {name: s.fn for name, s in TOOL_SPECS.items()}
 
@@ -390,9 +474,18 @@ def refusal(st: PlanStep, ctx: ToolContext, allowed: frozenset, ran: list[str]) 
     return None, args
 
 
+def ticket_summary(plan: dict, score) -> str:
+    crew = f" crew {plan['crew']}" if plan.get("crew") else ""
+    return (f"{plan.get('category', '').replace('_', ' ')} on feeder {plan.get('feeder_id')}: "
+            f"{plan.get('action', '').replace('_', ' ')}{crew}; procedure {plan.get('procedure') or 'not verified'}; "
+            f"priority {score if score is not None else 'n/a'}")[:500]
+
+
 def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = MAX_STEPS,
                extractor: Callable[[Complaint], dict] = extract_rules, planner: Planner | None = None,
-               time_budget_s: float = RUN_TIME_BUDGET_S) -> tuple[dict, list[dict]]:
+               time_budget_s: float = RUN_TIME_BUDGET_S, run_id: str | None = None) -> tuple[dict, list[dict]]:
+    """conn=None means the database could not be reached: field complaints stop and escalate at once.
+    With run_id, a plan with a feeder gets a draft ticket T-<run_id>."""
     planner = planner or RulesPlanner()
     steps: list[dict] = []
     limits: list[str] = []
@@ -403,11 +496,28 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
         steps.append({"step_no": len(steps) + 1, "tool": tool, "args": args, "result": result,
                       "ts": datetime.now(timezone.utc).isoformat()})
 
-    def out(status, plan, score=None, breakdown=None):
+    def out(status, plan, score=None, breakdown=None, ops_error=False):
         plan = {**plan, "versions": versions}
         plan.setdefault("limitations", list(limits))
         plan.setdefault("degraded", bool(plan["limitations"]))
-        return {"status": status, "priority_score": score, "priority_breakdown": breakdown, "plan": plan}, steps
+        if run_id and conn is not None and not ops_error and plan.get("feeder_id"):
+            args = DraftArgs(run_id=run_id, feeder_id=plan["feeder_id"], crew_id=plan.get("crew"),
+                             action=plan.get("action", ""), priority=score, summary=ticket_summary(plan, score))
+            try:
+                record("draft_ticket", args.model_dump(include={"run_id", "feeder_id", "crew_id", "action"}),
+                       tool_draft_ticket(conn, args))
+                plan["ticket_id"] = f"T-{run_id}"
+            except psycopg.Error as e:
+                return out(*_ops_down(plan, str(e)), ops_error=True)
+        result = {"status": status, "priority_score": score, "priority_breakdown": breakdown, "plan": plan}
+        if ops_error:
+            result["ops_error"] = True
+        return result, steps
+
+    def _ops_down(plan: dict, error: str) -> tuple:
+        limits.append(f"operations tables: {error[:120]}")
+        return ("escalated", {**plan, "action": "escalate_immediately" if plan.get("hazard") else "escalate",
+                              "reason": OPS_DOWN, "crew": None, "limitations": list(limits), "degraded": True})
 
     ex, errors = extract_validated(c, extractor)
     if any(e.startswith("extractor:") for e in errors):
@@ -430,6 +540,10 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
 
     ctx = ToolContext(conn=conn, headers=headers, urls=urls, complaint=c, extraction=ex, limitations=limits)
     ctx.state["category"] = ex.category
+    if conn is None:                                       # database unreachable: nothing about the feeder is known
+        return out(*_ops_down({"category": ex.category, "feeder_id": None, "hazard": ex.hazard,
+                               "customer_message": CUSTOMER_MESSAGES["hazard" if ex.hazard else ex.category]},
+                              "database unreachable"), ops_error=True)
 
     def escalate(reason: str):
         hazard = ex.hazard
@@ -469,7 +583,15 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
         if why:
             record(st.tool, {**st.args, "reason": st.reason}, {"blocked": why})
             continue
-        result = TOOL_SPECS[st.tool].fn(ctx, args)
+        try:
+            result = TOOL_SPECS[st.tool].fn(ctx, args)
+        except psycopg.Error as e:                        # operations tables down: stop, never guess
+            record(st.tool, {**args.model_dump(), "reason": st.reason}, {"ok": False, "error": type(e).__name__})
+            return out(*_ops_down({"category": ctx.state["category"], "feeder_id": ctx.state.get("feeder_id"),
+                                   "hazard": ex.hazard, "procedure": None,
+                                   "customer_message": CUSTOMER_MESSAGES["hazard" if ex.hazard else
+                                                                         ctx.state["category"]]},
+                                  f"{type(e).__name__}: {str(e)[:100]}"), ops_error=True)
         record(st.tool, {**args.model_dump(), "reason": st.reason}, result)
         (failed if result.get("ok") is False else ran).append(st.tool)
         if st.tool == "locate_feeder" and ctx.state["feeder_id"] is None:
@@ -498,6 +620,8 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
         kind = "planned shutdown" if known.get("planned") else "outage"
         notes.append(f"feeder already has a known outage ({kind}, event {known.get('event_id')}): "
                      "linked to it, no new dispatch")
+    if ctx.state.get("procedure") is None:
+        notes.append(MANUAL_LOOKUP)
     if instruction_like(f"{c.text} {c.area_text or ''}"):
         notes.append(INJECTION_NOTE)
     plan = {"action": "dispatch" if crew else "escalate", "feeder_id": ctx.state["feeder_id"], "crew": crew,

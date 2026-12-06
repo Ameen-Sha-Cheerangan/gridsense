@@ -2,7 +2,8 @@
 
 Run:  docker compose up -d  &&  python -m pytest tests/integration -q
 Env:  GATEWAY_URL (default http://localhost:8080), DEMO_PASSWORD (read from .env when not set).
-Scenario 5 (one service stopped) needs Docker on the host and is opt-in: INTEGRATION_DEGRADED=1.
+Scenarios 5 and 6 (one service, then the database, stopped) need Docker on the host and are opt-in:
+INTEGRATION_DEGRADED=1. Scenario 4b counts dispatches in Postgres when Docker is available.
 """
 import os
 import subprocess
@@ -15,6 +16,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 G = os.environ.get("GATEWAY_URL", "http://localhost:8080").rstrip("/") + "/api/v1"
+
+
+COMPOSE = ["docker", "compose", "-f", str(ROOT / "compose.yaml")]
+
+
+def psql(sql: str) -> str | None:
+    """One value from the database through the db container, or None when Docker is not available."""
+    try:
+        r = subprocess.run(COMPOSE + ["exec", "-T", "db", "psql", "-U", "postgres", "-d", "gridsense", "-tAc", sql],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
 
 
 def _password() -> str:
@@ -116,6 +130,32 @@ def test_4_triage_approve_ticket_audit(http, login):
     assert again.status_code == 409                       # one decision, one ticket
 
 
+def test_4b_approving_twice_dispatches_once(http, login):
+    """Approve with a retried click: one dispatch, one crew status change, the same answer for the same key."""
+    h = login("operator")
+    rid = http.post(f"{G}/triage", headers=h, json={"text": "No power in the whole street, Temple Road",
+                                                    "channel": "app"}).json()["run_id"]
+    detail = http.get(f"{G}/runs/{rid}", headers=h).json()
+    free = next((s["result"]["available_crews"] for s in detail["steps"] if s["tool"] == "context"), [])
+    if not free:
+        pytest.skip("no free crew left in zone Z1 (crews are reset by the next pipeline run)")
+    assert detail["plan"]["ticket_id"] == f"T-{rid}"                    # drafted at plan time
+    body = {"decision": "approve", "approved_by": "integration-test", "edits": {"action": "dispatch", "crew": free[0]}}
+    key = {**h, "Idempotency-Key": f"it-{rid}"}
+    first = http.post(f"{G}/runs/{rid}/approve", headers=key, json=body)
+    again = http.post(f"{G}/runs/{rid}/approve", headers=key, json=body)
+    other = http.post(f"{G}/runs/{rid}/approve", headers=h, json=body)
+    assert first.status_code == 200 and first.json()["dispatch"]["dispatched"] is True, first.text
+    assert again.status_code == 200 and again.json() == first.json()
+    assert other.status_code == 409
+    counts = psql(f"SELECT (SELECT count(*) FROM dispatches WHERE run_id = '{rid}') || ',' || "
+                  f"(SELECT count(*) FROM audit_log WHERE object = '{rid}' AND action = 'dispatch_requested') || ',' || "
+                  f"(SELECT status FROM crews WHERE crew_id = '{free[0]}') || ',' || "
+                  f"(SELECT status FROM tickets WHERE ticket_id = 'T-{rid}')")
+    if counts is not None:
+        assert counts == "1,1,dispatched,open", counts
+
+
 @pytest.mark.skipif(os.environ.get("INTEGRATION_DEGRADED") != "1", reason="set INTEGRATION_DEGRADED=1 to stop a container")
 def test_5_agent_degrades_when_forecast_is_down(http, login):
     compose = ["docker", "compose", "-f", str(ROOT / "compose.yaml")]
@@ -129,3 +169,25 @@ def test_5_agent_degrades_when_forecast_is_down(http, login):
         assert forecast and forecast[0]["result"]["ok"] is False, forecast   # the gap is recorded, not hidden
     finally:
         subprocess.run(compose + ["start", "forecast-api"], check=True)
+
+
+@pytest.mark.skipif(os.environ.get("INTEGRATION_DEGRADED") != "1", reason="set INTEGRATION_DEGRADED=1 to stop a container")
+def test_6_database_down_gives_an_escalated_run(http, login):
+    """Operations tables down: stop and escalate, never guess, never a 503 for the complaint (brief 8.5). Last on
+    purpose: it stops the database for every service."""
+    h = login("operator")                                     # the token is checked in each service, no database
+    subprocess.run(COMPOSE + ["stop", "db"], check=True)
+    try:
+        r = http.post(f"{G}/triage", headers=h, json={"text": "No power at Beach Road", "channel": "app"})
+        assert r.status_code == 202 and r.json()["status"] == "escalated", r.text
+        rid = r.json()["run_id"]
+        plan = http.get(f"{G}/runs/{rid}", headers=h).json()["plan"]
+        assert "operations tables" in plan["reason"] and plan["feeder_id"] is None
+    finally:
+        subprocess.run(COMPOSE + ["start", "db"], check=True)
+    for _ in range(60):                                       # the database is back: the kept run gets stored
+        if http.get(f"{G}/runs", headers=h).status_code == 200:
+            break
+        time.sleep(2)
+    stored = psql(f"SELECT status FROM agent_runs WHERE run_id = '{rid}'")
+    assert stored == "escalated", stored

@@ -3,7 +3,7 @@ must be the error envelope. Each call takes pytest's `request` and returns the r
 from datetime import datetime, timezone
 
 from app.api.v1 import routes
-from app.core.db import get_conn
+from app.core.db import get_conn, get_conn_or_none
 from app.main import app
 from app.services import triage
 from tests.conftest import auth
@@ -40,6 +40,7 @@ def _triage(request, text):
     client, _ = _fixtures(request)
     request.getfixturevalue("monkeypatch").setattr(triage, "call_service", lambda *a, **k: DOWN)
     app.dependency_overrides[get_conn] = lambda: TriageConn()       # the client fixture clears overrides
+    app.dependency_overrides[get_conn_or_none] = lambda: TriageConn()
     return client.post("/api/v1/triage", headers=auth(),
                        json={"text": text, "consumer_ref": "C-1042", "area_text": "Beach Road", "channel": "sms"})
 
@@ -76,6 +77,21 @@ def approve(request):
                        json={"decision": "approve", "approved_by": "operator", "notes": "crew C10 is closest"})
 
 
+def approve_with_edits(request):
+    """Approval with a changed crew: the crew is checked, the ticket opened and the crew dispatched once."""
+    client, conn = _fixtures(request)
+    plan = {"action": "dispatch", "feeder_id": "F11", "crew": "C19", "category": "outage_feeder"}
+    conn.rows = [[{"run_id": "RUN-7F3A9C21B0", "status": "pending_approval", "priority_score": 7.4, "plan": plan}],
+                 [{"crew_id": "C21", "zone": "Z4", "skill": "transformer", "status": "available"}],
+                 [{"zone": "Z4"}],
+                 [],                                                         # ticket opened
+                 [{"idempotency_key": "dispatch:RUN-7F3A9C21B0"}],           # dispatch row inserted
+                 [{}]]                                                       # one crew status changed
+    return client.post("/api/v1/runs/RUN-7F3A9C21B0/approve", headers={**auth(), "Idempotency-Key": "click-1"},
+                       json={"decision": "approve", "approved_by": "operator",
+                             "edits": {"crew": "C21", "customer_message": "A crew is on the way."}})
+
+
 def briefing(request):
     client, conn = _fixtures(request)
     conn.rows = [[{"pending": 2, "escalated": 1, "open_tickets": 3}]]
@@ -107,7 +123,7 @@ CALLS = {
     ("post", "/api/v1/triage"): [triage_outage, triage_hazard],
     ("get", "/api/v1/runs"): runs,
     ("get", "/api/v1/runs/{run_id}"): run_detail,
-    ("post", "/api/v1/runs/{run_id}/approve"): approve,
+    ("post", "/api/v1/runs/{run_id}/approve"): [approve, approve_with_edits],
     ("post", "/api/v1/briefing"): briefing,
 }
 ERRORS = {"403 wrong role": (403, wrong_role), "422 bad decision": (422, bad_decision),

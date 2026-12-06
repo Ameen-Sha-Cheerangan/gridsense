@@ -121,7 +121,9 @@ def test_planner_never_sees_the_complaint_text(svc):
 
 
 @pytest.mark.parametrize("bad,why", [
-    ({"tool": "request_dispatch", "args": {"crew_id": "C19"}}, "not a known tool"),
+    ({"tool": "delete_tickets", "args": {}}, "not a known tool"),
+    ({"tool": "request_dispatch", "args": {"crew_id": "C19"}}, "not on the allow-list"),
+    ({"tool": "draft_ticket", "args": {}}, "not on the allow-list"),
     ({"tool": "anomalies", "args": {"feeder_id": "F11"}}, "not on the allow-list"),
     ({"tool": "feeder_status", "args": {"feeder_id": "F10"}}, "not the located feeder"),
     ({"tool": "feeder_status", "args": {"feeder_id": "F11; DROP TABLE crews"}}, "arguments failed validation"),
@@ -135,6 +137,17 @@ def test_proposals_outside_the_rules_are_blocked_and_the_run_goes_on(svc, bad, w
     blocked = [s for s in steps if "blocked" in s["result"]]
     assert len(blocked) == 1 and why in blocked[0]["result"]["blocked"]
     assert out["status"] == "pending_approval" and out["plan"]["action"] == "dispatch"
+
+
+def test_a_side_effect_tool_is_refused_even_if_it_were_allow_listed():
+    from app.services.planner import PlanStep
+    from app.services.triage import Extraction, ToolContext, refusal
+    ctx = ToolContext(conn=None, headers={}, urls={}, complaint=Complaint(text="No power at Beach Road"),
+                      extraction=Extraction(category="outage_feeder", hazard=False))
+    st = PlanStep(tool="request_dispatch", args={"run_id": "RUN-ABCD", "ticket_id": "T-RUN-ABCD", "crew_id": "C19",
+                                                 "requested_by": "x"})
+    why, _ = refusal(st, ctx, frozenset({"request_dispatch"}), [])
+    assert "only after approval" in why
 
 
 def test_invalid_planner_output_twice_escalates_without_running_tools(svc):

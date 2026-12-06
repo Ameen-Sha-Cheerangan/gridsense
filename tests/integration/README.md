@@ -14,18 +14,20 @@ service's `tests/test_contract.py`.
 | `test_2_inspection_outcome_becomes_a_label` | feedback in the Anomaly API is stored in `inspection_labels` |
 | `test_3_knowledge_cites_and_refuses` | a cited answer for an in-scope question, a refusal for an out-of-scope one |
 | `test_4_triage_approve_ticket_audit` | a complaint is triaged, approved by a named user, ticketed once, audited |
+| `test_4b_approving_twice_dispatches_once` | a ticket is drafted at triage; an approval with edits dispatches the chosen crew; the same request again gets the same answer, another decision 409; Postgres holds one dispatch, one audit entry, the crew `dispatched`, the ticket `open` |
 | `test_5_agent_degrades_when_forecast_is_down` | with forecast-api stopped, triage still returns a plan with the limitation recorded |
+| `test_6_database_down_gives_an_escalated_run` | with the database stopped, triage answers 202 with an escalated run (no feeder guessed), readable at once; it is stored in `agent_runs` when the database is back |
 
 ## Run them
 ```bash
 docker compose up -d       # the scheduler's first start loads the data and registers stand-in champions (~5 min):
 docker compose logs -f scheduler | grep -m1 "first start: done"
 python -m pytest tests/integration -q                         # skips everything if the gateway is not answering
-INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q  # also scenario 5 (stops and restarts forecast-api); CI sets this
+INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q  # also scenarios 5 and 6 (stop and restart forecast-api, then db); CI sets this
 INTEGRATION_FRESH_STACK=1 python -m pytest tests/integration -q  # after down -v: both champions must be the stand-ins; CI sets this
 ```
 Settings: `GATEWAY_URL` (default http://localhost:8080) and `DEMO_PASSWORD` (read from `.env` when not set).
 
 ## What is left
-- The agent's scenario suite (30+ cases) belongs in `services/agent/`, not here; add a stack-level case here
+- The agent's scenario suite is in `services/agent/eval/` (in-process, fake tools); add a stack-level case here
   once the agent uses an LLM.
