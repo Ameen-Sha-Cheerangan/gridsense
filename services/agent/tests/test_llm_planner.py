@@ -84,3 +84,20 @@ def test_an_extra_field_from_the_model_fails_validation(svc):  # noqa: F811
     junk = FakeLLM({"tool": "forecast", "args": {"feeder_id": "F11"}, "reason": "x", "approve": True})
     out, _ = run_triage(Complaint(text="No power at Beach Road"), Conn(), {}, {}, planner=LLMPlanner(junk))
     assert out["status"] == "escalated" and "planner output failed validation twice" in out["plan"]["reason"]
+
+
+def test_every_run_names_its_model_and_prompts(svc):  # noqa: F811
+    from app.services.triage import LLMExtractor
+    svc()
+    ex = FakeLLM({"category": "outage_feeder", "hazard": False, "meter_id": None, "minutes_without_supply": None})
+    out, _ = run_triage(Complaint(text="No power at Beach Road"), Conn(), {}, {}, extractor=LLMExtractor(ex),
+                        planner=LLMPlanner(FakeLLM(rules_model)))
+    assert out["plan"]["versions"] == {"extractor": "llm-extract-1", "planner": "llm-planner-1",
+                                       "prompt": {"extract": "extract-1", "plan": "plan-1"}, "model": "fake:fake"}
+
+
+def test_model_info_shows_the_rules_with_no_key_and_never_a_key(client):
+    from tests.conftest import auth
+    body = client.get("/model-info", headers=auth()).json()
+    assert body["extractor_version"] == "rules-2" and body["prompt_version"] is None
+    assert body["llm"]["configured"] is False and "key" not in json.dumps(body).replace("configured", "")

@@ -557,8 +557,11 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
     planner = planner or RulesPlanner()
     steps: list[dict] = []
     limits: list[str] = []
+    prompts = {k: getattr(m, "prompt_version") for k, m in (("extract", extractor), ("plan", planner))
+               if getattr(m, "prompt_version", None)}
     versions = {"extractor": getattr(extractor, "version", EXTRACTOR_VERSION),
-                "planner": getattr(planner, "version", type(planner).__name__), "prompt": None}
+                "planner": getattr(planner, "version", type(planner).__name__), "prompt": prompts or None,
+                "model": getattr(extractor, "model", None) or getattr(planner, "model", None)}
 
     def record(tool, args, result):
         steps.append({"step_no": len(steps) + 1, "tool": tool, "args": args, "result": result,

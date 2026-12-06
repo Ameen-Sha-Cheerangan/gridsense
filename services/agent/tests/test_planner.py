@@ -179,7 +179,8 @@ def test_time_budget_escalates_with_the_evidence_so_far(svc):
 @pytest.mark.parametrize("text", ["No power at Beach Road", "My bill is wrong", "Sparks at Beach Road", "Power gone"])
 def test_every_plan_carries_the_extractor_and_planner_versions(svc, text):
     out, _, _ = path(text)
-    assert out["plan"]["versions"] == {"extractor": EXTRACTOR_VERSION, "planner": PLANNER_VERSION, "prompt": None}
+    assert out["plan"]["versions"] == {"extractor": EXTRACTOR_VERSION, "planner": PLANNER_VERSION, "prompt": None,
+                                       "model": None}
 
 
 def test_model_provider_down_falls_back_to_the_rules(svc):
