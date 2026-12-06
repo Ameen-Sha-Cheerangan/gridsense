@@ -16,6 +16,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Answer'
+              example:
+                answer: 'According to SOP-03 (version 2.0), section 4.2: earthing resistance should be below 5 ohms, measured in
+                  dry weather.'
+                refused: false
+                reason: null
+                citations:
+                - document: SOP-03 v2.0
+                  section: '4.2'
+                  page: 3
+                  score: 0.82
+                  snippet: Earthing resistance should be below 5 ohms, measured in dry weather.
+                  effective: '2025-01-01'
+                  verified: true
+                index_version: hybrid-bm25-lsa-1
         '401':
           description: No or invalid token
           content:
@@ -40,6 +54,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Question'
+            example:
+              question: What is the earthing resistance limit for a distribution transformer?
+              filters:
+                doc_ids:
+                - SOP-03
+                include_superseded: false
   /api/v1/ask/stream:
     get:
       summary: Streamed answer (server-sent events)
@@ -47,7 +67,30 @@ paths:
       responses:
         '200':
           description: OK
-          content: {}
+          content:
+            text/event-stream:
+              example:
+                'event: token
+                
+                  data: "According "
+                
+                
+                  event: token
+                
+                  data: "to "
+                
+                
+                  event: citations
+                
+                  data: [{"document": "SOP-03 v2.0", "section": "4.2", "page": 3, "score": 0.82, "snippet": "Earthing resistance
+                  should be below 5 ohms"}]
+                
+                
+                  event: done
+                
+                  data: {"refused": false}
+                
+                  '
         '401':
           description: No or invalid token
           content:
@@ -84,6 +127,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocList'
+              example:
+                items:
+                - doc_id: SOP-03
+                  title: Transformer Maintenance
+                  version: '2.0'
+                  effective: '2025-01-01'
+                  status: current
+                - doc_id: DOC-001
+                  title: SOP-11 Tree Trimming
+                  version: '1.0'
+                  effective: null
+                  status: pending_ingest
         '401':
           description: No or invalid token
           content:
@@ -112,6 +167,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Doc'
+              example:
+                doc_id: DOC-001
+                title: SOP-11 Tree Trimming
+                version: '1.0'
+                effective: '2026-12-01'
+                status: pending_ingest
         '401':
           description: No or invalid token
           content:
@@ -136,26 +197,51 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DocIn'
+            example:
+              title: SOP-11 Tree Trimming
+              version: '1.0'
+              effective: '2026-12-01'
   /health:
     get:
       summary: Liveness
       responses:
         '200':
           description: alive
+          content:
+            application/json:
+              example:
+                status: alive
   /ready:
     get:
       summary: Readiness (dependencies usable)
       responses:
         '200':
           description: ready
+          content:
+            application/json:
+              example:
+                status: ready
+                database: ok
         '503':
           description: not ready
+          content:
+            application/json:
+              example:
+                status: not_ready
+                database: unavailable
   /model-info:
     get:
       summary: Model or index version and training metadata
       responses:
         '200':
           description: info
+          content:
+            application/json:
+              example:
+                service: knowledge
+                version: 1.0.0
+                model_version: hybrid-bm25-lsa-1
+                git_sha: c3ecc3e
 components:
   schemas:
     Question:
@@ -178,10 +264,14 @@ components:
     Answer:
       type: object
       properties:
-        answer: *id001
+        answer:
+          type: string
+          nullable: true
         refused:
           type: boolean
-        reason: *id001
+        reason:
+          type: string
+          nullable: true
         citations:
           type: array
           items:
@@ -193,7 +283,9 @@ components:
         doc_id: *id001
         title: *id001
         version: *id001
-        effective: *id001
+        effective:
+          type: string
+          nullable: true
         status: *id001
     DocList:
       type: object
@@ -221,6 +313,10 @@ components:
           type: string
         request_id:
           type: string
+      example:
+        code: unauthorized
+        message: missing or invalid token
+        request_id: 3f2b9c1e7a4d4e0b
   securitySchemes:
     bearer:
       type: http

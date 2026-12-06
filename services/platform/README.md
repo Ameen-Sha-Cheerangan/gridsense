@@ -46,7 +46,7 @@ docker compose exec scheduler python -m pipeline.scheduler --once               
 - **Quarantine:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT reason, count(*) FROM quarantine_rows GROUP BY 1"`.
 - **Alerts and dashboard:** http://localhost:9093/alerts (9 rules), Grafana "GridSense platform health" on :3001.
 - **Degraded mode:** `docker compose stop forecast-api`; Platform Health marks it down and the console's forecast views show a degraded card; `docker compose start forecast-api` to bring it back.
-- **Tests:** `cd services/platform && python -m pytest -q` (68 tests: cleaning rules, migrations, drift kinds, gate, scheduler and first start, stand-in triggers, raw files, API roles and errors, contract).
+- **Tests:** `cd services/platform && python -m pytest -q` (84 tests: cleaning rules, migrations, drift kinds, gate, scheduler and first start, stand-in triggers, raw files, API roles and errors, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left
 - Importing models trained offline: an export of the training tables, a training script per model for Colab, and

@@ -40,7 +40,7 @@ curl -s -X POST localhost:8080/api/v1/forecast/runs -H "Authorization: Bearer $T
 ```
 - **MLflow:** model `load-forecaster`, runs with `wape`, `sanity_passed`, `predict_ms`, `model_bytes` and lineage tags.
 - **Console:** Forecast Explorer: feeder selector, actual against forecast, peak marker, accuracy cards, model version.
-- **Tests:** `cd services/forecast && python -m pytest -q` (16 tests: features, backtest, sanity, API, contract).
+- **Tests:** `cd services/forecast && python -m pytest -q` (34 tests: features, backtest, sanity, stand-in, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.3 and 11.2)
 - **The deep sequence model** (LSTM, GRU, TCN or similar) with a feeder embedding: documented windows, scaling
@@ -76,7 +76,7 @@ Keep `POST /api/v1/model/reload` working: the platform calls it after a promotio
 - Run only your service's tests: `cd services/forecast && python -m pytest -q`. Run the whole stack:
   `docker compose up -d --build`; the scheduler's first start loads the data and registers the stand-in
   (`docker compose logs -f scheduler | grep -m1 "first start: done"`, about 5 minutes).
-- Keep the response shapes in `contracts/api/forecast.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint). Need a change?
+- Keep the response shapes in `contracts/api/forecast.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field). Need a change?
   Agree it with Platform and the console first.
 - Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.
 - Write your choices down in `docs/decisions/` (template in `docs/templates/`), plus a model card for a model.

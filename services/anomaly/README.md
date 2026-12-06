@@ -44,7 +44,7 @@ curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $T
 ```
 - **MLflow** (http://localhost:5000): model `anomaly-detector`, its runs with `blend_pr_auc`, `sanity_passed`, cost metrics and lineage tags.
 - **Console:** Anomaly Inbox: ranked table, meter detail, reason chips, confirm / false-positive buttons.
-- **Tests:** `cd services/anomaly && python -m pytest -q` (20 tests: features, pipeline, sanity checks, API, contract).
+- **Tests:** `cd services/anomaly && python -m pytest -q` (37 tests: features, pipeline, sanity checks, stand-in, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.2 and 11.1)
 - Two features from the brief: `feeder_corr` (correlation with feeder load) and `temp_sensitivity` (slope against temperature).
@@ -76,7 +76,7 @@ Keep `POST /api/v1/model/reload` working: the platform calls it after a promotio
 - Run only your service's tests: `cd services/anomaly && python -m pytest -q`. Run the whole stack:
   `docker compose up -d --build`; the scheduler's first start loads the data and registers the stand-in
   (`docker compose logs -f scheduler | grep -m1 "first start: done"`, about 5 minutes).
-- Keep the response shapes in `contracts/api/anomaly.yaml`; the console and the agent depend on them (`tests/test_contract.py` catches a dropped or renamed endpoint). Need a change?
+- Keep the response shapes in `contracts/api/anomaly.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field). Need a change?
   Agree it with Platform and the console first.
 - Bump `MODEL_VERSION` in `infra/docker-compose.yml` when the model, index or prompt changes.
 - Write your choices down in `docs/decisions/` (template in `docs/templates/`), plus a model card for a model.

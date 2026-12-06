@@ -16,6 +16,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Token'
+              example:
+                access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvcGVyYXRvciJ9.sig
+                token_type: bearer
+                expires_in: 28800
         '401':
           description: No or invalid token
           content:
@@ -40,6 +44,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Login'
+            example:
+              username: operator
+              password: gridsense
   /api/v1/auth/me:
     get:
       summary: Current user and role
@@ -51,6 +58,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+              example:
+                username: operator
+                role: operator
         '401':
           description: No or invalid token
           content:
@@ -80,6 +90,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PipelineStatus'
+              example:
+                runs:
+                - run_id: PL-20260901-0030
+                  status: success
+                  started: '2026-09-01T00:30:00Z'
+                  finished: '2026-09-01T00:34:12Z'
+                  rows_in: 1250000
+                  rows_quarantined: 310
+                  quarantine_rate: 0.000248
+                quarantine_by_reason:
+                  negative kwh: 310
+                freshness:
+                  meter_readings: '2026-09-01T00:00:00Z'
+                  clean_load: '2026-09-01T00:00:00Z'
+                  weather: '2026-09-01T00:00:00Z'
         '401':
           description: No or invalid token
           content:
@@ -109,6 +134,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DriftReport'
+              example:
+                items:
+                - model: forecast
+                  feature: clean_load.load_kw
+                  psi: 0.031
+                  ks: 0.048
+                  status: stable
+                  reference_period: 2026-05-04 to 2026-08-02
+                  current_period: 2026-08-02 to 2026-09-01
+                - model: anomaly
+                  feature: meter_readings.kwh
+                  psi: 0.27
+                  ks: 0.19
+                  status: major
+                  reference_period: 2026-05-04 to 2026-08-02
+                  current_period: 2026-08-02 to 2026-09-01
         '401':
           description: No or invalid token
           content:
@@ -138,6 +179,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ModelList'
+              example:
+                models:
+                - name: load-forecaster
+                  champion: '3'
+                  challenger: '4'
+                  metric: 0.081
+                  metric_name: wape
+                  gate: lower is better, margin 2%
+                  champion_standin: false
+                - name: anomaly-detector
+                  champion: '1'
+                  challenger: null
+                  metric: null
+                  metric_name: blend_pr_auc
+                  gate: higher is better, margin 0%
+                  champion_standin: true
+                source: mlflow
         '401':
           description: No or invalid token
           content:
@@ -162,20 +220,42 @@ paths:
       responses:
         '200':
           description: alive
+          content:
+            application/json:
+              example:
+                status: alive
   /ready:
     get:
       summary: Readiness (dependencies usable)
       responses:
         '200':
           description: ready
+          content:
+            application/json:
+              example:
+                status: ready
+                database: ok
         '503':
           description: not ready
+          content:
+            application/json:
+              example:
+                status: not_ready
+                database: unavailable
   /model-info:
     get:
       summary: Model or index version and training metadata
       responses:
         '200':
           description: info
+          content:
+            application/json:
+              example:
+                service: platform
+                version: 1.0.0
+                git_sha: c3ecc3e
+                model: null
+                note: The platform service serves no model; it reports on everyone else's.
 components:
   schemas:
     Login:
@@ -215,8 +295,12 @@ components:
               started:
                 type: string
                 format: date-time
-              rows_in: *id002
-              rows_quarantined: *id002
+              rows_in:
+                type: integer
+                nullable: true
+              rows_quarantined:
+                type: integer
+                nullable: true
     DriftReport:
       type: object
       properties:
@@ -228,6 +312,7 @@ components:
               model: *id001
               feature: *id001
               psi: &id003
+                nullable: true
                 type: number
               status: *id001
     ModelList:
@@ -239,8 +324,12 @@ components:
             type: object
             properties:
               name: *id001
-              champion: *id001
-              challenger: *id001
+              champion:
+                type: string
+                nullable: true
+              challenger:
+                type: string
+                nullable: true
               metric: *id003
               champion_standin:
                 type: boolean
@@ -259,6 +348,10 @@ components:
           type: string
         request_id:
           type: string
+      example:
+        code: unauthorized
+        message: missing or invalid token
+        request_id: 3f2b9c1e7a4d4e0b
   securitySchemes:
     bearer:
       type: http
