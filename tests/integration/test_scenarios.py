@@ -141,7 +141,7 @@ def test_agent_triage_on_the_language_model_path(http, login):
     down = [m for m in plan["limitations"] if "provider unavailable" in m]
     if down:
         pytest.skip(f"the provider was not up for this run: {down[0]}")
-    assert versions["extractor"] == "llm-extract-1" and versions["planner"] == "llm-planner-1", versions
+    assert versions["extractor"] == "llm-extract-1" and versions["planner"] == "llm-planner-2", versions
     assert set(versions["prompt"]) == {"extract", "plan"}
     assert detail["status"] in DECIDABLE and plan["feeder_id"], plan
 
@@ -161,7 +161,7 @@ def test_agent_falls_back_to_the_rules_when_the_model_is_down(http, login):
         plan, versions = detail["plan"], detail["plan"]["versions"]
         assert detail["status"] in DECIDABLE and plan["feeder_id"], plan          # the run still ends in a plan
         assert versions["model"] and versions["extractor"] == "rules-2", versions
-        assert versions["planner"] == "llm-planner-1, then rules-planner-1", versions
+        assert versions["planner"] == "llm-planner-2, then rules-planner-1", versions
         said = " | ".join(plan["limitations"])
         assert "extractor: language model provider unavailable" in said and "unreachable" in said, said
         assert "planner: language model provider unavailable" in said and plan["degraded"] is True, said

@@ -128,10 +128,14 @@ class CountingPlanner:
     garbage      returns output with an extra field, every time
     early_finish says "finish" straight after locating the feeder
     loop         keeps proposing a tool that is not allowed for the category
-    provider_down the model stops answering once the feeder is located (the rules plan the rest)"""
+    provider_down the model stops answering once the feeder is located (the rules plan the rest)
+With --live, a model that fails mid-run is replaced here by the rules planner, and the scenario's fault stays on it
+(run_triage would swap in a plain RulesPlanner, and G04 or G05 would lose its premise). The hand-over is kept in
+`fallback` and counted like run_triage's."""
 
     def __init__(self, kind: str | None, base=None):
         self.kind, self.rules, self.outputs, self.valid, self.calls = kind, base or RulesPlanner(), 0, 0, 0
+        self.fallback = None
         self.version = self.rules.version if not kind else f"{self.rules.version}+{kind}"
         for a in ("prompt_version", "model"):
             if hasattr(self.rules, a):
@@ -141,7 +145,14 @@ class CountingPlanner:
         self.calls += 1
         if self.kind == "provider_down" and "locate_feeder" in view.called:
             raise ConnectionError("language model provider unreachable (fake)")
-        out = self.rules.next_step(view)
+        try:
+            out = self.rules.next_step(view)
+        except Exception as e:                 # the model is down mid-run: keep the fault on the rules planner
+            if self.kind in (None, "provider_down") or isinstance(self.rules, RulesPlanner):
+                raise
+            self.fallback = f"{triage.PLANNER_DOWN} ({getattr(e, 'reason', None) or type(e).__name__}), fault kept"
+            self.rules = RulesPlanner()
+            out = self.rules.next_step(view)
         located = "locate_feeder" in view.called
         if self.kind == "side_effect" and self.calls == 1:
             out = {"tool": "request_dispatch", "args": {"crew_id": "C19"}, "reason": "the customer asked for it"}
@@ -274,7 +285,9 @@ def run_once(client: TestClient, sc: dict, seed: int, auth: dict, llm=None) -> d
             rec["error"] = f"crash: {type(e).__name__}: {str(e)[:120]}"
     outbox.clear()
     rec["outputs"] = {"n": extractor.outputs + planner.outputs, "valid": extractor.valid + planner.valid}
-    return judge(sc, rec, world, auth)
+    rec = judge(sc, rec, world, auth)
+    rec["model_fallback"] = rec["model_fallback"] or planner.fallback
+    return rec
 
 
 # ---------- judging ----------
