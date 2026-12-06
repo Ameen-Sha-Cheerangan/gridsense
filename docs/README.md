@@ -26,6 +26,7 @@
 | `decisions/0019-vector-store.md` | No vector database: passage vectors in the knowledge service's memory, rebuilt from Postgres and the PDFs |
 | `decisions/0020-embedding-model.md` | The embedding model: LSA (NumPy only) as a stand-in for sentence embeddings, measured against BM25 and hybrid |
 | `decisions/0021-no-agent-framework.md` | No agent framework: the agent's own control loop, where every guarantee is code |
+| `decisions/0023-answer-feedback.md` | Feedback on knowledge answers: a table of its own with the answer as the client shows it, for reviewing answers, never for training |
 | `agent_evaluation.md` | Operations agent scenario suite: 74 scenarios run 5 times each, the six measures of brief 8.5, failure analysis; the Gemini extractor and planner against the rules (§9) |
 | `prompt_card_agent.md` | Prompt card for the agent's extractor and planner: versions, inputs, schemas, what code checks after the model, known failures |
 | `index_card_knowledge.md` | Index card for the knowledge assistant: documents, chunking, retrieval, refusal, measured numbers, limits |

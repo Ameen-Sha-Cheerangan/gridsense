@@ -121,6 +121,70 @@ paths:
         schema:
           type: string
         description: ''
+  /api/v1/ask/feedback:
+    post:
+      summary: Thumbs up or down on an answer
+      description: 'Roles: engineer, operator. Send the question and the answer exactly as POST /ask returned it,
+        with a rating and an optional note (at most 500 characters). Stored in Postgres (table answer_feedback) with
+        the user from the token and the time in UTC, for reviewing answers (decision record 0023).'
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerFeedback'
+              example:
+                feedback_id: 1
+                status: recorded
+                created_at: '2026-12-07T04:12:09Z'
+        '401':
+          description: No or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Role not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerFeedbackIn'
+            example:
+              question: What is the earthing resistance limit for a distribution transformer?
+              answer:
+                answer: Earthing resistance should be below 5 ohms, measured in dry weather. [SOP-03 §4.2]
+                refused: false
+                reason: null
+                citations:
+                - document: SOP-03 v2.0
+                  section: '4.2'
+                  page: 3
+                  score: 0.82
+                  snippet: Earthing resistance should be below 5 ohms, measured in dry weather.
+                  effective: '2025-01-01'
+                  verified: true
+                index_version: hybrid-bm25-lsa-2
+                generation:
+                  mode: llm
+                  model: gemini:gemini-3.1-flash-lite
+                  prompt_version: grounded-1
+                  fallback: null
+                  unsupported_claims: 0
+              rating: down
+              note: Should also say how often to measure it.
   /api/v1/documents:
     get:
       summary: List sources and versions
@@ -333,6 +397,33 @@ components:
           nullable: true
         unsupported_claims:
           type: integer
+    AnswerFeedbackIn:
+      type: object
+      required:
+      - question
+      - answer
+      - rating
+      properties:
+        question:
+          type: string
+        answer:
+          $ref: '#/components/schemas/Answer'
+        rating:
+          type: string
+          enum: [up, down]
+        note:
+          type: string
+          nullable: true
+    AnswerFeedback:
+      type: object
+      properties:
+        feedback_id:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
     Doc:
       type: object
       properties:

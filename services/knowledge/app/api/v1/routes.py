@@ -4,7 +4,8 @@ The index lives in app.state.library (app/rag/library.py), built in the lifespan
 """
 import hashlib
 import json
-from typing import Annotated
+from datetime import datetime, timezone
+from typing import Annotated, Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -19,6 +20,7 @@ from app.core.security import require_role
 from app.rag.engine import Index, answer
 from app.rag.library import IndexNotReady, Library, read_pdf, relabel
 from app.repositories import documents as repo
+from app.repositories import feedback as feedback_repo
 
 router = APIRouter(tags=["knowledge"])
 Reader = Annotated[dict, Depends(require_role("engineer", "operator"))]
@@ -82,6 +84,21 @@ class Answer(BaseModel):
     generation: Generation
 
 
+class AnswerFeedbackIn(BaseModel):
+    """A thumbs up or down on one answer. `answer` is the answer exactly as /ask returned it: answers are not
+    stored, so the feedback row keeps what was rated (decision record 0023)."""
+    question: str = Field(min_length=3, max_length=1000)
+    answer: Answer
+    rating: Literal["up", "down"]
+    note: str | None = Field(default=None, max_length=500)
+
+
+class AnswerFeedback(BaseModel):
+    feedback_id: int
+    status: str
+    created_at: datetime
+
+
 class Doc(BaseModel):
     doc_id: str
     title: str
@@ -118,6 +135,17 @@ def ask_stream(user: Reader, lib: Lib, generator: Gen, question: str = Query(min
         yield f"event: done\ndata: {json.dumps({'refused': a['refused']})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@router.post("/ask/feedback", response_model=AnswerFeedback, status_code=201)
+def ask_feedback(body: AnswerFeedbackIn, user: Reader, conn=Depends(get_conn)):
+    """Store a thumbs up or down with the question, the answer, its citations, index and generation, the user from
+    the token and the time (UTC). For reviewing answers; nothing trains on it."""
+    note = (body.note or "").strip() or None
+    row = feedback_repo.record(conn, rating=body.rating, note=note, question=body.question.strip(),
+                               answer=body.answer.model_dump(), username=user["username"])
+    return AnswerFeedback(feedback_id=row["id"], status="recorded",
+                          created_at=row["created_at"].astimezone(timezone.utc))
 
 
 @router.get("/documents", response_model=DocList)
