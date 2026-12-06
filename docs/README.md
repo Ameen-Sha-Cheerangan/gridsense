@@ -3,6 +3,7 @@
 | File | What it is |
 |---|---|
 | `GridSense_Capstone_Project_Brief.pdf` | The brief: architecture, flows, standards per area (section 8), evaluation (sections 10 to 11) |
+| `architecture.md` | One-page architecture note: the diagram (gateway, services, Postgres, the agent's tool calls, the model gate), how a request flows, where each choice is explained |
 | `runbook.md` | Start, stop and check; how to tell it is unhealthy; service down; database down; failed pipeline; model rollback; gate decisions; stale feeder; drift; failed migration; escalation |
 | `data_quality_report.md` | Written by every pipeline run: rows read, loaded and quarantined by reason, fixes applied |
 | `decisions/0001-cleaning-rules.md` | How each raw-data problem is cleaned, and why |
@@ -21,6 +22,10 @@
 | `decisions/0014-holiday-calendar-q4-2024.md` | Holidays for October to December 2024: a documented supplement loaded with the raw calendar; source, and why the dates are illustrative |
 | `decisions/0016-priority-weights.md` | A reason for each priority weight (1.0, 3.0, 5.0, 0.5) from SOP-01's order and the data's ranges; the one case where the sum breaks the order |
 | `decisions/0017-retrieval-and-refusal-gate.md` | Knowledge retrieval: hybrid (BM25 and LSA, fused and reranked) against each alone; the refusal gate's thresholds against the dev sweep |
+| `decisions/0018-custom-scheduler.md` | A small Python scheduler instead of Airflow: one fixed nightly chain, retries, first start, tested |
+| `decisions/0019-vector-store.md` | No vector database: passage vectors in the knowledge service's memory, rebuilt from Postgres and the PDFs |
+| `decisions/0020-embedding-model.md` | The embedding model: LSA (NumPy only) as a stand-in for sentence embeddings, measured against BM25 and hybrid |
+| `decisions/0021-no-agent-framework.md` | No agent framework: the agent's own control loop, where every guarantee is code |
 | `agent_evaluation.md` | Operations agent scenario suite: 74 scenarios run 5 times each, the six measures of brief 8.5, failure analysis; the Gemini extractor and planner against the rules (§9) |
 | `prompt_card_agent.md` | Prompt card for the agent's extractor and planner: versions, inputs, schemas, what code checks after the model, known failures |
 | `index_card_knowledge.md` | Index card for the knowledge assistant: documents, chunking, retrieval, refusal, measured numbers, limits |
@@ -32,7 +37,6 @@ Number new decision records from 0009 and copy the template from `templates/`.
 
 | Area | Missing |
 |---|---|
-| Platform and MLOps | one-page architecture note with a diagram |
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
 

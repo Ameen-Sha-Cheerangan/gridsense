@@ -88,7 +88,9 @@ faithfulness flags are faithful paraphrases the lexical check rejects. A second 
 
 Index card: [`docs/index_card_knowledge.md`](../../docs/index_card_knowledge.md). Why retrieval is hybrid and where
 the gate's thresholds come from: decision record
-[0017](../../docs/decisions/0017-retrieval-and-refusal-gate.md).
+[0017](../../docs/decisions/0017-retrieval-and-refusal-gate.md). Why no vector database:
+[0019](../../docs/decisions/0019-vector-store.md); why LSA embeddings:
+[0020](../../docs/decisions/0020-embedding-model.md).
 
 ## Check it by hand
 Stack running and `TOKEN` set as in the root README.

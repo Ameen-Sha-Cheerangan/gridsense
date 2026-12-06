@@ -9,7 +9,7 @@ Everything the other four services stand on: the cleaned data, login and roles, 
 | Raw file store | `pipeline/raw_store.py` | Raw CSVs live in Azurite blob storage (`gridsense-raw/current/`); a replaced file is kept under `history/`; each run writes its manifest (files and checksums), quarantine and report to `gridsense-processed/runs/<run_id>/` |
 | Cleaning pipeline | `pipeline/rules.py` (pure rules), `pipeline/run.py` | Extract, validate, quarantine with a reason, load in one transaction, write `docs/data_quality_report.md`. Re-running gives the same counts. Rules and reasons: `docs/decisions/0001-cleaning-rules.md` |
 | Schema migrations | `pipeline/migrate.py`, `infra/db/migrations/` | Numbered SQL files applied once each by the `migrate` container before anything else starts |
-| Scheduler | `pipeline/scheduler.py` | **First start:** when no pipeline run has succeeded, loads the data at once, then scores both models; a model with no champion gets a stand-in that needs no training (forecast seasonal naive, anomaly peer-distance rule), registered with the gate's evidence. **Nightly, 02:00 IST:** pipeline (3 tries with backoff) → score forecast errors against actuals → monitoring → per model, score with the champion. It never trains: `RETRAIN_POLICY=off` (default) only reports a trigger as "retrain needed"; models are trained offline and imported |
+| Scheduler | `pipeline/scheduler.py` | **First start:** when no pipeline run has succeeded, loads the data at once, then scores both models; a model with no champion gets a stand-in that needs no training (forecast seasonal naive, anomaly peer-distance rule), registered with the gate's evidence. **Nightly, 02:00 IST:** pipeline (3 tries with backoff) → score forecast errors against actuals → monitoring → per model, score with the champion. It never trains: `RETRAIN_POLICY=off` (default) only reports a trigger as "retrain needed"; models are trained offline and imported. Why not Airflow: `docs/decisions/0018-custom-scheduler.md` |
 | Error scoring | `pipeline/score_errors.py` | Served forecasts vs actuals once a full IST day has arrived → `forecast_errors` |
 | Login and roles | `app/api/v1/auth.py`, `app/core/security.py` | JWT with roles `operator`, `engineer`, `planner`, `admin`; 401 without a token, 403 for the wrong role; every service checks tokens with the same secret |
 | Drift and staleness | `app/services/drift.py` | PSI and KS on model inputs, forecast error drift, label drift, per-feeder staleness, and a `retrain` block per model ("retrain needed" and why, including a stand-in champion). Thresholds: `docs/decisions/0004-drift-and-staleness.md` |
@@ -51,7 +51,6 @@ docker compose exec scheduler python -m pipeline.scheduler --once               
 ## What is left
 - Importing models trained offline: an export of the training tables, a training script per model for Colab, and
   an import command that re-scores the model on the fixed holdout before it reaches the gate.
-- One-page architecture note with a diagram (brief 9.4).
 - `.github/CODEOWNERS` (brief 9.2), to be added once all collaborators have joined.
 - Alert delivery (Alertmanager to email or chat); alerts are visible in Prometheus and Grafana today.
 

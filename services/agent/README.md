@@ -107,5 +107,5 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 
 ## Rules for changing it
 - Keep the response shapes in `contracts/api/agent.yaml`; the console depends on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).
-- Bump `EXTRACT_PROMPT_VERSION` or `PLAN_PROMPT_VERSION` when a prompt changes (prompt card: `docs/prompt_card_agent.md`); the model is `LLM_MODEL` in `.env`. Both are on every run.
+- Bump `EXTRACT_PROMPT_VERSION` or `PLAN_PROMPT_VERSION` when a prompt changes (prompt card: `docs/prompt_card_agent.md`; why no agent framework: decision record 0021); the model is `LLM_MODEL` in `.env`. Both are on every run.
 - No real action without approval; complaint text never changes the tools or permissions; priority is never decided in a prompt.
