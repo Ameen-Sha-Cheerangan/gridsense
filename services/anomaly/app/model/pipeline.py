@@ -9,12 +9,14 @@ so the classifier never sees what happened after the inspector visited. Evaluati
 predictions. Selection bias: labelled meters were chosen by the old process, so metrics on them are
 not metrics on the whole population.
 """
+import io
 import json
 import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -48,6 +50,13 @@ FROM meter_readings r WHERE r.kwh IS NOT NULL GROUP BY 1, 2"""
 FEEDER_SQL = """
 SELECT feeder_id, (ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day, sum(load_kw)::float8 AS kwh
 FROM clean_load WHERE load_kw IS NOT NULL GROUP BY 1, 2"""
+METERS_SQL = "SELECT meter_id, feeder_id, category FROM meters"
+LABELS_SQL = "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'"
+# What the model reads from the cleaned tables, by name. The offline snapshot (app/offline/export.py) stores exactly
+# these query results, so training from a snapshot and scoring from the database go through build() alike.
+SOURCES = {"meter_daily": DAILY_SQL, "meters": METERS_SQL, "feeder_daily": FEEDER_SQL, "inspection_labels": LABELS_SQL}
+SORT_KEYS = {"meter_daily": ["meter_id", "day"], "meters": ["meter_id"], "feeder_daily": ["feeder_id", "day"],
+             "inspection_labels": ["meter_id", "inspected_on", "outcome"]}
 
 
 @dataclass
@@ -58,21 +67,30 @@ class Data:
     labels: pd.DataFrame       # meter_id, inspected_on, y
 
 
-def load(conn) -> Data:
-    daily = pd.DataFrame(conn.execute(DAILY_SQL).fetchall())
+def frames(conn) -> dict[str, pd.DataFrame]:
+    """The query results the model is built from, one DataFrame per name in SOURCES."""
+    return {name: pd.DataFrame(conn.execute(sql).fetchall()) for name, sql in SOURCES.items()}
+
+
+def build(tables: dict[str, pd.DataFrame]) -> Data:
+    """Data from the query results (database or snapshot). Rows are sorted first, so the order a source returns them
+    in never changes a sum, and a snapshot gives the same features as the database it was taken from."""
+    t = {name: df.sort_values(SORT_KEYS[name], kind="stable", ignore_index=True)
+         if len(df) else df for name, df in tables.items()}
+    daily, meters, fe, labels = t["meter_daily"], t["meters"], t["feeder_daily"], t["inspection_labels"].copy()
     daily["day"] = pd.to_datetime(daily["day"])
-    meters = pd.DataFrame(conn.execute("SELECT meter_id, feeder_id, category FROM meters").fetchall())
-    fe = pd.DataFrame(conn.execute(FEEDER_SQL).fetchall())
     fe["day"] = pd.to_datetime(fe["day"])
     metered = daily.merge(meters, on="meter_id").groupby(["feeder_id", "day"], as_index=False)["kwh"].sum()
     gap = fe.merge(metered, on=["feeder_id", "day"], suffixes=("_feeder", "_meters"))
     gap["gap"] = (gap["kwh_feeder"] - gap["kwh_meters"]) / gap["kwh_feeder"].where(gap["kwh_feeder"] > 0)
-    labels = pd.DataFrame(conn.execute(
-        "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'").fetchall())
     if len(labels):
         labels["inspected_on"] = pd.to_datetime(labels["inspected_on"])
         labels["y"] = (labels["outcome"] == "confirmed").astype(int)
     return Data(daily, meters, gap[["feeder_id", "day", "gap"]], labels)
+
+
+def load(conn) -> Data:
+    return build(frames(conn))
 
 
 def robust_z(x: pd.Series) -> pd.Series:
@@ -108,17 +126,28 @@ def features_at(d: Data, end: pd.Timestamp, window: int = WINDOW_DAYS) -> pd.Dat
     return f
 
 
-def unsupervised_scores(pop: pd.DataFrame, rows: pd.DataFrame | None = None, seed: int = 7) -> pd.Series:
-    """Isolation Forest per category, fitted on the population; higher = more unusual."""
-    rows = pop if rows is None else rows
-    out = pd.Series(index=rows.index, dtype=float)
+def fit_unsupervised(pop: pd.DataFrame, seed: int = 7) -> dict:
+    """Isolation Forest per category, fitted on the population: {category: (scaler, forest)}."""
+    models = {}
     for cat, part in pop.groupby("category"):
         sc = StandardScaler().fit(part[FEATURES])
-        iso = IsolationForest(n_estimators=300, random_state=seed).fit(sc.transform(part[FEATURES]))
+        models[cat] = (sc, IsolationForest(n_estimators=300, random_state=seed).fit(sc.transform(part[FEATURES])))
+    return models
+
+
+def apply_unsupervised(models: dict, rows: pd.DataFrame) -> pd.Series:
+    """Scores from fitted forests; higher = more unusual. A category the forests never saw stays NaN."""
+    out = pd.Series(index=rows.index, dtype=float)
+    for cat, (sc, iso) in models.items():
         sel = rows["category"] == cat
         if sel.any():
             out[sel] = -iso.decision_function(sc.transform(rows.loc[sel, FEATURES]))
     return out
+
+
+def unsupervised_scores(pop: pd.DataFrame, rows: pd.DataFrame | None = None, seed: int = 7) -> pd.Series:
+    """Isolation Forest per category, fitted on the population; higher = more unusual."""
+    return apply_unsupervised(fit_unsupervised(pop, seed), pop if rows is None else rows)
 
 
 def baseline_scores(rows: pd.DataFrame) -> pd.Series:
@@ -164,48 +193,119 @@ HOLDOUT_CUTOFF = pd.Timestamp("2024-09-30")
 HOLDOUT_VERSION = "anomaly-holdout-v1: labels inspected on or before 2024-09-30"
 
 
-def run(conn, top_reasons: int = 3, seed: int = 7) -> dict:
-    d = load(conn)
+MODEL_KIND = "iforest_logreg_blend"
+SETTINGS = {"unsupervised": "IsolationForest(300) per category", "supervised": "LogisticRegression(balanced, C=0.5)",
+            "blend": "0.5 rank + 0.5 rank",
+            "evaluation": "cross-fitted on the fixed holdout, features as of each inspection date"}
+
+
+def fit(d: Data, seed: int = 7) -> dict:
+    """Fit everything the blend needs from one Data, with fixed seeds. The only function here that trains: it runs
+    offline (app/offline/train.py) or in an admin's retrain run, never in the score-only run. Returns the model:
+      iforest        {category: (scaler, IsolationForest)} fitted on the population as of the newest day
+      classifier     (scaler, LogisticRegression) fitted on every label, or None with fewer than 4 confirmed
+      holdout_folds  per fold of the fixed holdout: its meters, their labels, and the classifier fitted WITHOUT them
+                     (plus every label newer than the holdout), so evaluate() can score the holdout later, out of fold,
+                     without fitting anything
+    Leakage: a labelled meter's features come from the window before its inspection (labelled_rows)."""
     end = d.daily["day"].max() + pd.Timedelta(days=1)
     pop = features_at(d, end)
-
-    # Unlabelled detector, fitted on today's population.
-    unsup_now = unsupervised_scores(pop, seed=seed)
-
-    # Labelled classifier on features as of each inspection; evaluation out of fold.
-    metrics, sup_now = {}, pd.Series(0.5, index=pop.index)
+    model = {"kind": MODEL_KIND, "features": FEATURES, "window_days": WINDOW_DAYS, "seed": seed,
+             "holdout_version": HOLDOUT_VERSION, "as_of": str(end.date()), "settings": SETTINGS,
+             "iforest": fit_unsupervised(pop, seed), "classifier": None, "holdout_folds": [], "coefficients": None}
     if len(d.labels) and d.labels["y"].sum() >= 4:
         lab_all = labelled_rows(d, pop)
         in_hold = pd.to_datetime(lab_all["inspected_on"]) <= HOLDOUT_CUTOFF
         lab, extra = lab_all[in_hold], lab_all[~in_hold]
         X, y = lab[FEATURES].to_numpy(), lab["y"].to_numpy()
         Xe, ye = extra[FEATURES].to_numpy(), extra["y"].to_numpy()
-        oof = np.zeros(len(lab))
         skf = StratifiedKFold(n_splits=min(5, int(y.sum())), shuffle=True, random_state=seed)
         for tr, te in skf.split(X, y):
             Xtr, ytr = np.vstack([X[tr], Xe]), np.concatenate([y[tr], ye])     # newer labels: training only
             sc = StandardScaler().fit(Xtr)
             clf = LogisticRegression(class_weight="balanced", C=0.5, max_iter=2000).fit(sc.transform(Xtr), ytr)
-            oof[te] = clf.predict_proba(sc.transform(X[te]))[:, 1]
-        u_lab = unsupervised_scores(pop, lab, seed=seed).to_numpy()
-        blend_lab = 0.5 * pd.Series(u_lab).rank(pct=True).to_numpy() + 0.5 * pd.Series(oof).rank(pct=True).to_numpy()
-        base_lab = baseline_scores(lab).to_numpy()
-        k = 10
-        for name, s in {"baseline": base_lab, "unsupervised": u_lab, "supervised": oof, "blend": blend_lab}.items():
-            m = at_k(y, s, k)
-            metrics.update({f"{name}_precision_at_{k}": m["precision"], f"{name}_recall_at_{k}": m["recall"],
-                            f"{name}_lift_at_{k}": m["lift"], f"{name}_pr_auc": average_precision_score(y, s)})
-        metrics.update({"labelled_meters": len(lab), "labelled_positives": int(y.sum()),
-                        "training_only_labels": len(extra)})
+            model["holdout_folds"].append({"meters": lab.index[te].tolist(), "y": y[te].astype(int).tolist(),
+                                           "scaler": sc, "classifier": clf})
+        model["training_only_labels"] = len(extra)
         Xa, ya = lab_all[FEATURES].to_numpy(), lab_all["y"].to_numpy()          # final model: every label
         sc = StandardScaler().fit(Xa)
         clf = LogisticRegression(class_weight="balanced", C=0.5, max_iter=2000).fit(sc.transform(Xa), ya)
-        sup_now = pd.Series(clf.predict_proba(sc.transform(pop[FEATURES]))[:, 1], index=pop.index)
-        metrics["coefficients"] = dict(zip(FEATURES, np.round(clf.coef_[0], 4).tolist()))
+        model["classifier"] = (sc, clf)
+        model["coefficients"] = dict(zip(FEATURES, np.round(clf.coef_[0], 4).tolist()))
+    return model
 
-    score = 0.5 * pct(unsup_now) + 0.5 * pct(sup_now)
-    return {"rows": ranked_rows(pop, score, top_reasons), "metrics": metrics, "as_of": str(end.date()),
-            "features": FEATURES, "n_meters": len(pop), "window_days": WINDOW_DAYS}
+
+def evaluate(model: dict, d: Data, k: int = 10) -> dict:
+    """The gate's evidence on the fixed holdout, from a fitted model, fitting nothing: each holdout meter is scored by
+    the fold classifier that never saw its label, and by the stored forests. Gives the same out-of-fold numbers as at
+    training time when the data is the same. Raises ValueError when the holdout here (meters or outcomes) is not the
+    one the model was fitted with, because the numbers would no longer be out of fold."""
+    if not model["holdout_folds"]:
+        return {}
+    lab_all = labelled_rows(d, None)
+    lab = lab_all[pd.to_datetime(lab_all["inspected_on"]) <= HOLDOUT_CUTOFF]
+    fitted = {m: (i, yv) for i, f in enumerate(model["holdout_folds"]) for m, yv in zip(f["meters"], f["y"])}
+    here = {m: int(yv) for m, yv in lab["y"].items()}
+    if here != {m: yv for m, (_, yv) in fitted.items()}:
+        raise ValueError(f"holdout mismatch: {len(here)} labelled meters here ({sum(here.values())} confirmed), "
+                         f"{len(fitted)} when the model was fitted ({sum(v for _, v in fitted.values())} confirmed)")
+    X, y = lab[FEATURES].to_numpy(), lab["y"].to_numpy()
+    fold = np.array([fitted[m][0] for m in lab.index])
+    oof = np.zeros(len(lab))
+    for i, f in enumerate(model["holdout_folds"]):
+        oof[fold == i] = f["classifier"].predict_proba(f["scaler"].transform(X[fold == i]))[:, 1]
+    u_lab = apply_unsupervised(model["iforest"], lab).to_numpy()
+    blend_lab = 0.5 * pd.Series(u_lab).rank(pct=True).to_numpy() + 0.5 * pd.Series(oof).rank(pct=True).to_numpy()
+    base_lab = baseline_scores(lab).to_numpy()
+    metrics = {}
+    for name, s in {"baseline": base_lab, "unsupervised": u_lab, "supervised": oof, "blend": blend_lab}.items():
+        m = at_k(y, s, k)
+        metrics.update({f"{name}_precision_at_{k}": m["precision"], f"{name}_recall_at_{k}": m["recall"],
+                        f"{name}_lift_at_{k}": m["lift"], f"{name}_pr_auc": average_precision_score(y, s)})
+    metrics.update({"labelled_meters": len(lab), "labelled_positives": int(y.sum()),
+                    "training_only_labels": model.get("training_only_labels", 0)})
+    return metrics
+
+
+def score(model: dict, d: Data, top_reasons: int = 3) -> dict:
+    """Rank every meter with a fitted model, fitting nothing: features as of the newest day, the stored forests and
+    classifier, blended by rank."""
+    end = d.daily["day"].max() + pd.Timedelta(days=1)
+    pop = features_at(d, end)
+    unsup = apply_unsupervised(model["iforest"], pop)
+    sup = pd.Series(0.5, index=pop.index)
+    if model["classifier"] is not None:
+        sc, clf = model["classifier"]
+        sup = pd.Series(clf.predict_proba(sc.transform(pop[FEATURES].to_numpy()))[:, 1], index=pop.index)
+    s = 0.5 * pct(unsup) + 0.5 * pct(sup)
+    return {"rows": ranked_rows(pop, s, top_reasons), "as_of": str(end.date()), "features": model["features"],
+            "n_meters": len(pop), "window_days": model["window_days"]}
+
+
+def run(conn, top_reasons: int = 3, seed: int = 7) -> dict:
+    """Fit, evaluate on the fixed holdout and score in one go (an admin's retrain run in the stack)."""
+    d = load(conn)
+    model = fit(d, seed)
+    metrics = evaluate(model, d)
+    if model["coefficients"]:
+        metrics["coefficients"] = model["coefficients"]
+    return {**score(model, d, top_reasons), "metrics": metrics, "model": model}
+
+
+def dump_model(model: dict) -> bytes:
+    """The fitted model as compressed joblib bytes (model.joblib)."""
+    buf = io.BytesIO()
+    joblib.dump(model, buf, compress=3)
+    return buf.getvalue()
+
+
+def load_model(data: bytes) -> dict:
+    """Unpickle a model.joblib. Unpickling runs code: load only artifacts this project wrote, after checking their
+    sha256 and the scikit-learn version they were written with (app/offline/import_model.py does both)."""
+    model = joblib.load(io.BytesIO(data))
+    if not isinstance(model, dict) or model.get("kind") != MODEL_KIND:
+        raise ValueError("not an anomaly blend model: expected a dict with kind " + MODEL_KIND)
+    return model
 
 
 def ranked_rows(pop: pd.DataFrame, score: pd.Series, top_reasons: int = 3) -> list[dict]:

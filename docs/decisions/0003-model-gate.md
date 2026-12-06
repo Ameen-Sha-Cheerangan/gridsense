@@ -7,7 +7,8 @@
 The brief (Figure 6) asks that a retrained model replaces the served one only when it is better, and that a bad
 release can be undone in one step. Training the models is slow, so they are trained offline (Google Colab or a
 stronger machine), imported and reused; `docker compose up`, the scheduler and CI never train (5 December 2026).
-The gate is how an imported model replaces the served one.
+The gate is how an imported model replaces the served one; the export, offline training and import are decision
+record 0005.
 
 ## Decision
 - Every model is registered in MLflow. The served version carries the alias **champion**; a newly trained version
@@ -53,7 +54,8 @@ The gate is how an imported model replaces the served one.
   new holdout"): the challenger is promoted only if lineage, sanity and budget pass, and the release row records
   who accepted it. This also covers the first models registered before holdouts were versioned.
 - Every decision (promote, reject, needs_reevaluation, rollback) is a row in the `model_releases` table
-  (who, when, from/to version, the checks) and in `audit_log`. `GET /api/v1/platform/releases` lists them.
+  (who, when, from/to version, the checks) and in `audit_log`. Importing an offline-trained model adds a `register`
+  row (from = champion, to = the new challenger) with its evidence and lineage (0005). `GET /api/v1/platform/releases` lists them.
 - After a promote or rollback the platform calls the owning service's `POST /api/v1/model/reload` and then its
   `/ready`, so the new champion is served at once instead of after the cache expires.
 - On promotion the old champion is appended to the `champion_history` tag of the registered model. Rejected or
@@ -65,8 +67,9 @@ The gate is how an imported model replaces the served one.
   succeeded, then runs at 02:00 IST: pipeline (retried with backoff) → live error scoring → monitoring → per model,
   score with the champion (registering the stand-in when there is none). With `RETRAIN_POLICY=off`, the default and
   the only value used in the stack and CI, a trigger is reported, never acted on (decision record 0004). It never
-  scores after a failed load. A challenger reaches the gate only when someone registers one (today `POST
-  /api/v1/{anomalies,forecast}/runs?retrain=true` by an admin; later the import of an offline-trained model); an admin
+  scores after a failed load. A challenger reaches the gate only when someone registers one: for anomaly-detector the import of an
+  offline-trained model (`python -m app.offline.import_model`, 0005), which sets the alias challenger and never
+  champion; for load-forecaster, until its import exists, `POST /api/v1/forecast/runs?retrain=true` by an admin. An admin
   then calls `POST /api/v1/platform/models/{name}/gate` (or the console button) and `/rollback`; both are written
   to `audit_log`, and the gate goes through the platform API so the release is recorded and the service reloaded.
 
@@ -75,8 +78,8 @@ The gate is how an imported model replaces the served one.
   pipeline's 4 minutes) and MLflow holds no training run, only the two `standin-…` evaluation runs.
 - The anomaly stand-in's PR-AUC sits under the metric name `blend_pr_auc` because the gate compares one named metric;
   the run's `gate_metric_note` parameter says so.
-- A trained anomaly champion is still re-scored with its own code, which refits Isolation Forest on today's meters;
-  that stays until imported models are applied as stored artifacts.
+- A trained anomaly champion is applied from its stored `model.joblib` (0005): the nightly run fits nothing, and a
+  rollback serves the previous champion's own stored model.
 
 ## Checked live (4 December 2026)
 Forecast challenger with equal WAPE was rejected (needs 2% better); anomaly challenger was promoted and then rolled

@@ -8,3 +8,5 @@ dist/
 .DS_Store
 mlruns/
 .deploy/
+# Offline training: exported snapshots and trained model artifacts (docs/decisions/0005)
+/offline/

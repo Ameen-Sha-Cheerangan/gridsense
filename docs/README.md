@@ -9,6 +9,7 @@
 | `decisions/0002-gateway-auth-and-cors.md` | One gateway, token checked in every service, CORS allow-list |
 | `decisions/0003-model-gate.md` | The written model-gate policy: the checks, margins, budgets, holdouts, rollback |
 | `decisions/0004-drift-and-staleness.md` | Drift detectors, thresholds, staleness and the retraining triggers |
+| `decisions/0005-models-trained-offline.md` | Models are trained offline: snapshot export, Colab training, import as challenger after re-scoring on the fixed holdout, then the gate |
 | `knowledge_evaluation.md` | Knowledge assistant evaluation: 61 questions with a held-out split, the five measures, failure analysis (retrieval or generation) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 

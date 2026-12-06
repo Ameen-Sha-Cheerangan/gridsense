@@ -28,8 +28,11 @@ the numbers below are ours and are kept in one place: `services/platform/app/ser
 - **What a trigger does: it marks the model "retrain needed", nothing more.** `RETRAIN_POLICY=off` is the default
   and the value used by the stack and CI. The trigger shows in Platform Health ("retrain needed" with the reasons),
   as the Prometheus gauge `gridsense_retrain_needed` and its alert `RetrainNeeded` (after 1 h), and in the
-  scheduler's log and nightly report (`retrain_needed`). The response is to train the model offline, import it and
-  let the gate decide. Every night, trigger or not, scores with the champion (forecasts and anomaly scores are
+  scheduler's log and nightly report (`retrain_needed`). The response is the offline path of decision record 0005:
+  export a snapshot, train it in Colab or on a stronger machine, import it as challenger (re-scored on the fixed
+  holdout in the stack), and let the gate decide. So "retraining trigger demonstrated" means trigger → export →
+  offline run → import → gate, each step leaving evidence (MLflow run, `register` and gate rows in `model_releases`).
+  Every night, trigger or not, scores with the champion (forecasts and anomaly scores are
   refreshed) and trains nothing; with no champion, the stand-in is registered first.
 - `RETRAIN_POLICY=triggered` (train on a trigger) and `always` remain only for a machine that is meant to train;
   neither is set anywhere in this repository. Any other value counts as `off`.
@@ -46,7 +49,8 @@ ServiceDown, PipelineStale, PipelineFailed and QuarantineHigh.
 
 ## Consequences
 - An alert is a prompt to look, not an automatic action; nothing in the stack retrains, and only the gate (0003)
-  changes what is served.
+  changes what is served. For a drift trigger, export the snapshot after the drift (its `data_version` shows which
+  data the new model saw).
 - On a fresh stack `RetrainNeeded` fires for both models until trained models are imported: the stand-ins are
   baselines, and the alert says so honestly.
 - Thresholds are revisited after the first month of live error scores.

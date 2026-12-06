@@ -15,6 +15,7 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 | Start everything (runs schema migrations first; on a fresh stack the scheduler loads the data and registers stand-in champions, about 5 minutes) | `docker compose up -d --build`, then `docker compose logs -f scheduler \| grep -m1 "first start: done"` |
 | Start from nothing | `docker compose down -v`, `docker compose up -d --build`, wait for "first start: done", `docker compose restart gateway` |
 | Load the data again (safe to rerun) | `docker compose run --rm pipeline` |
+| Train a model offline and bring it in (export, Colab, import, gate) | [Train a model offline](#train-a-model-offline-anomaly) |
 | Upload a new or corrected raw CSV | console → Platform Health → Raw data files, or `curl -X POST localhost:8080/api/v1/platform/raw-files -H "Authorization: Bearer $TOKEN" -F file=@meters.csv` (add `-F name=meter_readings/2024-10.csv.gz` for a monthly file) |
 | List the raw CSVs in storage | `docker compose exec platform-api python -m pipeline.raw_store list` |
 | Run the nightly cycle now | `docker compose exec scheduler python -m pipeline.scheduler --once` |
@@ -89,9 +90,54 @@ A promoted model behaves badly (complaints, error drift):
 1. Platform Health → Retraining triggers: the reasons. "The champion is a stand-in…" means no trained model has
    been imported yet; it is expected on a fresh stack.
 2. The stack never trains (`RETRAIN_POLICY=off`). Train the model offline (Google Colab or a stronger machine) on
-   the current data, import it as challenger, then gate it (console → Models → Gate). The gate keeps the champion
-   unless the new model beats it on the fixed holdout by the margin.
+   the current data, import it as challenger, then gate it (console → Models → Gate): see
+   [Train a model offline](#train-a-model-offline-anomaly). The gate keeps the champion unless the new model beats it
+   on the fixed holdout by the margin.
 3. Until then the champion keeps serving; nightly scoring continues.
+
+## Train a model offline (anomaly)
+Why and what is checked: `docs/decisions/0005-models-trained-offline.md`. Nothing here trains inside the stack. The
+commands work in PowerShell and bash from the repository root; `offline/` is ignored by git.
+
+1. **Export** a snapshot of the current data (under a minute; reads only):
+   `docker compose exec anomaly-api python -m app.offline.export --out /tmp/offline`.
+   The output gives `snapshot_id`, row counts and the copy command,
+   `docker compose cp anomaly-api:/tmp/offline/<snapshot_id>/. ./offline/<snapshot_id>` (create `offline/` in the
+   repository root once). Keep the `/.`: it copies the folder's contents, so the files land in the same place
+   whether or not the target exists. The same data gives the same `snapshot_id`.
+2. **Upload** the folder `offline/<snapshot_id>` to Google Drive as `MyDrive/gridsense/<snapshot_id>` (about 3 MB:
+   Parquet tables, `manifest.json`, the pipeline code, `requirements-train.txt`, `README.txt`). First turn off Drive →
+   Settings → "Convert uploads to Google Docs editor format": otherwise the `.txt` files become `.gdoc` stubs and the
+   pip cell finds no `requirements-train.txt`.
+3. **Train in Colab** (new notebook, CPU runtime is enough; training and the holdout evaluation take a few minutes). One cell each:
+   ```python
+   from google.colab import drive; drive.mount('/content/drive')
+   SNAP = '/content/drive/MyDrive/gridsense/<snapshot_id>'
+   !pip install -q -r "$SNAP/requirements-train.txt"
+   !cd "$SNAP/code" && python -B -m app.offline.train --snapshot "$SNAP" --out /content/drive/MyDrive/gridsense/models
+   ```
+   The last cell prints `model_folder`, `blend_pr_auc` against `baseline_pr_auc`, `sanity_passed` and `model_bytes`.
+   "training failed: scikit-learn … differs" means the pip cell failed or was skipped. pip's dependency warnings
+   about `google-colab` or `numba`, and pandas' warning about `bottleneck`, are harmless: the training runs in its own
+   process. Do not restart the session. No token, no repository clone. Do not commit the notebook or its outputs.
+   On a laptop instead: `pip install -r offline/<snapshot_id>/requirements-train.txt`, then from
+   `offline/<snapshot_id>/code`: `python -B -m app.offline.train --snapshot .. --out ../../models`.
+4. **Download** `MyDrive/gridsense/models/<model_id>` (Drive gives a zip; unzip it) to `offline/models/<model_id>`
+   (`model.joblib` and `metadata.json`).
+5. **Import** as challenger (re-scored here on the fixed holdout, nothing fitted; about 1 minute):
+   `docker compose cp ./offline/models/<model_id>/. anomaly-api:/tmp/<model_id>`, then
+   `docker compose exec anomaly-api python -m app.offline.import_model /tmp/<model_id> --by <your login>`.
+   Check `reproduced: true` (the stack got the same `blend_pr_auc` as Colab) and `sanity_passed: true`. "import
+   refused, nothing registered" names the failed check: damaged file, other scikit-learn, other pipeline code, or
+   labels that changed since the export (export and train again).
+6. **Gate**: console → Platform Health → Models → Gate, or
+   `curl -X POST localhost:8080/api/v1/platform/models/anomaly-detector/gate -H "Authorization: Bearer $TOKEN"`.
+   `promote` serves the imported model at once (its ranked list was written at import); `reject` says which check
+   failed.
+7. **Roll back** if needed: [Roll back a model](#roll-back-a-model).
+8. **Check**: Platform Health → Release history (or `GET /api/v1/platform/releases`) shows `register` (the import),
+   then `promote` or `reject`, then `rollback`. MLflow → run `imported-<model_id>` holds the evidence, the lineage
+   tags and both files. The Anomaly Inbox shows `anomaly-detector-v<N>`.
 
 ## Migration failed
 1. `docker compose logs migrate`.

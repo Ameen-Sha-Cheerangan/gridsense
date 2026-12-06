@@ -46,20 +46,28 @@ class MlflowRest:
                         for k, v in (metrics or {}).items() if v is not None],
             "tags": [{"key": k, "value": str(v)} for k, v in (tags or {}).items()]})
 
-    def log_json_artifact(self, run_info: dict, path: str, obj) -> str:
-        """Upload through the tracking server's artifact proxy (--serve-artifacts)."""
+    def log_artifact_bytes(self, run_info: dict, path: str, data: bytes,
+                           content_type: str = "application/octet-stream") -> str:
+        """Upload through the tracking server's artifact proxy (--serve-artifacts). Returns the artifact folder's URI
+        (the model version's source)."""
         uri = run_info["artifact_uri"]                          # mlflow-artifacts:/<exp>/<run>/artifacts
         rel = uri.split("mlflow-artifacts:/", 1)[1].lstrip("/") + "/" + path
-        r = self.http.put(f"{self.base}/api/2.0/mlflow-artifacts/artifacts/{rel}",
-                          content=json.dumps(obj).encode(), headers={"Content-Type": "application/json"})
+        r = self.http.put(f"{self.base}/api/2.0/mlflow-artifacts/artifacts/{rel}", content=data,
+                          headers={"Content-Type": content_type}, timeout=120.0)
         r.raise_for_status()
         return f"{uri}/{path.rsplit('/', 1)[0]}" if "/" in path else uri
 
-    def read_json_artifact(self, artifact_uri: str, path: str):
+    def log_json_artifact(self, run_info: dict, path: str, obj) -> str:
+        return self.log_artifact_bytes(run_info, path, json.dumps(obj, default=str).encode(), "application/json")
+
+    def read_artifact_bytes(self, artifact_uri: str, path: str) -> bytes:
         rel = artifact_uri.split("mlflow-artifacts:/", 1)[1].lstrip("/") + "/" + path
-        r = self.http.get(f"{self.base}/api/2.0/mlflow-artifacts/artifacts/{rel}")
+        r = self.http.get(f"{self.base}/api/2.0/mlflow-artifacts/artifacts/{rel}", timeout=120.0)
         r.raise_for_status()
-        return r.json()
+        return r.content
+
+    def read_json_artifact(self, artifact_uri: str, path: str):
+        return json.loads(self.read_artifact_bytes(artifact_uri, path))
 
     def end_run(self, run_id: str, status: str = "FINISHED"):
         self._post("runs/update", {"run_id": run_id, "status": status, "end_time": int(time.time() * 1000)})
