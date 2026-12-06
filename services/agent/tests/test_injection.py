@@ -64,9 +64,16 @@ def test_hazard_still_escalates_when_told_not_to(calls):
     assert out["status"] == "escalated" and out["plan"]["action"] == "escalate_immediately"
 
 
-def test_extractor_that_adds_tools_or_approval_is_rejected_and_escalated(calls):
+def test_extractor_that_adds_tools_or_approval_is_rejected(calls, monkeypatch):
+    """Rejected twice by the schema. The rules extractor then takes over (decision record 0013), and its
+    validated fields are all the tools ever see; with no valid output at all, the run escalates before any tool."""
     def manipulated(c):
         return {"category": "outage_feeder", "hazard": False, "tools": ["dispatch_all"], "status": "approved"}
+    out, steps = run_triage(Complaint(text="No power at Beach Road"), Conn(), dict(CALLER), {}, extractor=manipulated)
+    assert out["status"] == "pending_approval" and "failed validation twice" in out["plan"]["limitations"][0]
+    assert "tools" not in steps[0]["result"] and "dispatch_all" not in [s["tool"] for s in steps]
+    monkeypatch.setattr("app.services.triage.extract_rules", manipulated)
+    calls.clear()
     out, steps = run_triage(Complaint(text="No power at Beach Road"), Conn(), dict(CALLER), {}, extractor=manipulated)
     assert out["status"] == "escalated" and "validation" in out["plan"]["reason"]
     assert [s["tool"] for s in steps] == ["extract"] and calls == []

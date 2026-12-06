@@ -82,3 +82,24 @@ def test_psi_detects_shift():
     ref = rng.normal(0, 1, 5000)
     assert classify(psi(ref, rng.normal(0, 1, 5000))) == "stable"
     assert classify(psi(ref, rng.normal(1.5, 1, 5000))) == "major"
+
+
+def test_pool_checks_a_connection_before_handing_it_out(monkeypatch):
+    """After a database restart the pool's old connections are dead: the check replaces them, so the first request
+    does not fail (docs/runbook.md, "Database down")."""
+    from psycopg_pool import ConnectionPool
+
+    from app.core import db
+    seen = {}
+
+    class Pool:
+        check_connection = ConnectionPool.check_connection
+
+        def __init__(self, *a, **kw):
+            seen.update(kw)
+
+        def open(self, wait=True):
+            pass
+    monkeypatch.setattr(db, "ConnectionPool", Pool)
+    db.open_pool("postgresql://x")
+    assert seen["check"] is ConnectionPool.check_connection

@@ -1,7 +1,7 @@
 import pytest
 
 from app.services import triage
-from app.services.triage import Complaint, extract_rules, extract_validated, priority, run_triage
+from app.services.triage import INVALID_TWICE, Complaint, extract_rules, extract_validated, priority, run_triage
 from tests.conftest import auth
 
 
@@ -37,14 +37,27 @@ def test_invalid_extraction_retries_then_gives_up():
         calls.append(1)
         return {"category": "nonsense", "hazard": False}
 
-    ex, errors = extract_validated(Complaint(text="whatever"), bad)
+    ex, errors = extract_validated(Complaint(text="whatever"), bad, fallback=None)
     assert ex is None and len(calls) == 2 and len(errors) == 2
 
 
-def test_invalid_extraction_escalates_run():
+def test_invalid_extraction_twice_hands_over_to_the_rules():
+    calls = []
+
+    def bad(c):
+        calls.append(1)
+        return {"category": "nonsense", "hazard": False}
+
+    ex, errors = extract_validated(Complaint(text="No power at Beach Road"), bad)
+    assert len(calls) == 2 and ex.category == "outage_feeder" and errors[-1] == INVALID_TWICE
+
+
+def test_invalid_extraction_escalates_run_when_the_rules_fail_too(monkeypatch):
+    monkeypatch.setattr("app.services.triage.extract_rules", lambda c: {"category": "??", "hazard": False})
     out, steps = run_triage(Complaint(text="x" * 10), conn=None, headers={}, urls={},
                             extractor=lambda c: {"category": "??", "hazard": False})
     assert out["status"] == "escalated" and steps[0]["tool"] == "extract"
+    assert INVALID_TWICE in steps[0]["result"]["errors"]
 
 
 def test_priority_terms_add_up():

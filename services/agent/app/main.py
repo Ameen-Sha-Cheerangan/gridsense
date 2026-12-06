@@ -7,12 +7,17 @@ from app.api.v1 import routes
 from app.core.config import get_settings
 from app.core.db import open_pool
 from app.core.errors import register_error_handlers
+from app.core.llm import from_settings
 from app.core.observability import add_cors, add_request_middleware, setup_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.pool = open_pool(get_settings().database_url)  # once, not per request
+    settings = get_settings()
+    app.state.pool = open_pool(settings.database_url)  # once, not per request
+    # One language-model client for the process, so a cooldown after a 429 or timeouts holds across requests.
+    # With no key it is not configured and triage uses the rules (decision record 0013).
+    app.state.llm = from_settings(settings)
     yield
     app.state.pool.close()
 

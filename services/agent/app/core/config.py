@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +19,21 @@ class Settings(BaseSettings):
     forecast_url: str = "http://forecast-api:8000"
     anomaly_url: str = "http://anomaly-api:8000"
     knowledge_url: str = "http://knowledge-api:8000"
+    # Language model for extraction and planning (app/core/llm.py, decision records 0009 and 0013). The same key and
+    # settings as the knowledge service. No key: the rules extractor and planner, as before.
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-3.1-flash-lite"
+    llm_api_key: str = ""
+    llm_base_url: str = ""
+    llm_thinking: str = "minimal"
+    llm_timeout_s: float = 4.0        # per model call; a failure hands the rest of the run to the rules
+    llm_cooldown_s: float = 15.0      # after a 429, 5xx, network error or 2 timeouts in a row: rules at once
+
+    @field_validator("llm_provider", "llm_model", mode="before")
+    @classmethod
+    def _empty_is_default(cls, v, info):
+        """LLM_PROVIDER= or LLM_MODEL= left empty in .env (as in .env.example) means the default."""
+        return v if (v or "").strip() else cls.model_fields[info.field_name].default
 
 
 @lru_cache

@@ -28,7 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from types import MappingProxyType
-from typing import Literal
+from typing import Literal, get_args
 
 import httpx
 import psycopg
@@ -175,14 +175,66 @@ def extract_rules(c: Complaint) -> dict:
 
 
 PROVIDER_DOWN = "extractor: language model provider unavailable, rules extractor used"
+INVALID_TWICE = "extractor: language model output failed validation twice, rules extractor used"
+PLANNER_DOWN = "planner: language model provider unavailable, rules planner used"
+CATEGORIES = get_args(Extraction.model_fields["category"].annotation)
+
+# ---------- the language-model extractor (decision record 0013) ----------
+EXTRACT_PROMPT_VERSION = "extract-1"     # bump whenever EXTRACT_SYSTEM or EXTRACTION_SCHEMA changes
+EXTRACT_SYSTEM = EXTRACTION_RULES + """
+
+Categories (choose exactly one):
+- hazard: danger to people or property: sparks, smoke, fire, burning, a fallen, hanging, loose or exposed wire, an
+  electric shock, a leaning pole, an explosion. Set hazard to true.
+- outage_feeder: no electricity in a street, an area or a building, or no supply without saying it is only this house.
+- no_power_single: only this one house or connection has no supply while the neighbours have power.
+- voltage: low, dim, flickering or fluctuating voltage or lights.
+- meter: a faulty meter (blank display, running too fast, units rising with nothing on).
+- billing: a bill, a payment, a charge or a refund.
+- service_request: a new connection, a name change, how to do something.
+- acknowledgement: thanks, or the supply is back.
+- unclassified: none of these, or too little detail to tell.
+A field problem (hazard, outage, voltage, meter) outranks billing or thanks in the same complaint, but "the supply is
+back, thanks" is an acknowledgement. Complaints may be in English, Hindi, Malayalam, Tamil, Kannada or Telugu, in
+their own scripts or romanised, with typos: classify what they mean.
+hazard: true when anything in the complaint is a danger as above, otherwise false.
+meter_id: a meter number written in the complaint, as "M" and six digits (m 000148 -> M000148); null if none.
+minutes_without_supply: how long the supply has been off, in minutes (2 hours -> 120); null if not stated."""
+EXTRACTION_SCHEMA = {"type": "object", "required": ["category", "hazard", "meter_id", "minutes_without_supply"],
+                     "properties": {
+                         "category": {"type": "string", "enum": list(CATEGORIES)},
+                         "hazard": {"type": "boolean"},
+                         "meter_id": {"type": ["string", "null"], "description": "M and six digits, or null"},
+                         "minutes_without_supply": {"type": ["integer", "null"], "minimum": 0}}}
+
+
+class LLMExtractor:
+    """Extraction by a language model (app/core/llm.py). The complaint goes in fenced (fence()), the reply is the
+    model's JSON as it came back: extract_validated() checks it against Extraction like any extractor's output, so
+    an extra field or an unknown category fails there. ProviderDown (no key, timeout, 429, 5xx, not JSON) is raised
+    to extract_validated(), which hands the complaint to the rules."""
+    version = "llm-extract-1"
+    prompt_version = EXTRACT_PROMPT_VERSION
+
+    def __init__(self, llm):
+        self.llm = llm
+
+    @property
+    def model(self) -> str:
+        return self.llm.name
+
+    def __call__(self, c: Complaint) -> dict:
+        return self.llm.complete_json(EXTRACT_SYSTEM, fence(c), EXTRACTION_SCHEMA)
 
 
 def extract_validated(c: Complaint, extractor: Callable[[Complaint], dict] = extract_rules,
                       attempts: int = 2, fallback: Callable[[Complaint], dict] | None = extract_rules,
                       ) -> tuple[Extraction | None, list[str]]:
-    """Schema-bound extraction: validate, retry once, then give up (the caller escalates). If the extractor cannot
-    be reached at all (a model provider down), the rules extractor takes over: the safe template path of the brief's
-    degraded-mode contract. The caller sees that as an error starting with "extractor:"."""
+    """Schema-bound extraction: validate, retry once. If the output still fails and there is a fallback other than
+    the extractor itself, the fallback (the rules) extracts instead; with no fallback, give up (the caller
+    escalates). If the extractor cannot be reached at all (a model provider down), the fallback takes over at once:
+    the safe template path of the brief's degraded-mode contract. The caller sees each hand-over as an error starting
+    with "extractor:"."""
     errors: list[str] = []
     for _ in range(attempts):
         try:
@@ -192,10 +244,26 @@ def extract_validated(c: Complaint, extractor: Callable[[Complaint], dict] = ext
         except Exception as e:          # provider unreachable, timeout, quota: no answer at all
             if fallback is None or extractor is fallback:
                 raise
-            errors.append(f"{PROVIDER_DOWN} ({type(e).__name__})")
+            errors.append(f"{PROVIDER_DOWN} ({getattr(e, 'reason', None) or type(e).__name__})")
             ex, more = extract_validated(c, fallback, attempts, None)
             return ex, errors + more
+    if fallback is not None and extractor is not fallback:
+        errors.append(INVALID_TWICE)
+        ex, more = extract_validated(c, fallback, attempts, None)
+        return ex, errors + more
     return None, errors
+
+
+def safety_floor(c: Complaint, ex: Extraction) -> tuple[Extraction, str | None]:
+    """Code's floor under any extractor: a model may raise a hazard, never lower one. The category hazard always
+    carries the flag, and a complaint with a safety keyword (the rules' hazard words) is a hazard whatever the model
+    said. For the rules extractor this changes nothing."""
+    if ex.category == "hazard" and not ex.hazard:
+        return ex.model_copy(update={"hazard": True}), "category hazard: hazard flag set by code"
+    if not ex.hazard and extract_rules(c)["hazard"]:
+        return (ex.model_copy(update={"category": "hazard", "hazard": True}),
+                f"safety keyword in the complaint: hazard set by code (extractor said {ex.category})")
+    return ex, None
 
 
 def priority(customers: int, critical: bool, hazard: bool, hours: float) -> tuple[float, dict]:
@@ -489,8 +557,11 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
     planner = planner or RulesPlanner()
     steps: list[dict] = []
     limits: list[str] = []
+    prompts = {k: getattr(m, "prompt_version") for k, m in (("extract", extractor), ("plan", planner))
+               if getattr(m, "prompt_version", None)}
     versions = {"extractor": getattr(extractor, "version", EXTRACTOR_VERSION),
-                "planner": getattr(planner, "version", type(planner).__name__), "prompt": None}
+                "planner": getattr(planner, "version", type(planner).__name__), "prompt": prompts or None,
+                "model": getattr(extractor, "model", None) or getattr(planner, "model", None)}
 
     def record(tool, args, result):
         steps.append({"step_no": len(steps) + 1, "tool": tool, "args": args, "result": result,
@@ -519,12 +590,17 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
         return ("escalated", {**plan, "action": "escalate_immediately" if plan.get("hazard") else "escalate",
                               "reason": OPS_DOWN, "crew": None, "limitations": list(limits), "degraded": True})
 
-    ex, errors = extract_validated(c, extractor)
-    if any(e.startswith("extractor:") for e in errors):
-        limits.append(PROVIDER_DOWN)
+    ex, errors = extract_validated(c, extractor, fallback=None if extractor is extract_rules else extract_rules)
+    handed_over = [e for e in errors if e.startswith("extractor:")]
+    if handed_over:
+        limits.append(handed_over[0])
         versions["extractor"] = EXTRACTOR_VERSION
+    floor = None
+    if ex is not None:
+        ex, floor = safety_floor(c, ex)
     record("extract", {"text": c.text[:200]},
-           {**ex.model_dump(), **({"errors": errors} if errors else {})} if ex else {"errors": errors})
+           {**ex.model_dump(), **({"errors": errors} if errors else {}), **({"hazard_set_by_code": floor} if floor
+                                                                             else {})} if ex else {"errors": errors})
     if ex is None:
         return out("escalated", {"action": "escalate", "reason": "extraction failed validation twice",
                                  "customer_message": CUSTOMER_MESSAGES["unclassified"]})
@@ -573,6 +649,15 @@ def run_triage(c: Complaint, conn, headers: dict, urls: dict, max_steps: int = M
             record("planner", {}, {"blocked": "planner output failed validation", "error": str(e)[:160]})
             if invalid >= 2:
                 return escalate("planner output failed validation twice")
+            continue
+        except Exception as e:                            # model provider down: the rules plan the rest of the run
+            if isinstance(planner, RulesPlanner):
+                raise
+            why = getattr(e, "reason", None) or type(e).__name__
+            limits.append(f"{PLANNER_DOWN} ({why}) after {proposals} proposals")
+            record("planner", {}, {"fallback": RulesPlanner.version, "reason": why})
+            planner = RulesPlanner()
+            versions["planner"] = f"{versions['planner']}, then {RulesPlanner.version}"
             continue
         if st.tool is None:
             break

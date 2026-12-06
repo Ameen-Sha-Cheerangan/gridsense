@@ -17,7 +17,9 @@
 | `decisions/0010-knowledge-documents-and-index.md` | Knowledge index built at start and checked by `/ready`; uploaded PDFs kept in Postgres and indexed at once; versions; `index_version` from `MODEL_VERSION`; hand-off clauses yield to the procedure they name |
 | `decisions/0011-chunking.md` | Chunk sizes and overlaps measured (clause chunks against fixed windows): clause chunks, 120-word cap, 20-word overlap |
 | `decisions/0012-grounded-answers.md` | Grounded answers: claims with passage ids, every claim checked in code (numbers, wording), caveat or refusal; measured against the quote path |
-| `agent_evaluation.md` | Operations agent scenario suite: 73 scenarios run 5 times each, the six measures of brief 8.5, failure analysis |
+| `decisions/0013-agent-language-model.md` | The agent's Gemini extractor and planner: what each sees, code's checks, the hand-over to the rules, versions on every run, measured against the rules |
+| `decisions/0014-holiday-calendar-q4-2024.md` | Holidays for October to December 2024: a documented supplement loaded with the raw calendar; source, and why the dates are illustrative |
+| `agent_evaluation.md` | Operations agent scenario suite: 74 scenarios run 5 times each, the six measures of brief 8.5, failure analysis; the Gemini extractor and planner against the rules (§9) |
 | `knowledge_evaluation.md` | Knowledge assistant evaluation: 85 questions with a fresh held-out split, the five measures for the quote path and the language model, failure analysis (retrieval, generation, fallback) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 

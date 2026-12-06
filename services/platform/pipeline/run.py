@@ -31,6 +31,8 @@ log = logging.getLogger("pipeline")
 REPORT = Path(os.environ.get("REPORT_PATH", "/reports/data_quality_report.md"))
 STORE = None                     # opened on first use; tests may set a LocalStore
 SOURCES: dict[str, dict] = {}    # name -> {bytes, sha256}: what this run read (the run's manifest)
+# Documented supplements shipped with the pipeline, never written into the raw zone (decision record 0014).
+SUPPLEMENTS = Path(__file__).resolve().parent / "supplements"
 
 
 def store():
@@ -52,6 +54,20 @@ def read_raw(name: str) -> pd.DataFrame:
     df["_raw"] = raw_line                # original values, kept for quarantine records
     df["_row"] = df.index + 2            # line number in the file, header is line 1
     return df
+
+
+def read_supplement(name: str) -> pd.DataFrame:
+    """A documented supplement (pipeline/supplements/), recorded in the manifest like a raw file, as supplements/<name>."""
+    data = (SUPPLEMENTS / name).read_bytes()
+    SOURCES[f"supplements/{name}"] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    return pd.read_csv(io.BytesIO(data), dtype=str, keep_default_na=False, na_values=[""])
+
+
+def holidays() -> pd.DataFrame:
+    """The raw calendar (January 2023 to September 2024) plus the October to December 2024 supplement, so the
+    forecast's holiday feature covers the review period. A date in both keeps the raw row."""
+    h = pd.concat([read_raw("holidays.csv")[["date", "name", "note"]], read_supplement("holidays_2024q4.csv")])
+    return h.drop_duplicates("date", keep="first").rename(columns={"date": "day"}).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------- per-file cleaning
@@ -172,7 +188,7 @@ def clean_events(q: Quarantine, feeders: pd.DataFrame, meters: pd.DataFrame) -> 
     i = q.add(i, ~i["meter_id"].isin(meters["meter_id"]), "unknown_meter", "inspections.csv")
 
     cr = read_raw("crews.csv")
-    h = read_raw("holidays.csv").rename(columns={"date": "day"})
+    h = holidays()
     return {
         "outage_events": o[["event_id", "feeder_id", "start_ts", "end_ts", "cause", "planned"]],
         "complaints": c[["complaint_id", "received_ts", "channel", "consumer_ref", "area_text", "text"]],
@@ -244,6 +260,22 @@ def write_report(run_id: str, stats: dict, q: Quarantine, frames: dict[str, pd.D
               "- Gaps of up to 2 hours are interpolated and flagged `is_estimated = true`. Longer gaps are absent rows, never zeros.",
               "- Readings flagged `E` in the source are kept with `is_estimated = true`. Exclude them from features where they distort statistics.",
               "- Rows above 3 x sanctioned kW (meters) or 2.5 x rated kW (feeders) are in quarantine, not in the tables.",
+              "- `holidays` is the raw calendar plus `pipeline/supplements/holidays_2024q4.csv` (October to December "
+              "2024, decision record 0014). Both are illustrative: verify dates before relying on them.",
+              "", "## Issues not resolved and what we may have missed", "",
+              "- **Thresholds are loose.** 3 x sanctioned kW and 2.5 x rated kW catch impossible values only; kept values "
+              "still reach about 3.0 x and 2.3 x, so smaller spikes pass through (decision record 0001).",
+              "- **Interpolated weather hours are not flagged per row**: the `weather` table has no `is_estimated` "
+              "column, so they are only counted here.",
+              "- **Gaps over 2 hours stay missing.** Features that need a full day (lags, daily totals) see holes "
+              "there; nothing fills them.",
+              "- **The holiday calendar is illustrative**, the October to December 2024 part included. Regional "
+              "holidays (for example a second Diwali day) and local events are not in it.",
+              "- **Rules were set on January 2023 to September 2024.** The review data (October to December 2024) may "
+              "bring new units, formats or loads above the thresholds; the quarantine counts above are the first "
+              "place to look.",
+              "- **Not checked:** whether meters on a feeder add up to the feeder's load, whether complaint areas "
+              "match the feeder list exactly, and duplicates that differ in more than the key columns.",
               ""]
     text = "\n".join(lines)
     try:                                 # a local copy for the repo; the stored copy is saved with the run
