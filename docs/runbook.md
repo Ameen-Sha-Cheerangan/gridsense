@@ -17,6 +17,8 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 | Load the data again (safe to rerun) | `docker compose run --rm pipeline` |
 | Train a model offline and bring it in (export, Colab, import, gate) | [Train a model offline](#train-a-model-offline-anomaly) |
 | Upload a new or corrected raw CSV | console → Platform Health → Raw data files, or `curl -X POST localhost:8080/api/v1/platform/raw-files -H "Authorization: Bearer $TOKEN" -F file=@meters.csv` (add `-F name=meter_readings/2024-10.csv.gz` for a monthly file) |
+| Add or update a procedure document (PDF) | `curl -X POST localhost:8080/api/v1/documents -H "Authorization: Bearer $ADMIN_TOKEN" -F file=@SOP-07_storm_response_v1.0.pdf -F title="Storm Response" -F version=1.0`: indexed at once, kept in Postgres (`knowledge_documents`) across restarts. A new current version of a document retires the older one from answers. Check: `GET /api/v1/documents` |
+| Switch the knowledge service's language model or provider | set `LLM_MODEL` (and `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` for another provider) in `.env`, then `docker compose up -d knowledge-api` (a restart does not reread `.env`); empty `LLM_API_KEY` to answer by quoting only. Check `/model-info` (`llm`), then rerun `python -m eval.run_eval ../../data/raw/documents --live` in `services/knowledge` and compare with decision record 0012 |
 | List the raw CSVs in storage | `docker compose exec platform-api python -m pipeline.raw_store list` |
 | Run the nightly cycle now | `docker compose exec scheduler python -m pipeline.scheduler --once` |
 | What the models are and whether they need retraining | console → Platform Health → Models ("stand-in, not trained") and Retraining triggers, or `curl -s localhost:8080/api/v1/platform/monitoring -H "Authorization: Bearer $TOKEN"` (`retrain`, `standin_champions`) |
@@ -35,6 +37,9 @@ TOKEN=$(curl -s localhost:8080/api/v1/auth/login -H 'content-type: application/j
 | RetrainNeeded | a model's trigger held for 1 h (drift, error, labels, no champion, or a stand-in champion) | [Retrain needed](#retrain-needed) |
 | Panels empty after `up` on a fresh stack | the first start is still loading (about 5 minutes) or failed | [First start](#first-start) |
 | Console shows "Service unavailable" with a request ID | one backend is down; the other panels still work | search the logs for the request ID |
+| knowledge-api `/ready` 503 with `"index": "building"` or `"loading_uploads"` | the index is being built after a start (seconds), or the uploaded documents wait for the database | wait; if it stays, `docker compose logs knowledge-api` ("uploaded documents not loaded yet": [Database down](#service-down)) |
+| knowledge-api `/ready` 503 with `"index": "failed"` | a shipped PDF in `data/raw/documents` could not be read | `docker compose logs knowledge-api \| grep "index build failed"`, remove or replace the file, `docker compose restart knowledge-api` |
+| Knowledge answers say "Language model unavailable (...): this answer quotes the best matching passage" | no `LLM_API_KEY` in `.env`, or the provider timed out, rate limited (429) or failed; answers quote until it is back | `docker compose exec knowledge-api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/model-info').read())"`: `llm.configured`, `llm.cooling_down_s`, `llm.last_failure`. A cooldown ends by itself (15 s, or the provider's `Retry-After`). Daily free-tier quota: wait, or set another key or model |
 | `migrate` exited with an error | a migration failed, or an applied file was edited | [Migration failed](#migration-failed) |
 
 ## Service down

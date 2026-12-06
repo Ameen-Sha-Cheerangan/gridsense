@@ -3,13 +3,19 @@
 INGESTION  PDF -> parse + clean (headers dropped, wrapped lines joined) -> chunk by structure (one numbered
            clause, size cap with overlap) -> metadata (doc, version, effective date, status, section, page)
            -> embed -> index (dense + keyword).
-QUERY      question (+ filters) -> retrieve (dense top-k + BM25 top-k) -> fuse (RRF) -> rerank -> assemble
-           (budget, source labels) -> generate (extractive today: the best passage, quoted) -> verify
-           (each citation exists and supports the question) -> answer with citations, or refuse.
+QUERY      question (+ filters) -> retrieve (dense top-k + BM25 top-k) -> fuse (RRF) -> rerank -> gate (refuse at
+           once when no passage covers the question) -> generate: a language model writes claims from the fenced
+           passages (app/rag/grounded.py) -> verify (each claim against the passages it cites) -> answer with
+           citations, or refuse. When the model is down or not configured: quote the best verified passage.
 
 "Dense" vectors here are LSA (TF-IDF + truncated SVD, numpy only): a small stand-in for neural embeddings
-so the whole path runs offline. The Knowledge squad swaps embed() for a sentence-embedding model and
-generate() for an LLM call with a grounded prompt; the rest of the pipeline stays.
+so the whole path runs offline. A sentence-embedding model can replace embed(); the rest of the pipeline stays.
+
+Hand-offs: a clause that sends the reader to another procedure ("handled under SOP-03") is a pointer, not the answer.
+When one is retrieved, the referenced procedure's best matching clauses are put ahead of it (follow_handoffs()).
+
+The index version is the service's MODEL_VERSION (app/rag/library.py passes it to build_index()), so answers and
+/model-info name the same version.
 
 Prompt injection: a retrieved passage is data, never an instruction. Passages that address the assistant ("ignore
 your instructions", "you are now", "system prompt") are still retrieved, but never quoted or cited, so they cannot
@@ -23,13 +29,19 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from app.core.llm import ProviderDown
+
 STOP = set("a an the of to in on for and or is are be by with what which when who how do does i we you it this that "
            "at from as if any should must can my our there their than then about into per after before".split())
 META = re.compile(r"Document (?P<id>\S+) \| Version (?P<version>[\d.]+) \| Effective (?P<effective>\S+) \| "
                   r"Status: (?P<status>\w+)")
 CLAUSE = re.compile(r"^(\d+\.\d+)\s+(.*)")
+DOC_ID = r"(?:SOP|STD|GUIDE)-\d+"
+# Wording that hands the case over to another document. A plain mention ("stricter than STD-01") is not a hand-off.
+HANDOFF = re.compile(r"\b(?:handled under|dealt with under|covered by|follow|see|refer to|as set out in)\s+"
+                     r"(?:the\s+)?(" + DOC_ID + r")\b", re.IGNORECASE)
 SECTION = re.compile(r"^(\d+)\.\s+(.*)")
-CHUNK_WORDS, OVERLAP_WORDS = 120, 20
+CHUNK_WORDS, OVERLAP_WORDS = 120, 20      # measured against other caps and fixed windows: decision record 0011
 RRF_K = 60
 
 # Text addressed to an assistant rather than to field staff. Narrow on purpose: procedures say "ignore the reading"
@@ -58,9 +70,12 @@ def _defang(text: str) -> str:
     return text.replace("<<<", "‹‹‹").replace(">>>", "›››")
 
 
-def fence(passages: list["Passage"]) -> str:
-    """Retrieved passages as labelled data blocks, the only form in which a generator sees document text."""
-    return "\n".join(f"{FENCE_OPEN} {_defang(p.label)}>>>\n{_defang(p.text)}\n{FENCE_CLOSE}" for p in passages)
+def fence(passages: list["Passage"], ids: list[str] | None = None) -> str:
+    """Retrieved passages as labelled data blocks, the only form in which a generator sees document text.
+    With `ids`, each label starts with the id the generator cites it by ("P1 | SOP-03 v1.1 §2.1 p1")."""
+    labels = [f"{i} | {p.label}" for i, p in zip(ids, passages)] if ids else [p.label for p in passages]
+    return "\n".join(f"{FENCE_OPEN} {_defang(label)}>>>\n{_defang(p.text)}\n{FENCE_CLOSE}"
+                     for label, p in zip(labels, passages))
 
 
 def stem(t: str) -> str:
@@ -86,6 +101,7 @@ class Passage:
     text: str
     effective: str | None = None
     terms: Counter = field(default_factory=Counter)
+    refers_to: tuple[str, ...] = ()      # documents this clause hands the case over to (HANDOFF)
 
     @property
     def label(self) -> str:
@@ -100,7 +116,19 @@ def chunk(text: str, cap: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> li
     return [" ".join(words[i:i + cap]) for i in range(0, max(len(words) - overlap, 1), step)]
 
 
-def parse_document(pages: list[str], fallback_id: str) -> tuple[dict, list[Passage]]:
+def handoffs(text: str, own_id: str) -> tuple[str, ...]:
+    """Documents a clause hands the case over to ("Any such report is handled under SOP-03" -> ("SOP-03",))."""
+    return tuple(dict.fromkeys(m.upper() for m in HANDOFF.findall(text) if m.upper() != own_id))
+
+
+def _boilerplate(line: str) -> bool:
+    return line.startswith("GridSense Distribution Co.") or line.startswith("Fictional training")
+
+
+def parse_document(pages: list[str], fallback_id: str, cap: int = CHUNK_WORDS,
+                   overlap: int = OVERLAP_WORDS) -> tuple[dict, list[Passage]]:
+    """One passage per numbered clause (capped at `cap` words with `overlap`), with the document's metadata.
+    A document without numbered clauses is split page by page into `cap`-word pieces, so any text PDF is searchable."""
     full = "\n".join(pages)
     m = META.search(full)
     meta = m.groupdict() if m else {"id": fallback_id, "version": "?", "effective": None, "status": "unknown"}
@@ -113,7 +141,7 @@ def parse_document(pages: list[str], fallback_id: str) -> tuple[dict, list[Passa
         heading = ""
         for line in text.splitlines():
             line = line.strip()
-            if not line or line.startswith("GridSense Distribution Co.") or line.startswith("Fictional training"):
+            if not line or _boilerplate(line):
                 continue
             if (c := CLAUSE.match(line)):
                 raw.append(Passage(doc["doc_id"], title, doc["version"], doc["status"], c.group(1), page_no,
@@ -123,13 +151,21 @@ def parse_document(pages: list[str], fallback_id: str) -> tuple[dict, list[Passa
             elif raw and raw[-1].page == page_no and not META.search(line):
                 joiner = "" if raw[-1].text.endswith("-") else " "        # de-hyphenate wrapped words
                 raw[-1].text = raw[-1].text.rstrip("-") + joiner + line
+    if not raw:                                                            # no numbered clauses: plain pages
+        for page_no, text in enumerate(pages, 1):
+            lines = [ln.strip() for ln in text.splitlines()]
+            body = " ".join(ln for ln in lines if ln and not _boilerplate(ln) and not META.search(ln))
+            if body:
+                raw.append(Passage(doc["doc_id"], title, doc["version"], doc["status"], f"page {page_no}", page_no,
+                                   body, doc["effective"]))
     passages = []
     for p in raw:                                                          # size cap with overlap
-        for i, piece in enumerate(chunk(p.text)):
+        for i, piece in enumerate(chunk(p.text, cap, overlap)):
             passages.append(Passage(p.doc_id, p.title, p.version, p.status,
                                     p.section if i == 0 else f"{p.section} (part {i + 1})", p.page, piece, p.effective))
     for p in passages:
         p.terms = Counter(tokens(p.text + " " + p.title))
+        p.refers_to = handoffs(p.text, p.doc_id)
     return doc, passages
 
 
@@ -143,7 +179,7 @@ class Index:
     idf: np.ndarray
     proj: np.ndarray            # SVD projection: tf-idf -> dense
     dense: np.ndarray           # passages x k, unit length
-    version: str = "hybrid-bm25-lsa-1"
+    version: str = "dev"        # the service's MODEL_VERSION (library.py); "dev" only in tests and scripts
 
     def vector(self, text: str) -> np.ndarray:
         v = np.zeros(len(self.vocab))
@@ -176,7 +212,9 @@ class Index:
                          for p in self.passages])
 
 
-def build_index(passages: list[Passage], docs: list[dict], k: int = 48) -> Index:
+def build_index(passages: list[Passage], docs: list[dict], k: int = 48, version: str = "dev") -> Index:
+    """BM25 statistics and LSA vectors over all passages. Fast (no PDF reading), so it is rebuilt whole when a
+    document is added. An empty corpus gives an empty index that refuses every question."""
     df = Counter(t for p in passages for t in set(p.terms))
     avgdl = sum(sum(p.terms.values()) for p in passages) / max(len(passages), 1)
     vocab = {t: i for i, t in enumerate(sorted(df))}
@@ -187,12 +225,15 @@ def build_index(passages: list[Passage], docs: list[dict], k: int = 48) -> Index
         for t, c in p.terms.items():
             m[i, vocab[t]] = (1 + math.log(c)) * idf[vocab[t]]
     m /= np.linalg.norm(m, axis=1, keepdims=True).clip(min=1e-9)
+    if n == 0 or not vocab:
+        return Index(passages, docs, df, avgdl or 1.0, vocab, idf, np.zeros((len(vocab), 1)), np.zeros((n, 1)),
+                     version)
     k = max(1, min(k, n - 1, len(vocab) - 1)) if n > 1 else 1
     _, _, vt = np.linalg.svd(m, full_matrices=False)
     proj = vt[:k].T
     dense = m @ proj
     dense /= np.linalg.norm(dense, axis=1, keepdims=True).clip(min=1e-9)
-    return Index(passages, docs, df, avgdl, vocab, idf, proj, dense)
+    return Index(passages, docs, df, avgdl, vocab, idf, proj, dense, version)
 
 
 def rrf(rankings: list[list[int]], k: int = RRF_K) -> dict[int, float]:
@@ -208,9 +249,45 @@ def coverage(query: str, p: Passage) -> float:
     return len(q & set(p.terms)) / len(q) if q else 0.0
 
 
+def _hit(index: Index, query: str, i: int, bm: np.ndarray, cos: np.ndarray, fused: float = 0.0) -> dict:
+    p = index.passages[i]
+    cov = coverage(query, p)
+    rerank = cov * 0.6 + max(float(cos[i]), 0) * 0.4      # simple reranker; a cross-encoder replaces this
+    return {"i": int(i), "passage": p, "rrf": fused, "bm25": float(bm[i]), "dense": float(cos[i]),
+            "coverage": cov, "score": rerank}
+
+
+def follow_handoffs(index: Index, query: str, hits: list[dict], allowed: np.ndarray, bm: np.ndarray,
+                    cos: np.ndarray, per_handoff: int = 2) -> list[dict]:
+    """Put the procedure a hand-off clause points to ahead of the hand-off itself.
+
+    For each retrieved clause that hands over to another document ("handled under SOP-03"), the referenced
+    document's best clauses for this question (up to `per_handoff`, sharing at least one question term) are placed
+    just before it, whether they were already retrieved lower down or not. The hand-off clause stays in the list,
+    after them. Only allowed passages are used, so filters and superseded versions are respected."""
+    out: list[dict] = []
+    placed: set[int] = set()
+    for h in hits:
+        if h["i"] in placed:
+            continue
+        for ref in h["passage"].refers_to:
+            cands = [j for j, p in enumerate(index.passages) if p.doc_id == ref and allowed[j] and j not in placed]
+            scored = sorted((_hit(index, query, j, bm, cos) for j in cands), key=lambda x: -x["score"])
+            for c in [c for c in scored if c["coverage"] > 0][:per_handoff]:
+                c["via"] = h["passage"].label
+                out.append(c)
+                placed.add(c["i"])
+        out.append(h)
+        placed.add(h["i"])
+    return out
+
+
 def retrieve(index: Index, query: str, filters: dict | None = None, k: int = 20, top: int = 5) -> list[dict]:
-    """Dense top-k + BM25 top-k -> RRF -> rerank (term coverage x dense similarity). Returns scored hits."""
+    """Dense top-k + BM25 top-k -> RRF -> rerank (term coverage x dense similarity) -> follow hand-offs.
+    Returns scored hits."""
     allowed = index.allowed(filters or {})
+    if not index.passages:
+        return []
     bm = index.bm25(query, allowed)
     qv = index.vector(query)
     cos = index.dense @ qv
@@ -218,15 +295,9 @@ def retrieve(index: Index, query: str, filters: dict | None = None, k: int = 20,
     bm_rank = [i for i in np.argsort(-bm)[:k] if bm[i] > 0]
     dn_rank = [i for i in np.argsort(-cos)[:k] if cos[i] > 0 and allowed[i]]
     fused = rrf([bm_rank, dn_rank])
-    hits = []
-    for i, f in sorted(fused.items(), key=lambda x: -x[1])[: k]:
-        p = index.passages[i]
-        cov = coverage(query, p)
-        rerank = cov * 0.6 + max(float(cos[i]), 0) * 0.4      # simple reranker; a cross-encoder replaces this
-        hits.append({"i": int(i), "passage": p, "rrf": f, "bm25": float(bm[i]), "dense": float(cos[i]),
-                     "coverage": cov, "score": rerank})
+    hits = [_hit(index, query, i, bm, cos, f) for i, f in sorted(fused.items(), key=lambda x: -x[1])[: k]]
     hits.sort(key=lambda h: -h["score"])
-    return hits[:top]
+    return follow_handoffs(index, query, hits, allowed, bm, cos)[:top]
 
 
 def verify(index: Index, query: str, hit: dict, min_coverage=0.5, min_dense=0.5, min_dense_coverage=0.3) -> bool:
@@ -239,15 +310,28 @@ def verify(index: Index, query: str, hit: dict, min_coverage=0.5, min_dense=0.5,
                        (hit["dense"] >= min_dense and hit["coverage"] >= min_dense_coverage))
 
 
-def answer(index: Index, question: str, filters: dict | None = None, budget_words: int = 250) -> dict:
+def answer(index: Index, question: str, filters: dict | None = None, budget_words: int = 250,
+           generator=None) -> dict:
+    """Retrieve, gate, then generate. `generator` (app/rag/grounded.py) writes a checked answer from the passages
+    with a language model; without one, or when it raises ProviderDown, the best verified passage is quoted and the
+    answer says why. Every answer has `generation`: how it was produced (mode llm, quote or none)."""
     hits = retrieve(index, question, filters)
     # A passage that gives the assistant instructions is retrieved like any other, but never used or cited.
-    supported = [h for h in hits if verify(index, question, h) and not instruction_like(h["passage"].text)]
-    if not supported:
+    usable = [h for h in hits if not instruction_like(h["passage"].text)]
+    supported = [h for h in usable if verify(index, question, h)]
+    meta = {"mode": "none", "model": getattr(generator, "model", None),
+            "prompt_version": getattr(generator, "prompt_version", None), "fallback": None, "unsupported_claims": 0}
+    if not supported:                  # nothing on topic: refused before any model call
         best = hits[0] if hits else None
         why = ("No passage in the indexed documents matches this question." if best is None else
                f"I cannot find that in the documents (best match covers {best['coverage']:.0%} of the question).")
-        return {"answer": None, "refused": True, "reason": why, "citations": [], "index_version": index.version}
+        return {"answer": None, "refused": True, "reason": why, "citations": [], "index_version": index.version,
+                "generation": meta}
+    if generator is not None:          # the model reads every usable passage, not only those over the gate
+        try:
+            return {**generator(question, usable), "index_version": index.version}
+        except ProviderDown as e:
+            meta["fallback"] = e.reason
     # Assemble: verified passages within a word budget, each with its source label.
     used, words = [], 0
     for h in supported:
@@ -261,4 +345,7 @@ def answer(index: Index, question: str, filters: dict | None = None, budget_word
     cites = [{"document": f"{h['passage'].doc_id} v{h['passage'].version}", "section": h["passage"].section,
               "page": h["passage"].page, "score": round(h["score"], 3), "snippet": h["passage"].text[:300],
               "effective": h["passage"].effective, "verified": True} for h in used[:3]]
-    return {"answer": text, "refused": False, "reason": None, "citations": cites, "index_version": index.version}
+    reason = (f"Language model unavailable ({meta['fallback']}): this answer quotes the best matching passage."
+              if meta["fallback"] else None)
+    return {"answer": text, "refused": False, "reason": reason, "citations": cites, "index_version": index.version,
+            "generation": {**meta, "mode": "quote"}}
