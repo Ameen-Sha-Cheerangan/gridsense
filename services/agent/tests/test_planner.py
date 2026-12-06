@@ -186,7 +186,7 @@ def test_model_provider_down_falls_back_to_the_rules(svc):
     def down(c):
         raise ConnectionError("provider unreachable")
     out, steps = run_triage(Complaint(text="No power at Beach Road"), Conn(), {}, {}, extractor=down)
-    assert out["status"] == "pending_approval" and PROVIDER_DOWN in out["plan"]["limitations"]
+    assert out["status"] == "pending_approval" and out["plan"]["limitations"][0].startswith(PROVIDER_DOWN)
     assert steps[0]["result"]["category"] == "outage_feeder"
 
 

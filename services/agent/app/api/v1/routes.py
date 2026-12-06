@@ -1,9 +1,8 @@
 """Operations Agent API (contracts/api/agent.yaml). Thin HTTP layer; the logic is in app/services/triage.py.
 
-Model "rules-2": no LLM yet (extractor rules-2, planner rules-planner-1; versions on every plan). To add one, pass
-an LLM-backed extractor and planner to run_triage(): the extractor's output is validated against Extraction, retried
-once, then escalated, with the rules as the fallback when the provider is down; the planner's proposals are checked
-by code exactly like the rules planner's.
+Extraction and planning: with LLM_API_KEY set, a language model (app/core/llm.py, decision record 0013) extracts
+(LLMExtractor) and the rules take over when it is down or its output fails validation twice. With no key, the rules
+extractor (rules-2) and planner (rules-planner-1) run, as before. The versions used are on every plan.
 
 Side effects (decision record 0008): triage drafts a ticket; only POST /runs/{id}/approve opens it and, for a
 dispatch, calls request_dispatch() once per run. With the database down, triage still answers with an escalated run,
@@ -23,7 +22,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_conn, get_conn_or_none
 from app.core.security import require_role
 from app.services import outbox
-from app.services.triage import Complaint, DispatchArgs, call_service, request_dispatch, run_triage
+from app.services.triage import Complaint, DispatchArgs, LLMExtractor, call_service, request_dispatch, run_triage
 
 router = APIRouter(tags=["operations"])
 Operator = Annotated[dict, Depends(require_role("operator"))]
@@ -85,6 +84,14 @@ def _urls(s: Settings) -> dict:
     return {"forecast": s.forecast_url, "anomaly": s.anomaly_url, "knowledge": s.knowledge_url}
 
 
+def _models(request: Request) -> dict:
+    """The language-model extractor and planner when a key is configured; nothing (the rules) otherwise."""
+    llm = getattr(request.app.state, "llm", None)
+    if llm is None or not llm.configured:
+        return {}
+    return {"extractor": LLMExtractor(llm)}
+
+
 def _store(conn, item: dict) -> None:
     """Write one run, its steps and its audit entry."""
     r = item["run"]
@@ -117,7 +124,7 @@ def _flush(conn) -> None:
 def triage(body: Complaint, request: Request, user: Operator, settings: Cfg, conn=Depends(get_conn_or_none)):
     _flush(conn)
     run_id = f"RUN-{uuid.uuid4().hex[:10].upper()}"
-    out, steps = run_triage(body, conn, _headers(request), _urls(settings), run_id=run_id)
+    out, steps = run_triage(body, conn, _headers(request), _urls(settings), run_id=run_id, **_models(request))
     item = {"run": {"run_id": run_id, "complaint_id": body.consumer_ref, "status": out["status"],
                     "priority_score": out["priority_score"], "priority_breakdown": out["priority_breakdown"],
                     "plan": out["plan"], "model_version": settings.model_version},
