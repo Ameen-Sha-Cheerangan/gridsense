@@ -9,6 +9,7 @@
 | `decisions/0002-gateway-auth-and-cors.md` | One gateway, token checked in every service, CORS allow-list |
 | `decisions/0003-model-gate.md` | The written model-gate policy: the checks, margins, budgets, holdouts, rollback |
 | `decisions/0004-drift-and-staleness.md` | Drift detectors, thresholds, staleness and the retraining triggers |
+| `knowledge_evaluation.md` | Knowledge assistant evaluation: 61 questions with a held-out split, the five measures, failure analysis (retrieval or generation) |
 | `templates/` | Decision record, model card, runbook entry, data quality report, X-factor proposal |
 
 ## Documents still to write (brief 9.4)
@@ -19,7 +20,7 @@ Number new decision records from 0005 and copy the template from `templates/`.
 | Platform and MLOps | one-page architecture note with a diagram |
 | Anomaly detection | model card; evaluation report; decisions on features, blend and cut-off |
 | Load forecasting | model card; error analysis; decisions on architecture, windows, scaling, weather |
-| Knowledge assistant | index card; decisions on chunking, retrieval, reranking, refusal threshold; evaluation report |
+| Knowledge assistant | index card; decisions on chunking, retrieval, reranking, refusal threshold |
 | Operations agent | decisions on tool design, priority weights and guardrails; scenario-suite report; prompt card once an LLM is used |
 
 Every report on results says the data is synthetic and cites `data/DATA_CARD.md` (brief 5.3).
