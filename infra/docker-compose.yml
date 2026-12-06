@@ -161,7 +161,7 @@ services:
     environment:
       DATABASE_URL: postgresql://app_rw:${APP_DB_PASSWORD}@db:5432/gridsense
       SERVICE_NAME: knowledge
-      MODEL_VERSION: hybrid-bm25-lsa-1
+      MODEL_VERSION: hybrid-bm25-lsa-2       # answers' index_version; bump when the index, retrieval or prompt changes
       DOCS_DIR: /docs
       GIT_SHA: ${GIT_SHA:-dev}
     volumes:

@@ -22,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-from app.api.v1.routes import get_index
 from app.rag.engine import answer, retrieve, tokens, verify
+from app.rag.library import index_from_dir
 
 QUESTIONS = Path(__file__).parent / "questions.json"
 ANSWER_TOP = 5                                  # passages answer() looks at (retrieve's default)
@@ -107,7 +107,7 @@ def refusal_sweep(index, items: list[dict]) -> list[dict]:
 
 
 def main(docs_dir: str) -> dict:
-    index = get_index(docs_dir)
+    index = index_from_dir(docs_dir)
     qs = load_questions()
     methods = ("bm25", "dense", "hybrid")
     res = {m: {"hit1": 0, "hit3": 0, "hit5": 0, "mrr": 0.0} for m in methods}

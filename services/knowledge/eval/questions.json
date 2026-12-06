@@ -29,6 +29,7 @@
   {"split": "dev", "q": "What is the maximum permitted restoration time for an unplanned outage?", "doc": "STD-01", "section": "1.1"},
   {"split": "dev", "q": "What is the first action when a transformer is overloaded?", "doc": "SOP-05", "section": "2.1"},
   {"split": "dev", "q": "Who must approve a manual re-energisation after a feeder trip?", "doc": "SOP-02", "section": "3.1"},
+  {"split": "dev", "q": "What should we ask a caller about safety at intake?", "doc": "SOP-01", "section": "2.2"},
   {"split": "dev", "q": "What do I do if there is a fallen wire?", "doc": "SOP-03", "section": "2.1", "also": [{"doc": "SOP-03", "section": "1.1"}, {"doc": "SOP-03", "section": "2.2"}]},
   {"split": "dev", "q": "What is the price of a new electricity connection?", "doc": null, "section": null},
   {"split": "dev", "q": "Who is the managing director of the company?", "doc": null, "section": null},

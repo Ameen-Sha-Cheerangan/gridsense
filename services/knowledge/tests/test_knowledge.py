@@ -1,6 +1,5 @@
 import pytest
 
-from app.api.v1 import routes
 from app.rag.engine import answer, build_index, chunk, parse_document, rrf
 from tests.conftest import auth
 
@@ -68,19 +67,21 @@ def test_refuses_when_not_in_documents(index):
     assert a["refused"] and a["citations"] == []
 
 
-def test_ask_endpoint(client, monkeypatch, index):
-    monkeypatch.setattr(routes, "get_index", lambda d: index)
+def test_ask_endpoint(client, use_index, index):
+    use_index(index)
     r = client.post("/api/v1/ask", json={"question": "earthing resistance limit"}, headers=auth("engineer"))
     assert r.status_code == 200 and r.json()["citations"][0]["section"] == "2.1"
 
 
-def test_stream_sends_events(client, monkeypatch, index):
-    monkeypatch.setattr(routes, "get_index", lambda d: index)
+def test_stream_sends_events(client, use_index, index):
+    use_index(index)
     r = client.get("/api/v1/ask/stream", params={"question": "earthing resistance"}, headers=auth())
     assert "event: citations" in r.text and r.text.rstrip().endswith('{"refused": false}')
 
 
-def test_only_admin_registers_documents(client):
+def test_only_admin_registers_documents(client, conn):
     body = {"title": "New SOP", "version": "1.0"}
+    conn.rows = [[], [{"doc_id": "DOC-001", "id": 1, "title": "New SOP", "version": "1.0", "effective": None,
+                       "status": "pending_ingest", "has_file": False}]]        # find: none; insert returns the row
     assert client.post("/api/v1/documents", json=body, headers=auth("engineer")).status_code == 403
     assert client.post("/api/v1/documents", json=body, headers=auth("admin")).status_code == 201

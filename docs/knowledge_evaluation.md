@@ -1,6 +1,7 @@
 # Knowledge assistant: evaluation report
 
-**Service:** `services/knowledge` (brief 8.4, criteria 11.3). **Index version:** `hybrid-bm25-lsa-1`.
+**Service:** `services/knowledge` (brief 8.4, criteria 11.3). **Index version:** `hybrid-bm25-lsa-2` (hand-offs
+followed, decision record 0010; the first report used `hybrid-bm25-lsa-1`).
 **Harness:** `services/knowledge/eval/run_eval.py`, questions in `services/knowledge/eval/questions.json`.
 **Date of the numbers below:** 6 December 2026, on the 9 PDFs in `data/raw/documents/` (69 passages).
 
@@ -19,16 +20,18 @@ python -m eval.run_eval ../../data/raw/documents --json   # the same numbers as 
 
 | | Answerable | Unanswerable | Total |
 |---|---|---|---|
-| `dev`: may be used to choose thresholds | 31 | 8 | 39 |
+| `dev`: may be used to choose thresholds | 32 | 8 | 40 |
 | `heldout`: only checks the refusal threshold | 12 | 10 | 22 |
-| **All** | **43** | **18** | **61** |
+| **All** | **44** | **18** | **62** |
 
 - **Each question has one expected source** (document and clause). Where two clauses state the same rule, the
   second one is listed under `also` and counts as correct (for example the 10-minute acknowledgement is in both
   SOP-01 §6.1 and STD-01 §2.1). A chunk such as `4.1 (part 2)` counts as clause 4.1.
 - **dev** holds the 34 original questions, which the refusal thresholds in `verify()` were set on, plus five
   added with this report. Two of those are in-domain questions the documents do not answer, and one is the
-  "fallen wire" question known to cite the wrong document (plan item A12).
+  "fallen wire" question that cited the wrong document until plan item A12. One more was added with A12:
+  *"What should we ask a caller about safety at intake?"*, whose answer is the SOP-01 clause that hands hazards over
+  to SOP-03, to measure what following hand-offs costs.
 - **heldout** has 22 new questions. They were written before the system was run on them and were run once, and
   no setting was chosen with them. Ten are unanswerable, and eight of those are deliberately close to the
   documents (a meter-tampering fine, how often earthing is measured, transformer fuse size). These are the
@@ -41,8 +44,8 @@ python -m eval.run_eval ../../data/raw/documents --json   # the same numbers as 
 
 | Measure | Definition | Questions |
 |---|---|---|
-| Hit@1, Hit@3, Hit@5 | An accepted source is in the first 1, 3 or 5 retrieved passages | answerable (43) |
-| MRR | Mean of 1 / rank of the first accepted source (0 if not in the top 10) | answerable (43) |
+| Hit@1, Hit@3, Hit@5 | An accepted source is in the first 1, 3 or 5 retrieved passages | answerable (44) |
+| MRR | Mean of 1 / rank of the first accepted source (0 if not in the top 10) | answerable (44) |
 | Citation correctness | The answer's first citation is an accepted source (also reported: any of its up to 3 citations) | answerable questions that were answered |
 | Faithfulness | Every sentence of the answer is supported by the passages it cites, and the "According to …" attribution names a cited passage | every answer given |
 | Refusal accuracy | Answered when the documents hold the answer, refused when they do not | per split; **held-out is the number to quote** |
@@ -54,26 +57,28 @@ the term overlap.
 
 ## 3. Results
 
-**Retrieval** (43 answerable questions; top 10 per method, superseded versions filtered out):
+**Retrieval** (44 answerable questions; top 10 per method, superseded versions filtered out):
 
 | Method | Hit@1 | Hit@3 | Hit@5 | MRR |
 |---|---|---|---|---|
-| BM25 only | 0.791 | 0.930 | 0.977 | 0.874 |
-| Dense only (LSA) | 0.744 | 0.930 | 0.977 | 0.842 |
-| **Hybrid** (RRF + coverage rerank) | **0.814** | 0.930 | 0.977 | **0.885** |
+| BM25 only | 0.795 | 0.932 | 0.977 | 0.877 |
+| Dense only (LSA) | 0.750 | 0.932 | 0.977 | 0.846 |
+| **Hybrid** (RRF + coverage rerank + hand-offs) | **0.818** | 0.932 | 0.977 | **0.884** |
 
 Hybrid gains only at rank 1, over BM25 by 2.3 points of Hit@1 (one question). On a corpus this small the
 dense stand-in adds little. Hit@5 is 0.977: the answer step almost always has the right clause in front of it.
+Following hand-offs leaves hybrid Hit@1 where it was without them (0.818; MRR 0.888 without): it fixes the fallen-wire
+question and moves the intake question's answer to rank 3 (decision record 0010).
 
 **Answering:**
 
 | Measure | Value |
 |---|---|
-| Citation correctness, first citation | **0.814** (35 of 43) |
-| Citation correctness, any citation | 0.907 (39 of 43) |
-| Faithfulness | **1.000** (51 of 51 answers) |
+| Citation correctness, first citation | **0.818** (36 of 44) |
+| Citation correctness, any citation | 0.909 (40 of 44) |
+| Faithfulness | **1.000** (52 of 52 answers) |
 | Refusal accuracy, **held-out** | **0.727** (16 of 22): answered 12 of 12 answerable, refused **4 of 10** unanswerable |
-| Refusal accuracy, dev | 0.949 (37 of 39): answered 31 of 31, refused 6 of 8 |
+| Refusal accuracy, dev | 0.950 (38 of 40): answered 32 of 32, refused 6 of 8 |
 
 The earlier figure of 1.0 refusal accuracy (34 questions, README before this report) was measured on the same
 questions the thresholds were set on, and those six unanswerable questions were all far from the documents
@@ -81,7 +86,7 @@ questions the thresholds were set on, and those six unanswerable questions were 
 
 **Refusal threshold sweep (dev only).** `run_eval` tries 45 combinations of the three `verify()` thresholds
 (minimum term coverage 0.3–0.7; minimum vector similarity 0.4–0.6, paired with a minimum coverage of 0.2–0.4).
-The shipped setting (coverage 0.5, or similarity 0.5 with coverage 0.3) is tied for best at 0.949. Several
+The shipped setting (coverage 0.5, or similarity 0.5 with coverage 0.3) is tied for best at 0.950. Several
 looser settings tie with it, and none is better. The thresholds were therefore not changed, and the held-out
 check above uses the shipped setting.
 
@@ -119,17 +124,18 @@ The extractive answer quotes only rank 1, so a ranking slip becomes a wrong answ
 | In what order are complaints prioritised? | SOP-01 §5.1 | SOP-01 §1.1 |
 | Which complaint categories can the control room assign? *(held-out)* | SOP-01 §3.1 | SOP-01 §1.1 |
 | How far away should people stay from a fallen conductor? | SOP-03 §2.1 | SOP-03 §1.1 |
-| What do I do if there is a fallen wire? | SOP-03 §2.1 (or §1.1, §2.2) | SOP-01 §2.2 |
+| What should we ask a caller about safety at intake? *(added with A12)* | SOP-01 §2.2 | SOP-03 §2.1 |
 
-Two causes:
+Three causes:
 - **Hub clauses.** SOP-01 §1.1 ("receives, classifies and prioritises customer complaints about … voltage
   problems") and §3.1 (the list of categories) share words with almost every complaint question. The rerank
   score (0.6 × share of question terms present + 0.4 × vector similarity) rewards word overlap, whether or not
   the clause states the answer. Four of the seven failures quote SOP-01 §1.1 or §3.1 in place of a neighbouring
   SOP-01 clause.
-- **Vocabulary.** "Fallen wire" appears in SOP-01 §2.2 ("fallen wires … handled under SOP-03"), while SOP-03
-  says "conductor". This is the known hazard-citation gap (plan item A12). The quoted clause does point the
-  reader to SOP-03, but it does not give the steps.
+- **Hand-offs.** *"What do I do if there is a fallen wire?"* used to quote SOP-01 §2.2 ("fallen wires … handled
+  under SOP-03"), because SOP-03 says "conductor". Since A12 a hand-off clause yields to the procedure it names, so
+  that question now cites SOP-03 §1.1 and §2.1. The price is the intake question above, whose answer is the hand-off
+  clause itself; it is still cited, third.
 
 **Fix:** a cross-encoder reranker that scores whether the passage *answers* the question (A10). Alternatively, a
 grounded language-model answer that reads all five passages (A9). Either would act on these seven questions
@@ -183,4 +189,4 @@ shows the clause it came from.
 - **A11** (chunk sizes): Hit@k and MRR per setting from the same 43 answerable questions.
 - **A9** (language-model answer): faithfulness becomes a real measure, and refusal moves to the model with the
   quote path as fallback. Re-check on a fresh held-out set.
-- **A12** (hazard citation): the "fallen wire" dev question shows when the fix lands.
+- **A12** (done): the "fallen wire" dev question now cites SOP-03.

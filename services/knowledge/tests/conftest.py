@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import get_settings
 from app.core.db import get_conn
 from app.main import app
+from app.rag.library import Library
 
 
 class FakeConn:
@@ -53,6 +54,16 @@ def client(monkeypatch, conn):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def use_index(client):
+    """Serve a given index (instead of the one the lifespan builds from DOCS_DIR) and return the library.
+    The next client's lifespan replaces it again."""
+    def serve(index):
+        app.state.library = Library.of(index)
+        return app.state.library
+    return serve
 
 
 def auth(role="operator", user="tester"):

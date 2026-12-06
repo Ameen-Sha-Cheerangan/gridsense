@@ -29,7 +29,7 @@ paths:
                   snippet: Earthing resistance should be below 5 ohms, measured in dry weather.
                   effective: '2025-01-01'
                   verified: true
-                index_version: hybrid-bm25-lsa-1
+                index_version: hybrid-bm25-lsa-2
         '401':
           description: No or invalid token
           content:
@@ -159,7 +159,11 @@ paths:
                 $ref: '#/components/schemas/Error'
     post:
       summary: Ingest a document
-      description: 'Roles: admin'
+      description: 'Roles: admin. JSON registers the details only (status pending_ingest). multipart/form-data
+        with the PDF in `file` uploads and indexes it at once; the same title and version as a pending registration
+        completes that registration. Kept in Postgres, so a restart keeps both. 409 for a title and version already
+        uploaded or a document version already indexed, 413 for a file over 10 MB, 422 for a file that is not a
+        readable PDF or whose own version line differs from `version`.'
       responses:
         '201':
           description: OK
@@ -201,6 +205,14 @@ paths:
               title: SOP-11 Tree Trimming
               version: '1.0'
               effective: '2026-12-01'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocUpload'
+            example:
+              file: (the PDF file)
+              title: SOP-11 Tree Trimming
+              version: '1.0'
+              effective: '2026-12-01'
   /health:
     get:
       summary: Liveness
@@ -222,13 +234,15 @@ paths:
               example:
                 status: ready
                 database: ok
+                index: ok
         '503':
           description: not ready
           content:
             application/json:
               example:
                 status: not_ready
-                database: unavailable
+                database: ok
+                index: building
   /model-info:
     get:
       summary: Model or index version and training metadata
@@ -240,8 +254,15 @@ paths:
               example:
                 service: knowledge
                 version: 1.0.0
-                model_version: hybrid-bm25-lsa-1
+                model_version: hybrid-bm25-lsa-2
                 git_sha: c3ecc3e
+                index:
+                  version: hybrid-bm25-lsa-2
+                  state: ok
+                  documents: 9
+                  passages: 69
+                  chunk_words: 120
+                  overlap_words: 20
 components:
   schemas:
     Question:
@@ -297,6 +318,19 @@ components:
     DocIn:
       type: object
       properties:
+        title: *id001
+        version: *id001
+        effective: *id001
+    DocUpload:
+      type: object
+      required:
+      - file
+      - title
+      - version
+      properties:
+        file:
+          type: string
+          format: binary
         title: *id001
         version: *id001
         effective: *id001
