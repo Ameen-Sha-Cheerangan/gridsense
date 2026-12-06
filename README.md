@@ -17,6 +17,7 @@ shared:  Postgres (tables in contracts/tables.sql) · MLflow (runs, registry, ch
 jobs:    migrate (schema) · pipeline (clean and load) · scheduler (first start: load + stand-in champions; nightly: load, score errors, monitor, score; never trains)
 watch:   Prometheus (:9093, 8 alert rules) · Grafana (:3001, "GridSense platform health")
 ```
+The architecture note with its diagram is [`docs/architecture.md`](docs/architecture.md).
 Services never import each other's code. They talk over HTTP and through the shared tables. Each one checks the
 login token itself, returns errors as `{code, message, request_id}`, and exposes `/health`, `/ready`,
 `/model-info` and `/metrics`.
@@ -59,7 +60,7 @@ Each folder's README has its own "Check it by hand" section.
 ## State on 5 December 2026
 | Area | Folder | Runs today | Main thing left |
 |---|---|---|---|
-| Platform and MLOps | `services/platform/`, `infra/`, `.github/` | pipeline with quarantine, scheduler, model gate and rollback, drift, alerts, CI with image publishing | architecture note; CODEOWNERS (not added yet) |
+| Platform and MLOps | `services/platform/`, `infra/`, `.github/` | pipeline with quarantine, scheduler, model gate and rollback, drift, alerts, CI with image publishing | CODEOWNERS (not added yet) |
 | Anomaly detection (ML) | `services/anomaly/` | Isolation Forest + logistic regression blend, reasons, feedback loop | two brief features, evaluation report, model card |
 | Load forecasting (DL) | `services/forecast/` | ridge baseline, WAPE 5.4% | the deep sequence model, error analysis, model card |
 | Knowledge assistant (RAG) | `services/knowledge/` | hybrid search, citations, refusal, streaming | 40+ questions, full metrics, real embeddings, LLM answer, injection test |

@@ -86,6 +86,12 @@ calls timed out on the free tier) or from the coverage gate, none from an answer
 faithfulness flags are faithful paraphrases the lexical check rejects. A second run (20 s timeout) gave held-out
 0.783 and dev 0.984: treat held-out differences under about 10 points as noise.
 
+Index card: [`docs/index_card_knowledge.md`](../../docs/index_card_knowledge.md). Why retrieval is hybrid and where
+the gate's thresholds come from: decision record
+[0017](../../docs/decisions/0017-retrieval-and-refusal-gate.md). Why no vector database:
+[0019](../../docs/decisions/0019-vector-store.md); why LSA embeddings:
+[0020](../../docs/decisions/0020-embedding-model.md).
+
 ## Check it by hand
 Stack running and `TOKEN` set as in the root README.
 ```bash
@@ -117,7 +123,6 @@ docker compose exec knowledge-api python -c "import urllib.request as u; print(u
 - An entailment or judge check for faithfulness in the evaluation (the lexical one flags paraphrases).
 - The console could label quoted fallback answers (`generation.mode`) and show the caveat.
 - Deleting or replacing an uploaded document (today: upload a higher version); a reload for more than one replica.
-- Index card and decision records (retrieval, refusal threshold) in `docs/decisions/`.
 
 ## Rules for changing it
 - Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).
