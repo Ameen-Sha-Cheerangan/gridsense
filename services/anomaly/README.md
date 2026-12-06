@@ -13,8 +13,13 @@ the feeder-to-zone mapping), loaded by the pipeline.
 - **No labels needed:** Isolation Forest per meter category.
 - **From labels:** logistic regression with balanced class weights, trained on inspection outcomes.
 - **Blend:** the two combined by rank; every flagged meter carries the reasons (features furthest from its peers).
-- **Batch job** (`app/batch.py`): trains, logs to MLflow, registers `anomaly-detector`, scores every meter into
-  `anomaly_scores` with the model version. The API only reads scores and loads the champion.
+- **Trained offline, never in the stack** (`app/offline/`, decision record 0005): `export.py` writes a snapshot of the
+  training tables (Parquet + manifest with `data_version` and checksums); `train.py` runs `pipeline.fit()` on it in
+  Colab or on a laptop and writes `model.joblib` + `metadata.json`; `import_model.py` re-scores it here on the fixed
+  holdout, fitting nothing, and registers it as challenger for the gate. Steps: `docs/runbook.md`, "Train a model offline".
+- **Batch job** (`app/batch.py`, the scheduler's score-only run): applies the champion's stored `model.joblib` (or the
+  stand-in rule) to every meter and writes `anomaly_scores` with the model version; it fits nothing. The API only
+  reads scores and loads the champion.
 - **Feedback:** an inspection outcome becomes a row in `inspection_labels`, used at the next retrain.
 
 ### Endpoints (`/api/v1`, role operator)
@@ -39,12 +44,12 @@ curl -s "localhost:8080/api/v1/anomalies?top_k=10" -H "Authorization: Bearer $TO
 curl -s "localhost:8080/api/v1/anomalies/<meter_id>" -H "Authorization: Bearer $TOKEN"
 curl -s -X POST "localhost:8080/api/v1/anomalies/<meter_id>/feedback" -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" -d '{"outcome":"confirmed","inspector":"INS01"}'       # a new label
-curl -s -X POST localhost:8080/api/v1/anomalies/runs -H "Authorization: Bearer $TOKEN"       # retrain (admin)
+curl -s -X POST "localhost:8080/api/v1/anomalies/runs?retrain=false" -H "Authorization: Bearer $TOKEN"  # score with the champion (admin)
 curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $TOKEN"
 ```
 - **MLflow** (http://localhost:5000): model `anomaly-detector`, its runs with `blend_pr_auc`, `sanity_passed`, cost metrics and lineage tags.
 - **Console:** Anomaly Inbox: ranked table, meter detail, reason chips, confirm / false-positive buttons.
-- **Tests:** `cd services/anomaly && python -m pytest -q` (37 tests: features, pipeline, sanity checks, stand-in, API, contract: endpoints, examples, response bodies and the error envelope).
+- **Tests:** `cd services/anomaly && python -m pytest -q` (57 tests: features, pipeline, sanity checks, stand-in, offline export, training and import, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.2 and 11.1)
 - Two features from the brief: `feeder_corr` (correlation with feeder load) and `temp_sensitivity` (slope against temperature).
@@ -55,13 +60,14 @@ curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $T
 ### What the platform needs from your model (do not break these)
 The stack never trains: the scheduler only scores with the champion, and a monitoring trigger is reported as
 "retrain needed". On a fresh stack the champion is a stand-in that needs no training (a peer-distance rule, registered by the
-score-only run). A model trained offline is registered as challenger, then the **model gate** decides whether it
-replaces the one being served (`docs/decisions/0003-model-gate.md`). Your batch job (`app/batch.py`)
-must keep logging this evidence to MLflow, or the gate rejects the model:
+score-only run). A model trained offline is imported as challenger (`app/offline/import_model.py`, decision record
+0005), then the **model gate** decides whether it replaces the one being served (`docs/decisions/0003-model-gate.md`).
+The import (and the admin-only retrain in `app/batch.py`) must keep logging this evidence to MLflow, or the gate
+rejects the model:
 
 | Where | Name | What |
 |---|---|---|
-| Registered model | `anomaly-detector` | register each trained version with `register_with_alias()` (first = champion, later = challenger) |
+| Registered model | `anomaly-detector` | the import registers each offline-trained version as challenger, with `model/model.joblib` as its artifact |
 | Metric | `blend_pr_auc` | the gate metric, higher is better |
 | Metric | `sanity_passed` | 1 if your sanity checks pass (one row per meter, scores finite in 0 to 1, ranks 1..n, not constant) |
 | Metrics | `score_seconds`, `model_bytes` | measured cost; budget ≤ 900 s and ≤ 5 MB |

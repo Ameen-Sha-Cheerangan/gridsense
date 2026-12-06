@@ -15,8 +15,9 @@ React console, all started by Docker Compose. The full brief is `docs/GridSense_
   folder or `services/platform/` unless the task says so; propose the change instead.
 - Keep every endpoint's request and response shape. Adding fields or endpoints is fine; renaming or removing breaks
   the console, the agent and the service's `tests/test_contract.py`.
-- Models are trained in the service's batch job (`app/batch.py`), logged to MLflow, and registered with
-  `register_with_alias()`. The API only loads the current champion. Never train inside a request.
+- Models are trained offline (Google Colab or a stronger machine) from an exported snapshot, then imported as
+  challenger and gated (`docs/decisions/0005-models-trained-offline.md`; anomaly: `app/offline/`). `docker compose up`,
+  the scheduler and CI never train. The API only loads the current champion. Never train inside a request.
 - Keep the evidence the model gate checks (listed in the anomaly and forecast READMEs): the gate metric,
   `sanity_passed`, the cost metrics, the lineage tags and the fixed holdout. Without them a new model is never served.
 - Services talk to each other only over HTTP through their APIs and through the shared Postgres tables.
@@ -34,8 +35,9 @@ cd services/<service> && python -m pytest -q   # unit and contract tests for one
 cd console && npx tsc -b && npm run build      # console type check and build
 python -m pytest tests/integration -q          # end-to-end scenarios, with the stack running
 ```
-Retrain one model through the API: `POST /api/v1/anomalies/runs` or `POST /api/v1/forecast/runs` (admin token from
-`POST /api/v1/auth/login`), then gate it from the console (Platform Health) or
+Bring in a new anomaly model: export, train in Colab, import, gate (`docs/runbook.md`, "Train a model offline").
+The forecast model, until its import exists: `POST /api/v1/forecast/runs?retrain=true` (admin token from
+`POST /api/v1/auth/login`). Then gate it from the console (Platform Health) or
 `POST /api/v1/platform/models/<name>/gate`. MLflow is at http://localhost:5000.
 
 ## Where things are
