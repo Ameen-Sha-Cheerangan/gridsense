@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "../../api/client";
-import type { Generation } from "../../api/types";
+import type { Answer, Generation } from "../../api/types";
 import { Card, ErrorBox, Loading, Status } from "../../shared/states";
 
 const EXAMPLES = [
@@ -17,6 +17,40 @@ function generationText(g: Generation): string {
     + (g.unsupported_claims ? `, ${g.unsupported_claims} removed` : "");
   if (g.mode === "quote") return `Quoted from the best passage, no model text${g.fallback ? ` (model not used: ${g.fallback})` : ""}`;
   return "Refused before any generation";
+}
+
+/** Thumbs up or down with an optional note, sent once with the question and the answer as shown (POST /ask/feedback).
+ *  Four states: choosing, sending, failed (with a retry), recorded (the control stays disabled). */
+function AnswerFeedbackControl({ question, answer }: { question: string; answer: Answer }) {
+  const [rating, setRating] = useState<"up" | "down" | null>(null);
+  const [note, setNote] = useState("");
+  const send = useMutation({
+    mutationFn: () => api.answerFeedback({ question, answer, rating: rating!, note: note.trim() || undefined }),
+  });
+  const locked = send.isPending || send.isSuccess;
+
+  if (send.isSuccess) {
+    return <p className="small" role="status"><Status kind="good">Feedback recorded</Status> Thank you.</p>;
+  }
+  return (
+    <form className="form" aria-label="Feedback on this answer" onSubmit={(e) => { e.preventDefault(); if (rating) send.mutate(); }}>
+      <div className="row" role="group" aria-label="Was this answer useful?">
+        <span className="muted small">Was this answer useful?</span>
+        <button type="button" className={`btn small ${rating === "up" ? "" : "btn-quiet"}`} aria-pressed={rating === "up"}
+          disabled={locked} onClick={() => setRating("up")}><span aria-hidden="true">👍</span> Yes</button>
+        <button type="button" className={`btn small ${rating === "down" ? "" : "btn-quiet"}`} aria-pressed={rating === "down"}
+          disabled={locked} onClick={() => setRating("down")}><span aria-hidden="true">👎</span> No</button>
+      </div>
+      {rating && (
+        <>
+          <label>Note (optional) <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} disabled={locked}
+            placeholder="What was wrong or missing?" /></label>
+          <div><button className="btn small" disabled={locked}>{send.isPending ? "Sending…" : "Send feedback"}</button></div>
+        </>
+      )}
+      {send.isError && <ErrorBox error={send.error} onRetry={() => send.mutate()} />}
+    </form>
+  );
 }
 
 export function KnowledgeAssistant() {
@@ -55,6 +89,7 @@ export function KnowledgeAssistant() {
             <p><Status kind="neutral">Not covered</Status> {ask.data.reason ?? "The procedures do not cover this question."}</p>
             <p className="muted small">Ask your supervisor or check with the document owner.</p>
             {ask.data.generation && <p className="muted small">{generationText(ask.data.generation)}</p>}
+            <AnswerFeedbackControl key={ask.submittedAt} question={ask.variables} answer={ask.data} />
           </Card>
         ) : (
           <Card title="Answer">
@@ -77,6 +112,7 @@ export function KnowledgeAssistant() {
             </ul>
             <p className="muted small">Index {ask.data.index_version}
               {ask.data.generation && <span className="block">{generationText(ask.data.generation)}</span>}</p>
+            <AnswerFeedbackControl key={ask.submittedAt} question={ask.variables} answer={ask.data} />
           </Card>
         )
       )}

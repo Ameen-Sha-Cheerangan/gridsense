@@ -150,6 +150,7 @@ export const api = {
 
   ask: (question: string, includeSuperseded = false) =>
     request<T.Answer>("POST", "/ask", { question, filters: includeSuperseded ? { include_superseded: true } : {} }),
+  answerFeedback: (body: T.AnswerFeedbackIn) => request<T.AnswerFeedback>("POST", "/ask/feedback", body),
   documents: () => request<T.DocList>("GET", "/documents"),
 
   triage: (body: T.ComplaintIn) => request<T.Run>("POST", "/triage", body),

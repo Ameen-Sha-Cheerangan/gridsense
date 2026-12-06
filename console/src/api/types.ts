@@ -109,6 +109,9 @@ export interface Answer {
   answer: string | null; refused: boolean; reason: string | null; citations: Citation[]; index_version: string;
   generation?: Generation;
 }
+/** POST /ask/feedback: the answer goes back exactly as /ask returned it (contracts/api/knowledge.yaml). */
+export interface AnswerFeedbackIn { question: string; answer: Answer; rating: "up" | "down"; note?: string }
+export interface AnswerFeedback { feedback_id: number; status: string; created_at: string }
 export interface Doc { doc_id: string; title: string; version: string; effective: string | null; status: string }
 export interface DocList { items: Doc[] }
 

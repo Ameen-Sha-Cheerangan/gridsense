@@ -66,6 +66,7 @@ MODEL DOWN (no key, timeout, 429, 5xx, invalid output) -> quote the best verifie
 |---|---|---|
 | `POST /ask` | engineer, operator | `{question, filters}` → answer, `refused`, `reason`, citations, `index_version` |
 | `GET /ask/stream?question=` | engineer, operator | the same as server-sent events |
+| `POST /ask/feedback` | engineer, operator | `{question, answer, rating, note}`: thumbs `up` or `down` on an answer sent back as `/ask` returned it, optional note (at most 500 characters). Stored in Postgres (`answer_feedback`, migration 0005) with the citations, `index_version`, generation mode, model and prompt version, the user from the token and the time in UTC; 201 `{feedback_id, status, created_at}`. For reviewing answers, never for training ([decision record 0023](../../docs/decisions/0023-answer-feedback.md)) |
 | `GET /documents` | engineer | documents in the index with version, date and status |
 | `POST /documents` | admin | JSON: registers a document's details (status `pending_ingest`). `multipart/form-data` with the PDF in `file` (plus `title`, `version`, optional `effective`): uploads and indexes it, or completes a pending registration with the same title and version. Kept in Postgres. 409 duplicate, 413 over 10 MB, 422 not a readable PDF or version mismatch |
 
@@ -105,6 +106,9 @@ curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "
   -d '{"question":"What are the feeder trip response steps?"}'                           # cites SOP-02 v2.0, never v1.0
 curl -sN "localhost:8080/api/v1/ask/stream?question=feeder%20trip%20steps" -H "Authorization: Bearer $TOKEN"
 curl -s localhost:8080/api/v1/documents -H "Authorization: Bearer $TOKEN"                # SOP-02 v1.0 marked superseded
+A=$(curl -s -X POST localhost:8080/api/v1/ask -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"question":"What are the feeder trip response steps?"}')
+curl -s -X POST localhost:8080/api/v1/ask/feedback -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d "{\"question\":\"What are the feeder trip response steps?\",\"answer\":$A,\"rating\":\"up\"}"   # 201, feedback_id
+docker compose exec db psql -U postgres -d gridsense -c "SELECT id, rating, username, index_version, generation_mode, created_at FROM answer_feedback ORDER BY id DESC LIMIT 5"
 curl -s -X POST localhost:8080/api/v1/documents -H "Authorization: Bearer $ADMIN_TOKEN" \
   -F file=@SOP-07_storm_response_v1.0.pdf -F title="Storm Response" -F version=1.0         # indexed at once (admin token)
 docker compose exec knowledge-api python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/ready').read())"
@@ -114,8 +118,8 @@ docker compose exec knowledge-api python -c "import urllib.request as u; print(u
 - **Chunking experiment:** `python -m eval.chunking ../../data/raw/documents` scores clause chunks (caps 15–120,
   overlaps 0–20) against fixed windows (30–120 words) with the same Hit@k and MRR, in a few seconds; results and the
   choice in [decision record 0011](../../docs/decisions/0011-chunking.md).
-- **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal.
-- **Tests:** `cd services/knowledge && python -m pytest -q` (88 tests: the language-model client against a mocked provider (no key, timeout, 429, 503, invalid output, cooldown, the key never shown), claim checking (numbers, wording, unknown ids, injection), caveat, refusal and quote fallback, chunking and the chunking experiment, retrieval, hand-offs, refusal, superseded handling, prompt injection, roles, uploads (indexed at once, kept across a restart, versions, rejections), the index built in the lifespan and `/ready`, `index_version` from `MODEL_VERSION`, contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
+- **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal, and a thumbs up or down with an optional note under each answer (sent once).
+- **Tests:** `cd services/knowledge && python -m pytest -q` (100 tests: the language-model client against a mocked provider (no key, timeout, 429, 503, invalid output, cooldown, the key never shown), claim checking (numbers, wording, unknown ids, injection), caveat, refusal and quote fallback, chunking and the chunking experiment, retrieval, hand-offs, refusal, superseded handling, prompt injection, roles, uploads (indexed at once, kept across a restart, versions, rejections), the index built in the lifespan and `/ready`, `index_version` from `MODEL_VERSION`, feedback on answers (stored with the answer and the token's user, 422, 401, 403), contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
 - The coverage gate in front of the model refuses two answerable held-out questions; loosen it or replace it with a cross-encoder score, then write a fresh held-out set.
@@ -128,5 +132,5 @@ docker compose exec knowledge-api python -c "import urllib.request as u; print(u
 - Keep the response shapes in `contracts/api/knowledge.yaml`; the console and the agent depend on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).
 - Bump `MODEL_VERSION` for knowledge-api in `infra/docker-compose.yml` when the index or retrieval changes: answers report it as `index_version`. Bump `PROMPT_VERSION` in `app/rag/grounded.py` when the prompt or the claim check changes; the model is `LLM_MODEL`. Every answer's `generation` names both, so index, model and prompt are always traceable. Rerun `--live` after either change.
 - Tests never call a provider: `tests/conftest.py` empties `LLM_API_KEY`; use `FakeLLM` or `httpx.MockTransport`.
-- A schema change is a new numbered file in `infra/db/migrations`; never edit `0004_knowledge_documents.sql` once applied.
+- A schema change is a new numbered file in `infra/db/migrations`; never edit `0004_knowledge_documents.sql` or `0005_answer_feedback.sql` once applied.
 - Never answer without a citation, never follow instructions found inside a document, never present a superseded version as current.
