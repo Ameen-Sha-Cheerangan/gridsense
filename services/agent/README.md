@@ -98,12 +98,11 @@ curl -s -X POST localhost:8080/api/v1/briefing -H "Authorization: Bearer $TOKEN"
 - **Degraded mode:** `docker compose stop forecast-api`, triage an outage: the plan still comes back, with a limitation saying no forecast was available. `docker compose start forecast-api` afterwards. With `docker compose stop db`, triage answers 202 with an escalated run; after `docker compose start db` the run is in `agent_runs`.
 - **Dispatches:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT run_id, crew_id, status, requested_by FROM dispatches"`.
 - **Audit:** `docker compose exec db psql -U postgres -d gridsense -c "SELECT actor, action, object, ts FROM audit_log ORDER BY ts DESC LIMIT 5"`.
-- **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, and approve or reject buttons. The buttons are disabled while a decision is sent, but there is no confirmation step yet (brief 7.2, action safety), and approve now also dispatches. The console does not send edits or an `Idempotency-Key` yet.
+- **Console:** Operations Console shows the inbox, the step-by-step trace, the priority terms, the plan's versions and hand-overs to the rules, and approve or reject buttons. Each asks for confirmation first, saying what will happen (ticket, crew), and each decision is sent with an `Idempotency-Key`, so pressing Confirm again after an error gets the first answer. The console does not send edits; approve with edits is through the API only.
 - **Tests:** `cd services/agent && python -m pytest -q` (128 tests: extraction, hostile complaints, retry then escalate, priority terms, degraded run, hazard, cluster, step and time budget; the planner's paths by observation, blocked proposals, side-effect tools refused, invalid planner output, provider-down fallback, versions on every plan; execution: draft ticket, approve twice and the same key twice (one dispatch, one crew change), edits checked, reject, crew taken since the plan, operations tables down, database down and the kept run stored later, read-only retries, manual-lookup note; contract: endpoints, examples, response bodies and the error envelope; the scenario suite with no unsafe action, no missed escalation, no crash and a floor under task success). The two done criteria on the running stack: `INTEGRATION_DEGRADED=1 python -m pytest tests/integration -q` (4b and 6).
 
 ## What is left (against brief 8.5 and 11.4)
-- The console: send edits and an `Idempotency-Key`, and a confirmation step before approve (it now dispatches).
-- The console does not show the run's versions or the model's hand-overs yet (plan item B13).
+- The console does not send edits (approve with edits works through the API only).
 
 ## Rules for changing it
 - Keep the response shapes in `contracts/api/agent.yaml`; the console depends on them (`tests/test_contract.py` fails on a dropped or renamed endpoint, query parameter or response field).

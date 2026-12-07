@@ -22,7 +22,7 @@ URL or logged. The trade-off: any script running on the page could read it, so t
 | Operator Home | `/` | all | tomorrow's peak per feeder, high-priority anomalies, runs awaiting approval, system health |
 | Anomaly Inbox | `/anomalies` | operator | ranked meters, filters, meter detail against peers, reason chips, confirm / false-positive (asks before saving) |
 | Forecast Explorer | `/forecast` | operator, planner | feeder selector, actual against forecast, peak marker, accuracy against baselines, model version |
-| Knowledge Assistant | `/knowledge` | operator, engineer | streamed answer, citation chips, clear refusal, how the answer was made (model and prompt, or the quoted passage and why), the caveat, thumbs up or down with an optional note under each answer (`POST /ask/feedback`, sent once) |
+| Knowledge Assistant | `/knowledge` | operator, engineer | the answer from `POST /ask` (one response, not streamed), its sources as quoted passages with document, section and page, clear refusal, how the answer was made (model and prompt, or the quoted passage and why), the caveat, thumbs up or down with an optional note under each answer (`POST /ask/feedback`, sent once) |
 | Operations Console | `/operations` | operator | complaint inbox, step-by-step trace streamed from `GET /runs/{id}/stream` with a cancel, priority terms, the plan's versions and hand-overs to the rules, the draft ticket and the dispatch, approve / reject after a confirmation, with an `Idempotency-Key` |
 | Platform Health | `/platform` | admin | services, pipeline runs, quarantine, drift, models, releases, gate and rollback, raw file upload |
 

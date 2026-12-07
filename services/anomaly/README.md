@@ -34,8 +34,10 @@ the feeder-to-zone mapping), loaded by the pipeline.
 Contract: `contracts/api/anomaly.yaml`.
 
 ## Measured (out of fold, 83 inspected meters, only 10 confirmed)
-Precision@10 0.60 against 0.30 for the simple reference rule; PR-AUC 0.56 against 0.43. With 10 positives one
-label moves precision@10 by 0.10, so quote the range, not one number.
+The imported Colab model (`anomaly-model-c4545890eb-s7-20261206T071545`) on the fixed holdout `anomaly-holdout-v1`:
+blend PR-AUC 0.5757 against 0.4258 for the simple reference rule (Isolation Forest alone 0.5353, classifier alone
+0.4111); precision@10 0.60 against 0.30. With 10 positives one label moves precision@10 by 0.10, so quote the
+range, not one number.
 
 ## Check it by hand
 Stack running and `TOKEN` set as in the root README.
