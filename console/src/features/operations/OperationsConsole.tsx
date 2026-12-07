@@ -105,6 +105,7 @@ function RunView({ runId }: { runId: string }) {
 function RunBody({ d }: { d: RunDetail }) {
   const plan: Plan = d.plan ?? {};
   const limitations = plan.limitations ?? [];
+  const notes = plan.notes ?? [];
   const handOvers = limitations.filter(isHandOver);
   const missing = limitations.filter((l) => !isHandOver(l));
   const draft = d.steps.find((s) => s.tool === "draft_ticket")?.result as { ticket_id?: string; summary?: string } | undefined;
@@ -134,6 +135,9 @@ function RunBody({ d }: { d: RunDetail }) {
         <div><dt>Procedure</dt><dd>{String(plan.procedure ?? "–")}</dd></div>
         {Boolean(plan.hazard) && <div><dt>Safety</dt><dd><Status kind="critical">Hazard reported</Status></dd></div>}
       </dl>
+      {notes.length > 0 && (
+        <><h3>Notes for the approver</h3><ul className="small">{notes.map((n) => <li key={n}>{n}</li>)}</ul></>
+      )}
       {typeof plan.customer_message === "string" && (
         <><h3>Message to the customer</h3><blockquote>{plan.customer_message}</blockquote></>
       )}
