@@ -45,7 +45,7 @@ function HealthBadge() {
 }
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
   return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
 }
 

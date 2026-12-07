@@ -68,9 +68,10 @@ export function Card({ title, action, children }: { title: string; action?: Reac
   );
 }
 
+const TZ = "Asia/Kolkata"; // the brief: store UTC, display in Asia/Kolkata
 export const fmt = {
   num: (n: number | null | undefined, d = 0) => (n == null ? "–" : n.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d })),
   pct: (n: number | null | undefined, d = 1) => (n == null ? "–" : `${(n * 100).toFixed(d)}%`),
-  time: (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "–"),
-  hour: (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+  time: (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }) : "–"),
+  hour: (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: TZ }),
 };
