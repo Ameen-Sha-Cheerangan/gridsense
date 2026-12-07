@@ -136,6 +136,7 @@ export interface Approval {
 export interface Plan {
   action?: string; category?: string; feeder_id?: string | null; crew?: string | null; procedure?: string | null;
   hazard?: boolean; reason?: string; customer_message?: string; limitations?: string[]; degraded?: boolean;
+  notes?: string[];
   versions?: PlanVersions; ticket_id?: string; approval?: Approval;
   [key: string]: unknown;
 }

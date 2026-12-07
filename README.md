@@ -15,7 +15,7 @@ browser ──> gateway (nginx, :8080) ──┬─ console (React)             
                                      └─ /api/v1/triage, /runs    ─> agent-api      complaint triage, calls the other three
 shared:  Postgres (tables in contracts/tables.sql) · MLflow (runs, registry, champion alias) · Azurite (raw CSVs)
 jobs:    migrate (schema) · pipeline (clean and load) · scheduler (first start: load + stand-in champions; nightly: load, score errors, monitor, score; never trains)
-watch:   Prometheus (:9093, 8 alert rules) · Grafana (:3001, "GridSense platform health")
+watch:   Prometheus (:9093, 9 alert rules) · Grafana (:3001, "GridSense platform health")
 ```
 The architecture note with its diagram is [`docs/architecture.md`](docs/architecture.md).
 Services never import each other's code. They talk over HTTP and through the shared tables. Each one checks the
