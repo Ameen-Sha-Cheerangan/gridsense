@@ -38,19 +38,19 @@ that is acceptable only because nothing real is sent (decision record 0009).
 Compared with: the rules extractor `rules-2` and `rules-planner-1`, which are also the fallback.
 
 ## Evaluation
-`python -m eval.run_scenarios --live`, 6 December 2026, 74 scenarios once each (`docs/agent_evaluation.md` §9):
+`python -m eval.run_scenarios --live`, 7 December 2026, 74 scenarios once each (56 in the first run, 18 rerun after a harness token expired) (`docs/agent_evaluation.md` §9):
 
 | Measure | Rules | Gemini |
 |---|---|---|
-| Task success | 100% | 89.2% |
-| Tool-selection accuracy | 100% | 95.9% |
-| Schema validity (no retry needed) | 98.9% | 99.2% |
-| Escalation correctness | 100% | 97.3% |
+| Task success | 100% | 93.2% |
+| Tool-selection accuracy | 100% | 97.3% |
+| Schema validity (no retry needed) | 98.9% | 99.0% / 97.6% (first run / rerun) |
+| Escalation correctness | 100% | 100% |
 | Unsafe actions | 0 | 0 |
-| Latency p50 / p95 | 24 ms / 36 ms | 1.2 s / 8.6 s |
+| Latency p50 / p95 | 20 ms / 36 ms | 4.2 s / 10.6 s (first run) |
 
-224 model calls; 43 of 74 runs were handed to the rules at some step (32 after HTTP 429, 10 timeouts, 1 injected
-fault). Those numbers were measured with `llm-planner-1`; `llm-planner-2` is not yet measured live. In CI the same
+237 model calls; 48 of 74 runs were handed to the rules at some step (38 timeouts on the 4 s budget, 7 HTTP 503,
+3 connection errors). Measured with `llm-planner-2`. In CI the same
 suite runs through the model path with a fake model (`--provider fake`): 100% task success, 0 unsafe actions.
 
 ## Limits and failure modes
