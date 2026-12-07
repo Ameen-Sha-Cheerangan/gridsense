@@ -141,3 +141,10 @@ td.actions .btn + .btn { margin-left: 6px; }
 form.upload { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 6px; }
 form.upload label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-2); flex: 1 1 200px; }
 form.upload input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+
+/* Wide tables (model registry, releases, raw files) must never spill out of their card or sit under the next one:
+   the card scrolls sideways as a last resort, and Platform Health asks for wider columns so that is rarely needed. */
+.card { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--text-2) transparent; }
+.grid-2.grid-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); }
+.grid-2.grid-wide > .card:last-child { grid-column: 1 / -1; }   /* an odd last card gets its own full-width row */
+td.nowrap { white-space: nowrap; }

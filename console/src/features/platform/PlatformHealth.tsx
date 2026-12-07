@@ -29,7 +29,7 @@ export function PlatformHealth() {
         <h1>Platform Health</h1>
         <p className="muted">Services, the nightly pipeline, models in service and what monitoring says. Alerts and dashboards are in Grafana.</p>
       </header>
-      <div className="grid-2">
+      <div className="grid-2 grid-wide">
         <ServicesCard />
         <PipelineCard />
         <RawFilesCard />
@@ -93,7 +93,7 @@ function PipelineCard() {
                 <thead><tr><th>Finished</th><th>Status</th><th className="num">Rows</th><th className="num">Quarantined</th></tr></thead>
                 <tbody>{d.runs.slice(0, 5).map((r) => (
                   <tr key={r.run_id}>
-                    <td className="small">{fmt.time(r.finished ?? r.started)}</td>
+                    <td className="small nowrap">{fmt.time(r.finished ?? r.started)}</td>
                     <td><Status kind={r.status === "success" ? "good" : r.status === "failed" ? "critical" : "neutral"}>{r.status}</Status></td>
                     <td className="num">{fmt.num(r.rows_in)}</td><td className="num">{fmt.pct(r.quarantine_rate, 2)}</td>
                   </tr>
@@ -240,7 +240,7 @@ function RawFilesCard() {
           <table>
             <thead><tr><th>File</th><th className="num">Size</th><th>Updated</th></tr></thead>
             <tbody>{d.items.map((f) => (
-              <tr key={f.name}><td>{f.name}</td><td className="num">{kb(f.size)}</td><td className="small">{fmt.time(f.modified)}</td></tr>
+              <tr key={f.name}><td>{f.name}</td><td className="num">{kb(f.size)}</td><td className="small nowrap">{fmt.time(f.modified)}</td></tr>
             ))}</tbody>
           </table>
         )}
@@ -329,7 +329,7 @@ function StalenessCard() {
               <thead><tr><th>Feeder</th><th>Last reading</th><th className="num">Hours behind</th></tr></thead>
               <tbody>{[...d.staleness].sort((a, b) => (b.hours_behind ?? 1e9) - (a.hours_behind ?? 1e9)).slice(0, 8).map((s) => (
                 <tr key={s.feeder_id}>
-                  <td>{s.feeder_id}</td><td className="small">{fmt.time(s.last_actual)}</td>
+                  <td>{s.feeder_id}</td><td className="small nowrap">{fmt.time(s.last_actual)}</td>
                   <td className="num">{s.stale ? <Status kind="warning">{fmt.num(s.hours_behind, 1)}</Status> : fmt.num(s.hours_behind, 1)}</td>
                 </tr>
               ))}</tbody>
@@ -382,7 +382,7 @@ function ReleaseRow({ r }: { r: Release }) {
   return (
     <>
       <tr>
-        <td className="small">{fmt.time(r.ts)}</td>
+        <td className="small nowrap">{fmt.time(r.ts)}</td>
         <td>{r.model}</td>
         <td><Status kind={a.kind}>{a.label}</Status></td>
         <td className="small">{r.from_version ? `v${r.from_version}` : "–"} → {r.to_version ? `v${r.to_version}` : "–"}</td>
