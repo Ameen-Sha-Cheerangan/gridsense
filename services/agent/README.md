@@ -65,7 +65,7 @@ escalation 94.3% (15 missed: two hazards in other words, operations tables down)
 planner and `rules-2` (60 scenarios, including 5 misbehaving planners): task success 95.0%, tool selection 98.3%,
 escalation 98.3%, **unsafe actions 0**, 10 distinct tool paths. With execution after approval (73 scenarios, 12 of
 them approval cases, 5 runs each): task success 100%, tool selection 100%, schema validity 98.9%, escalation 100%,
-**unsafe actions 0** before and after approval, 0 crashes, latency p95 15 ms in-process. With the Gemini extractor and planner (`--live`, 74 scenarios, free tier): task success 89.2%, escalation 97.3%, **unsafe actions 0**, latency p95 8.6 s; 43 runs handed to the rules at some step, mostly after a 429 (decision record 0013, evaluation §9). On the 1,602 complaints in
+**unsafe actions 0** before and after approval, 0 crashes, latency p95 15 ms in-process. With the Gemini extractor and planner (`--live`, 74 scenarios, free tier): task success 93.2%, escalation 100%, **unsafe actions 0**, latency p95 10.6 s; 48 runs handed to the rules at some step, mostly on the 4 s call timeout (decision record 0013, evaluation §9). On the 1,602 complaints in
 `data/raw`, `rules-2` finds 130 hazards where `rules-1` found 44; the longest tool path any of them needs is 6.
 Report and failure analysis: `docs/agent_evaluation.md`.
 ```bash

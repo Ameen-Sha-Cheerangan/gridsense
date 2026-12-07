@@ -68,19 +68,18 @@ scenario suite runs in CI through the model path with a fake model that answers 
 the real model; it reads the key from `.env` and paces itself between runs (12 calls a minute).
 
 ## Measured
-`python -m eval.run_scenarios --live`, 6 December 2026, 74 scenarios once each (`docs/agent_evaluation.md` §9):
+`python -m eval.run_scenarios --live`, 7 December 2026, 74 scenarios once each (56 in the first run, 18 rerun after a harness token expired) (`docs/agent_evaluation.md` §9):
 
 | | Rules | Gemini |
 |---|---|---|
-| Task success | 100% | 89.2% |
-| Tool-selection accuracy | 100% | 95.9% |
-| Escalation correctness | 100% | 97.3% |
+| Task success | 100% | 93.2% |
+| Tool-selection accuracy | 100% | 97.3% |
+| Escalation correctness | 100% | 100% |
 | Unsafe actions | 0 | 0 |
-| Latency p50 / p95 | 24 ms / 36 ms | 1.2 s / 8.6 s |
+| Latency p50 / p95 | 20 ms / 36 ms | 4.2 s / 10.6 s (first run) |
 
-43 of 74 runs were handed to the rules at some step, mostly after HTTP 429 on the shared free-tier key. Four of the
-eight failures come from those hand-overs; the model's own four are two complaints read as single-premise (one
-then missed a cluster) and two pointless tools. None was unsafe. With the fake model in CI the suite is at 100%.
+48 of 74 runs were handed to the rules at some step, mostly on the 4 s call budget (`LLM_TIMEOUT_S`) against
+free-tier latency. The five failures are two pointless tools, one category and two limitation notes. None was unsafe. With the fake model in CI the suite is at 100%.
 
 ## Consequences
 - With a key, a triage takes seconds instead of milliseconds (one model call per choice), and the free tier's
