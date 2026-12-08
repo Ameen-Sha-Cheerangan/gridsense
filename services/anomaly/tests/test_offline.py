@@ -1,6 +1,7 @@
 """Offline training path (docs/decisions/0005): the snapshot export."""
 import json
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -11,7 +12,7 @@ from tests.test_pipeline import synthetic
 
 
 def synthetic_frames(label_day="2024-05-25") -> dict[str, pd.DataFrame]:
-    """The four query results as the database returns them (dates as dates, outcomes as text)."""
+    """The six query results as the database returns them (dates as dates, outcomes as text)."""
     d = synthetic()
     daily = d.daily.assign(day=d.daily.day.dt.date)
     feeder = daily.groupby("day", as_index=False)["kwh"].sum().assign(feeder_id="F01")
@@ -19,8 +20,11 @@ def synthetic_frames(label_day="2024-05-25") -> dict[str, pd.DataFrame]:
     labels = pd.DataFrame({"meter_id": ["M000000", "M000001", "M000002", "M000003", "M000004", "M000005"],
                            "inspected_on": [pd.Timestamp(label_day).date()] * 6,
                            "outcome": ["confirmed", "no_issue", "false_positive", "no_issue", "confirmed", "no_issue"]})
+    days = sorted(daily["day"].unique())
+    feeders = pd.DataFrame({"feeder_id": ["F01"], "zone": ["Z1"]})
+    weather = pd.DataFrame({"zone": "Z1", "day": days, "temp_c": 26 + 5 * np.sin(np.arange(len(days)) / 9)})
     return {"meter_daily": daily, "meters": d.meters, "feeder_daily": feeder[["feeder_id", "day", "kwh"]],
-            "inspection_labels": labels}
+            "inspection_labels": labels, "feeders": feeders, "weather_daily": weather}
 
 
 class FramesConn:

@@ -29,7 +29,9 @@ log = logging.getLogger("anomaly.pipeline")
 
 WINDOW_DAYS = 60
 FEATURES = ["mean_daily_kwh", "load_factor", "night_day_ratio", "zero_share", "zero_day_streak",
-            "trend_ratio", "peer_z", "feeder_gap_change"]
+            "trend_ratio", "peer_z", "feeder_gap_change", "feeder_corr", "temp_sensitivity"]
+MIN_PAIR_DAYS = 14          # fewest days a meter needs in the window for feeder_corr / temp_sensitivity
+MIN_DAY_HOURS = 20          # a day with fewer readings than this is partial and is left out of both
 READABLE = {
     "mean_daily_kwh": ("uses much less energy than similar meters", "uses much more energy than similar meters"),
     "load_factor": ("very peaky use (low load factor)", "unusually flat use (high load factor)"),
@@ -39,6 +41,8 @@ READABLE = {
     "trend_ratio": ("use dropped sharply against the previous period", "use rose sharply against the previous period"),
     "peer_z": ("far below other meters of the same category", "far above other meters of the same category"),
     "feeder_gap_change": ("feeder losses fell", "feeder losses (feeder energy minus metered energy) rose"),
+    "feeder_corr": ("daily use follows its feeder's load much less than similar meters do", None),
+    "temp_sensitivity": ("use responds to temperature much less than similar meters", "use responds to temperature much more than similar meters"),
 }
 DAILY_SQL = """
 SELECT r.meter_id, (r.ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day,
@@ -51,12 +55,18 @@ FEEDER_SQL = """
 SELECT feeder_id, (ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day, sum(load_kw)::float8 AS kwh
 FROM clean_load WHERE load_kw IS NOT NULL GROUP BY 1, 2"""
 METERS_SQL = "SELECT meter_id, feeder_id, category FROM meters"
+FEEDERS_SQL = "SELECT feeder_id, zone FROM feeders"
+WEATHER_SQL = """
+SELECT zone, (ts_start AT TIME ZONE 'Asia/Kolkata')::date AS day, avg(temp_c)::float8 AS temp_c
+FROM weather WHERE temp_c IS NOT NULL GROUP BY 1, 2"""
 LABELS_SQL = "SELECT meter_id, inspected_on, outcome FROM inspection_labels WHERE outcome <> 'access_denied'"
 # What the model reads from the cleaned tables, by name. The offline snapshot (app/offline/export.py) stores exactly
 # these query results, so training from a snapshot and scoring from the database go through build() alike.
-SOURCES = {"meter_daily": DAILY_SQL, "meters": METERS_SQL, "feeder_daily": FEEDER_SQL, "inspection_labels": LABELS_SQL}
+SOURCES = {"meter_daily": DAILY_SQL, "meters": METERS_SQL, "feeder_daily": FEEDER_SQL, "inspection_labels": LABELS_SQL,
+           "feeders": FEEDERS_SQL, "weather_daily": WEATHER_SQL}
 SORT_KEYS = {"meter_daily": ["meter_id", "day"], "meters": ["meter_id"], "feeder_daily": ["feeder_id", "day"],
-             "inspection_labels": ["meter_id", "inspected_on", "outcome"]}
+             "inspection_labels": ["meter_id", "inspected_on", "outcome"], "feeders": ["feeder_id"],
+             "weather_daily": ["zone", "day"]}
 
 
 @dataclass
@@ -65,6 +75,8 @@ class Data:
     meters: pd.DataFrame       # meter_id, feeder_id, category
     feeder_gap: pd.DataFrame   # feeder_id, day, gap (share of feeder energy not seen by these meters)
     labels: pd.DataFrame       # meter_id, inspected_on, y
+    feeder_kwh: pd.DataFrame | None = None    # feeder_id, day, feeder_kwh (for feeder_corr); None = not available
+    feeder_temp: pd.DataFrame | None = None   # feeder_id, day, temp_c, the feeder's zone temperature (temp_sensitivity)
 
 
 def frames(conn) -> dict[str, pd.DataFrame]:
@@ -86,7 +98,15 @@ def build(tables: dict[str, pd.DataFrame]) -> Data:
     if len(labels):
         labels["inspected_on"] = pd.to_datetime(labels["inspected_on"])
         labels["y"] = (labels["outcome"] == "confirmed").astype(int)
-    return Data(daily, meters, gap[["feeder_id", "day", "gap"]], labels)
+    # Older snapshots have only the first four tables: the two features that need the rest are then left at the
+    # category median (features_at), so a snapshot taken before this change still builds.
+    feeders, weather = t.get("feeders"), t.get("weather_daily")
+    feeder_temp = None
+    if feeders is not None and weather is not None and len(feeders) and len(weather):
+        weather = weather.assign(day=pd.to_datetime(weather["day"]))
+        feeder_temp = feeders[["feeder_id", "zone"]].merge(weather, on="zone")[["feeder_id", "day", "temp_c"]]
+    return Data(daily, meters, gap[["feeder_id", "day", "gap"]], labels,
+                fe[["feeder_id", "day", "kwh"]].rename(columns={"kwh": "feeder_kwh"}), feeder_temp)
 
 
 def load(conn) -> Data:
@@ -97,6 +117,29 @@ def robust_z(x: pd.Series) -> pd.Series:
     med = x.median()
     mad = (x - med).abs().median() * 1.4826
     return (x - med) / mad if mad > 0 else x * 0.0
+
+
+def pair_stats(cur: pd.DataFrame, meters: pd.DataFrame, other: pd.DataFrame | None, col: str) -> pd.DataFrame:
+    """Per meter, over the window's complete days, the daily kWh paired with `other[col]` (a feeder-level daily series):
+    returns n, corr and slope (kWh per unit of col). NaN where fewer than MIN_PAIR_DAYS days pair up or `col` is flat."""
+    cols = ["n", "corr", "slope"]
+    if other is None or not len(other):
+        return pd.DataFrame(columns=cols, dtype=float)
+    p = (cur[cur.n >= MIN_DAY_HOURS][["meter_id", "day", "kwh"]].dropna()
+         .merge(meters[["meter_id", "feeder_id"]], on="meter_id")
+         .merge(other[["feeder_id", "day", col]].dropna(), on=["feeder_id", "day"]))
+    if p.empty:
+        return pd.DataFrame(columns=cols, dtype=float)
+    p = p.assign(xx=p[col] ** 2, yy=p["kwh"] ** 2, xy=p[col] * p["kwh"])
+    s = p.groupby("meter_id")[[col, "kwh", "xx", "yy", "xy"]].sum().join(p.groupby("meter_id").size().rename("n"))
+    n = s["n"].astype(float)
+    cov = s["xy"] / n - (s[col] / n) * (s["kwh"] / n)
+    var_x = (s["xx"] / n - (s[col] / n) ** 2).clip(lower=0)
+    var_y = (s["yy"] / n - (s["kwh"] / n) ** 2).clip(lower=0)
+    ok = n >= MIN_PAIR_DAYS
+    corr = (cov / np.sqrt(var_x * var_y)).where(ok & (var_x * var_y > 1e-12))
+    slope = (cov / var_x).where(ok & (var_x > 1e-9))
+    return pd.DataFrame({"n": n, "corr": corr, "slope": slope, "mean_kwh": s["kwh"] / n})
 
 
 def features_at(d: Data, end: pd.Timestamp, window: int = WINDOW_DAYS) -> pd.DataFrame:
@@ -116,6 +159,13 @@ def features_at(d: Data, end: pd.Timestamp, window: int = WINDOW_DAYS) -> pd.Dat
         lambda s: s.groupby((~s).cumsum()).sum().max()).astype(float)
     recent = cur[cur.day >= end - pd.Timedelta(days=30)].groupby("meter_id")["kwh"].mean()
     f["trend_ratio"] = recent / old.groupby("meter_id")["kwh"].mean().where(lambda s: s > 0)
+    # Brief 8.2: meters on one feeder should move together (feeder_corr), and cooling or heating load should respond to
+    # weather (temp_sensitivity). Both use daily totals over the window, not hourly series, so they need no new
+    # hourly source. temp_sensitivity is the slope of daily kWh on the zone's daily mean temperature, as a share of the
+    # meter's own mean daily kWh per degree, so a large and a small consumer are comparable.
+    f["feeder_corr"] = pair_stats(cur, d.meters, d.feeder_kwh, "feeder_kwh")["corr"]
+    ts = pair_stats(cur, d.meters, d.feeder_temp, "temp_c")
+    f["temp_sensitivity"] = (ts["slope"] / ts["mean_kwh"].where(ts["mean_kwh"] > 0)) if len(ts) else np.nan
     f = f.join(d.meters.set_index("meter_id"), how="inner")
     f["peer_z"] = f.groupby("category")["mean_daily_kwh"].transform(robust_z)
     gc = d.feeder_gap[(d.feeder_gap.day >= start) & (d.feeder_gap.day < end)].groupby("feeder_id")["gap"].mean()
@@ -135,13 +185,16 @@ def fit_unsupervised(pop: pd.DataFrame, seed: int = 7) -> dict:
     return models
 
 
-def apply_unsupervised(models: dict, rows: pd.DataFrame) -> pd.Series:
-    """Scores from fitted forests; higher = more unusual. A category the forests never saw stays NaN."""
+def apply_unsupervised(models: dict, rows: pd.DataFrame, features: list[str] | None = None) -> pd.Series:
+    """Scores from fitted forests; higher = more unusual. A category the forests never saw stays NaN.
+    `features` is the list the forests were fitted with (model["features"]); a model trained before a feature was
+    added keeps scoring on its own list, so adding a feature never breaks the champion that is being served."""
+    features = features or FEATURES
     out = pd.Series(index=rows.index, dtype=float)
     for cat, (sc, iso) in models.items():
         sel = rows["category"] == cat
         if sel.any():
-            out[sel] = -iso.decision_function(sc.transform(rows.loc[sel, FEATURES]))
+            out[sel] = -iso.decision_function(sc.transform(rows.loc[sel, features]))
     return out
 
 
@@ -249,12 +302,13 @@ def evaluate(model: dict, d: Data, k: int = 10) -> dict:
     if here != {m: yv for m, (_, yv) in fitted.items()}:
         raise ValueError(f"holdout mismatch: {len(here)} labelled meters here ({sum(here.values())} confirmed), "
                          f"{len(fitted)} when the model was fitted ({sum(v for _, v in fitted.values())} confirmed)")
-    X, y = lab[FEATURES].to_numpy(), lab["y"].to_numpy()
+    feats = model["features"]
+    X, y = lab[feats].to_numpy(), lab["y"].to_numpy()
     fold = np.array([fitted[m][0] for m in lab.index])
     oof = np.zeros(len(lab))
     for i, f in enumerate(model["holdout_folds"]):
         oof[fold == i] = f["classifier"].predict_proba(f["scaler"].transform(X[fold == i]))[:, 1]
-    u_lab = apply_unsupervised(model["iforest"], lab).to_numpy()
+    u_lab = apply_unsupervised(model["iforest"], lab, feats).to_numpy()
     blend_lab = 0.5 * pd.Series(u_lab).rank(pct=True).to_numpy() + 0.5 * pd.Series(oof).rank(pct=True).to_numpy()
     base_lab = baseline_scores(lab).to_numpy()
     metrics = {}
@@ -272,11 +326,12 @@ def score(model: dict, d: Data, top_reasons: int = 3) -> dict:
     classifier, blended by rank."""
     end = d.daily["day"].max() + pd.Timedelta(days=1)
     pop = features_at(d, end)
-    unsup = apply_unsupervised(model["iforest"], pop)
+    feats = model["features"]
+    unsup = apply_unsupervised(model["iforest"], pop, feats)
     sup = pd.Series(0.5, index=pop.index)
     if model["classifier"] is not None:
         sc, clf = model["classifier"]
-        sup = pd.Series(clf.predict_proba(sc.transform(pop[FEATURES].to_numpy()))[:, 1], index=pop.index)
+        sup = pd.Series(clf.predict_proba(sc.transform(pop[feats].to_numpy()))[:, 1], index=pop.index)
     s = 0.5 * pct(unsup) + 0.5 * pct(sup)
     return {"rows": ranked_rows(pop, s, top_reasons), "as_of": str(end.date()), "features": model["features"],
             "n_meters": len(pop), "window_days": model["window_days"]}

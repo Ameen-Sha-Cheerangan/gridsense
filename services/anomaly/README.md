@@ -9,7 +9,9 @@ the feeder-to-zone mapping), loaded by the pipeline.
 ## How it works
 - **Features** (`app/model/pipeline.py`), per meter over a 60-day window: mean use, load factor, night/day ratio,
   zero share, longest zero-day streak, 30-day trend, robust z-score against meters of the same category, change in
-  the feeder's unmetered gap.
+  the feeder's unmetered gap. Also correlation of daily use
+  with the feeder's daily load (`feeder_corr`) and the slope of daily use on the zone's temperature
+  (`temp_sensitivity`, as a share of the meter's mean use per degree).
 - **No labels needed:** Isolation Forest per meter category.
 - **From labels:** logistic regression with balanced class weights, trained on inspection outcomes.
 - **Blend:** the two combined by rank; every flagged meter carries the reasons (features furthest from its peers).
@@ -54,7 +56,8 @@ curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $T
 - **Tests:** `cd services/anomaly && python -m pytest -q` (59 tests: features, pipeline, sanity checks, stand-in, offline export, training and import, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.2 and 11.1)
-- Two features from the brief: `feeder_corr` (correlation with feeder load) and `temp_sensitivity` (slope against temperature).
+- `feeder_corr` and `temp_sensitivity` are in the feature pipeline (decision record 0024), but not yet in a trained model:
+  retrain offline, import and gate (their effect on the holdout is not measured yet).
 - Cut-off tied to inspection capacity, stated and justified.
 - Evaluation report: split design, Precision@k and Recall@k at capacity, PR-AUC, analysis of false positives.
 - Model card and decision records (features, blend weights, threshold).
