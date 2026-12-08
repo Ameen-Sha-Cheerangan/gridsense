@@ -51,7 +51,7 @@ curl -s localhost:8080/api/v1/anomalies/runs/latest -H "Authorization: Bearer $T
 ```
 - **MLflow** (http://localhost:5000): model `anomaly-detector`, its runs with `blend_pr_auc`, `sanity_passed`, cost metrics and lineage tags.
 - **Console:** Anomaly Inbox: ranked table, meter detail, reason chips, confirm / false-positive buttons.
-- **Tests:** `cd services/anomaly && python -m pytest -q` (57 tests: features, pipeline, sanity checks, stand-in, offline export, training and import, API, contract: endpoints, examples, response bodies and the error envelope).
+- **Tests:** `cd services/anomaly && python -m pytest -q` (59 tests: features, pipeline, sanity checks, stand-in, offline export, training and import, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.2 and 11.1)
 - Two features from the brief: `feeder_corr` (correlation with feeder load) and `temp_sensitivity` (slope against temperature).

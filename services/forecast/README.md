@@ -40,7 +40,7 @@ curl -s -X POST localhost:8080/api/v1/forecast/runs -H "Authorization: Bearer $T
 ```
 - **MLflow:** model `load-forecaster`, runs with `wape`, `sanity_passed`, `predict_ms`, `model_bytes` and lineage tags.
 - **Console:** Forecast Explorer: feeder selector, actual against forecast, peak marker, accuracy cards, model version.
-- **Tests:** `cd services/forecast && python -m pytest -q` (34 tests: features, backtest, sanity, stand-in, API, contract: endpoints, examples, response bodies and the error envelope).
+- **Tests:** `cd services/forecast && python -m pytest -q` (36 tests: features, backtest, sanity, stand-in, API, contract: endpoints, examples, response bodies and the error envelope).
 
 ## What is left (against brief 8.3 and 11.2)
 - **The deep sequence model** (LSTM, GRU, TCN or similar) with a feeder embedding: documented windows, scaling
