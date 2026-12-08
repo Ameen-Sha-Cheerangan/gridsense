@@ -118,7 +118,7 @@ docker compose exec knowledge-api python -c "import urllib.request as u; print(u
 - **Chunking experiment:** `python -m eval.chunking ../../data/raw/documents` scores clause chunks (caps 15–120,
   overlaps 0–20) against fixed windows (30–120 words) with the same Hit@k and MRR, in a few seconds; results and the
   choice in [decision record 0011](../../docs/decisions/0011-chunking.md).
-- **Console:** Knowledge Assistant streams the answer, shows citation chips and a clear refusal, and a thumbs up or down with an optional note under each answer (sent once).
+- **Console:** Knowledge Assistant shows the whole answer when it is ready (not streamed), citation chips and a clear refusal, and a thumbs up or down with an optional note under each answer (sent once).
 - **Tests:** `cd services/knowledge && python -m pytest -q` (100 tests: the language-model client against a mocked provider (no key, timeout, 429, 503, invalid output, cooldown, the key never shown), claim checking (numbers, wording, unknown ids, injection), caveat, refusal and quote fallback, chunking and the chunking experiment, retrieval, hand-offs, refusal, superseded handling, prompt injection, roles, uploads (indexed at once, kept across a restart, versions, rejections), the index built in the lifespan and `/ready`, `index_version` from `MODEL_VERSION`, feedback on answers (stored with the answer and the token's user, 422, 401, 403), contract (endpoints, examples, response bodies, error envelope), evaluation set and measures).
 
 ## What is left (against brief 8.4 and 11.3)
