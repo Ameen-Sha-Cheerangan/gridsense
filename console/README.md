@@ -42,5 +42,5 @@ npx tsc -b && npm run build      # type check and build: run before every pull r
 - Open a run: its steps arrive from the stream one by one (triage stores them when the run ends, so today they come together); Cancel stops reading and marks the trace as partial.
 
 ## What is left (against brief 7.2)
-- Show times in Asia/Kolkata explicitly: `src/shared/states.tsx` formats with the browser's own time zone today.
-- Component tests for the non-trivial logic (none yet).
+- Times are shown in Asia/Kolkata (`src/shared/states.tsx`) and component tests run with `npm test` (Vitest, 3 files);
+  CI does not run them yet.
