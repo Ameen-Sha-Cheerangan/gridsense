@@ -10,3 +10,5 @@ mlruns/
 .deploy/
 # Offline training: exported snapshots and trained model artifacts (docs/decisions/0005)
 /offline/
+services/anomaly/research/outputs/
+services/anomaly/research/data/
